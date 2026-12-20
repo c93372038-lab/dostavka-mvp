@@ -650,6 +650,7 @@
       x: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
       arrowLeft: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
       arrowRight: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+      send: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
       check: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
       refresh: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
       layers: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
@@ -706,7 +707,7 @@
 
     const STATUSES = [
       { key: 'new', short: 'Нове', icon: 'clock', title: 'Замовлення прийнято', desc: 'Заклад отримав замовлення і починає готувати.' },
-      { key: 'waiting_at_venue', short: 'У закладі', icon: 'store', title: 'Кур’єр у закладі', desc: 'Кур’єр чекає на видачу, хрестики-нолики відкрито.' },
+      { key: 'courier_waiting', short: 'У закладі', icon: 'store', title: 'Кур’єр у закладі', desc: 'Кур’єр чекає на видачу, хрестики-нолики відкрито.' },
       { key: 'on_the_way', short: 'У дорозі', icon: 'bike', title: 'Забрав, їду до вас', desc: 'Кур’єр вирушив у дорогу! Безпека понад усе.' },
       { key: 'delivered', short: 'Готово', icon: 'check', title: 'Доставлено', desc: 'Смачного! 100% оплати за доставку отримав кур’єр.' },
     ];
@@ -824,8 +825,8 @@
         id,
         num: Math.floor(1000 + Math.random() * 9000),
         status: initialStatus,
-        venueStatus: initialStatus === 'waiting_at_venue' ? 'accepted' : 'pending',
-        courierStatus: initialStatus === 'waiting_at_venue' ? 'waiting_at_venue' : 'unassigned',
+        venueStatus: initialStatus === 'courier_waiting' ? 'accepted' : 'pending',
+        courierStatus: initialStatus === 'courier_waiting' ? 'courier_waiting' : 'unassigned',
         venueName: primaryVenue.name,
         venueAddr: primaryVenue.addr,
         customer, items, sub, fee: DELIVERY_FEE, total: sub + DELIVERY_FEE,
@@ -841,7 +842,7 @@
     }
 
     function renderTicTacToe(order, playerRole) {
-      const unlocked = order.status === 'waiting_at_venue';
+      const unlocked = order.status === 'courier_waiting';
       const res = checkWin(order.board);
       const statusText = res.winner === 'X' ? 'Перемога клієнта (X)'
         : res.winner === 'O' ? 'Перемога кур’єра (O)'
@@ -899,7 +900,7 @@
           const idx = Number(b.dataset.cell);
           const role = b.dataset.role;
           const o = state.orders.find((x) => x.id === id);
-          if (!o || o.status !== 'waiting_at_venue' || o.board[idx] || checkWin(o.board).winner) return;
+          if (!o || o.status !== 'courier_waiting' || o.board[idx] || checkWin(o.board).winner) return;
           if (state.autoCourier && role === 'X' && o.turn !== 'X') return;
           if (!state.autoCourier && o.turn !== role) return;
           const nb = [...o.board];
@@ -914,7 +915,7 @@
           if (role === 'X' && state.autoCourier && !r.winner && nextTurn === 'O') {
             setTimeout(() => {
               const cur = state.orders.find((x) => x.id === id);
-              if (!cur || cur.status !== 'waiting_at_venue' || cur.turn !== 'O' || checkWin(cur.board).winner) return;
+              if (!cur || cur.status !== 'courier_waiting' || cur.turn !== 'O' || checkWin(cur.board).winner) return;
               const mv = aiMove(cur.board);
               if (mv === -1) return;
               const nb2 = [...cur.board];
@@ -1025,7 +1026,7 @@
       $('btn-try-game').onclick = () => createOrder(
         { name: 'Тестовий клієнт', phone: '+380991234567', address: 'вул. Личаківська, 25, кв. 7', comment: '' },
         [{ id: 'pz-1', qty: 1 }, { id: 'su-1', qty: 1 }],
-        'waiting_at_venue'
+        'courier_waiting'
       );
       app.querySelectorAll('[data-vf]').forEach((b) => b.onclick = () => { state.venueFilter = b.dataset.vf; render(); });
       app.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => { state.cart[b.dataset.add] = Math.min(50, (state.cart[b.dataset.add] || 0) + 1); render(); });
@@ -1199,19 +1200,19 @@
                 <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
                   ${o.courierStatus === 'unassigned' ? `<button class="btn btn-primary btn-sm" data-ct="${o.id}" type="button">Взяти замовлення</button>` : ''}
                   ${(o.courierStatus === 'unassigned' || o.courierStatus === 'assigned') ? `<button class="btn btn-primary btn-sm" data-cw="${o.id}" type="button">${ICONS.gamepad}<span>Я в закладі (відкрити гру)</span></button>` : ''}
-                  ${o.status === 'waiting_at_venue' ? `<button class="btn btn-primary btn-sm" data-co="${o.id}" type="button">${ICONS.shieldAlert}<span>Забрав, їду (блок гри)</span></button>` : ''}
+                  ${o.status === 'courier_waiting' ? `<button class="btn btn-primary btn-sm" data-co="${o.id}" type="button">${ICONS.shieldAlert}<span>Забрав, їду (блок гри)</span></button>` : ''}
                   ${o.status === 'on_the_way' ? `<button class="btn btn-primary btn-sm" data-cd="${o.id}" type="button">${ICONS.check}<span>Доставлено</span></button>` : ''}
                   <a class="btn btn-ghost btn-sm" href="${mapsDir(o.venueAddr, o.customer.address)}" target="_blank" rel="noopener">${ICONS.nav}<span>Маршрут у Google Maps</span></a>
                 </div>
               </div>
             </article>
-            ${o.status === 'waiting_at_venue' ? renderTicTacToe(o, 'O') : ''}
+            ${o.status === 'courier_waiting' ? renderTicTacToe(o, 'O') : ''}
           </div>
         `).join('')}
       `;
       $('c-back').onclick = () => { state.role = 'client'; render(); };
       app.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => updateOrder(b.dataset.ct, { courierStatus: 'assigned' }, 'Замовлення закріплено'));
-      app.querySelectorAll('[data-cw]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cw, { status: 'waiting_at_venue', courierStatus: 'waiting_at_venue' }, 'Гру розблоковано'));
+      app.querySelectorAll('[data-cw]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cw, { status: 'courier_waiting', courierStatus: 'courier_waiting' }, 'Гру розблоковано'));
       app.querySelectorAll('[data-co]').forEach((b) => b.onclick = () => updateOrder(b.dataset.co, { status: 'on_the_way', courierStatus: 'on_the_way' }, 'Гру заблоковано заради безпеки'));
       app.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cd, { status: 'delivered', courierStatus: 'delivered' }, 'Замовлення доставлено'));
       bindTicTacToe();
@@ -1250,12 +1251,11 @@
           <form id="f-order" class="stack-sm" novalidate>
             <div class="sr-only"><input id="hp-field" type="text" tabindex="-1" autocomplete="off" /></div>
             <div><label class="field-label" for="f-name">Ім’я</label><input class="input" id="f-name" placeholder="Олександр" maxlength="60" /><div class="field-err" id="e-name"></div></div>
-            <div><label class="field-label" for="f-phone">Телефон (Україна)</label><input class="input mono" id="f-phone" placeholder="+380991234567" maxlength="20" /><div class="field-err" id="e-phone"></div></div>
+            <div><label class="field-label" for="f-phone">Телефон (+380)</label><input class="input mono" id="f-phone" value="+380" placeholder="+380991234567" maxlength="17" /><div class="field-err" id="e-phone"></div></div>
             <div><label class="field-label" for="f-addr">Адреса доставки</label><input class="input" id="f-addr" placeholder="вул. Личаківська, 25, кв. 7" maxlength="160" /><div class="field-err" id="e-addr"></div></div>
-            <div><label class="field-label" for="f-comm">Коментар (до ${MAX_COMMENT} симв.)</label><textarea class="input" id="f-comm" rows="2" maxlength="${MAX_COMMENT}" placeholder="Код домофону, без цибулі"></textarea></div>
             <div class="field-err" id="e-form"></div>
             <button class="btn btn-primary" type="submit" style="width:100%;padding:12px;" ${cooldownLeft > 0 ? 'disabled' : ''}>
-              ${cooldownLeft > 0 ? `Зачекайте ${cooldownLeft} с` : `<span>Оформити за ${s.total} ₴</span>${ICONS.arrowRight}`}
+              ${cooldownLeft > 0 ? `Зачекайте ${cooldownLeft} с` : `${ICONS.send}<span>Підтвердити через Telegram (${s.total} ₴)</span>`}
             </button>
           </form>
         `;
@@ -1267,16 +1267,15 @@
           const name = $('f-name').value.trim();
           const phone = $('f-phone').value.replace(/[\s\-()]/g, '');
           const address = $('f-addr').value.trim();
-          const comment = $('f-comm').value.trim();
           $('e-name').textContent = name.length < 2 ? 'Введіть ім’я (мін. 2 літери).' : '';
-          $('e-phone').textContent = /^(?:\+?380|0)\d{9}$/.test(phone) ? '' : 'Формат: +380991234567 або 0991234567.';
+          $('e-phone').textContent = /^\+380\d{9}$/.test(phone) ? '' : 'Формат: +380XXXXXXXXX (9 цифр після +380).';
           $('e-addr').textContent = address.length < 5 ? 'Вкажіть вулицю, будинок і квартиру.' : '';
-          if (name.length < 2 || !/^(?:\+?380|0)\d{9}$/.test(phone) || address.length < 5) return;
+          if (name.length < 2 || !/^\+380\d{9}$/.test(phone) || address.length < 5) return;
           const payload = Object.entries(state.cart).map(([id, qty]) => ({ id, qty }));
           setLastOrderAt(Date.now());
           state.cart = {};
           $('cart-overlay').classList.remove('open');
-          createOrder({ name, phone, address, comment }, payload, 'new');
+          createOrder({ name, phone, address, comment: '' }, payload, 'new');
           showToast('Замовлення оформлено');
         };
       }
