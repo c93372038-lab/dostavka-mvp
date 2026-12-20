@@ -365,16 +365,59 @@
     .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 680px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-    .dish { padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-    .dish-top { display: flex; gap: 12px; align-items: flex-start; }
-    .dish-art {
-      width: 48px; height: 48px; flex-shrink: 0;
-      display: grid; place-items: center;
-      border-radius: 10px;
+    .dish { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .dish-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #141418;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-color);
+    }
+    html[data-theme="1998"] .dish-photo-wrap {
+      background: #e6e3d5;
+      border-bottom: 2px solid #000000;
+    }
+    .dish-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    html[data-theme="1998"] .dish-photo {
+      filter: contrast(1.12) saturate(0.85);
+    }
+    .dish-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.62) 0%, transparent 55%);
+    }
+    html[data-theme="1998"] .dish-vignette { display: none; }
+    .dish-tag-pos { position: absolute; top: 10px; left: 10px; z-index: 2; }
+    .dish-fallback {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+    }
+    .dish-fallback svg { width: 46px; height: 46px; }
+    .dish-body { padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; flex: 1; }
+    .thumb-4x3 {
+      width: 56px;
+      aspect-ratio: 4 / 3;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-radius: var(--r-btn);
       border: var(--border-w) solid var(--border-color);
       background: var(--bg-surface-strong);
+      position: relative;
+      display: grid;
+      place-items: center;
     }
-    .dish-art svg { width: 30px; height: 30px; }
+    .thumb-4x3 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    html[data-theme="1998"] .thumb-4x3 img { filter: contrast(1.12) saturate(0.85); }
+    .thumb-4x3 svg { width: 26px; height: 26px; }
     .dish-meta { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; flex-wrap: wrap; }
     .dish h3 { margin: 0 0 3px; font-size: 15px; font-weight: 700; line-height: 1.3; }
     .dish-desc { margin: 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
@@ -685,24 +728,25 @@
       { id: 'grill', name: 'Гриль 24', category: 'Шаурма', eta: '15–25 хв', rating: '4.9', addr: 'вул. Городоцька, 105', tagline: 'Хрусткий лаваш, соус на вогні', accent: '#ff4d00', art: 'wrap' },
     ];
 
+    const wm = (filename) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=640`;
     const MENU = [
-      { id: 'pz-1', v: 'pizza', name: 'Маргарита з буратою', desc: 'Томати Сан-Марцано, свіжий базилік, ніжна бурата.', w: '420 г', price: 215, agg: 280, tag: 'Хіт', art: 'pizza' },
-      { id: 'pz-2', v: 'pizza', name: 'Пепероні Double', desc: 'Подвійна пепероні, моцарела, медовий чилі.', w: '470 г', price: 245, agg: 320, tag: 'Гостре', art: 'pizza' },
-      { id: 'pz-3', v: 'pizza', name: 'Чотири сири', desc: 'Горгонзола, пармезан, моцарела, брі з грушею.', w: '450 г', price: 260, agg: 339, tag: '', art: 'pizza' },
-      { id: 'pz-4', v: 'pizza', name: 'Курка Барбекю', desc: 'Копчена курка, соус BBQ, червона цибуля.', w: '490 г', price: 235, agg: 305, tag: '', art: 'pizza' },
-      { id: 'pz-5', v: 'pizza', name: 'Часникові булочки', desc: '4 пухкі пампушки з розмарином і сирним соусом.', w: '220 г', price: 95, agg: 125, tag: 'До піци', art: 'bread' },
+      { id: 'pz-1', v: 'pizza', name: 'Маргарита з буратою', desc: 'Томати Сан-Марцано, свіжий базилік, ніжна бурата.', w: '420 г', price: 215, agg: 280, tag: 'Хіт', art: 'pizza', img: wm('Pizza_Margherita_(9235473304).jpg') },
+      { id: 'pz-2', v: 'pizza', name: 'Пепероні Double', desc: 'Подвійна пепероні, моцарела, медовий чилі.', w: '470 г', price: 245, agg: 320, tag: 'Гостре', art: 'pizza', img: wm('Pepperoni_pizza.jpg') },
+      { id: 'pz-3', v: 'pizza', name: 'Чотири сири', desc: 'Горгонзола, пармезан, моцарела, брі з грушею.', w: '450 г', price: 260, agg: 339, tag: '', art: 'pizza', img: wm('Pizza_Margherita,_at_Restaurant_Gusto_(2013.07.13)_1.jpg') },
+      { id: 'pz-4', v: 'pizza', name: 'Курка Барбекю', desc: 'Копчена курка, соус BBQ, червона цибуля.', w: '490 г', price: 235, agg: 305, tag: '', art: 'pizza', img: wm('Pizza_Margherita_(14703152728).jpg') },
+      { id: 'pz-5', v: 'pizza', name: 'Часникові булочки', desc: '4 пухкі пампушки з розмарином і сирним соусом.', w: '220 г', price: 95, agg: 125, tag: 'До піци', art: 'bread', img: wm('Garlic_bread.jpg') },
 
-      { id: 'su-1', v: 'sushi', name: 'Філадельфія Класик', desc: 'Товстий шматок лосося, крем-сир, огірок.', w: '290 г / 8 шт', price: 255, agg: 335, tag: 'Топ', art: 'sushi' },
-      { id: 'su-2', v: 'sushi', name: 'Каліфорнія з креветкою', desc: 'Тигрова креветка, авокадо, ікра тобіко.', w: '260 г / 8 шт', price: 230, agg: 299, tag: '', art: 'sushi' },
-      { id: 'su-3', v: 'sushi', name: 'Дракон Зелений', desc: 'Вугор унагі, крем-сир, авокадо та кунжут.', w: '285 г / 8 шт', price: 285, agg: 370, tag: 'Преміум', art: 'sushi' },
-      { id: 'su-4', v: 'sushi', name: 'Запечений з тунцем', desc: 'Спайсі тунець, сирна шапка, соус унагі.', w: '300 г / 8 шт', price: 240, agg: 312, tag: 'Теплий', art: 'sushi' },
-      { id: 'su-5', v: 'sushi', name: 'Місо-суп з тофу', desc: 'Бульйон даші, вакаме, кунжут, сир тофу.', w: '320 мл', price: 85, agg: 112, tag: '', art: 'soup' },
+      { id: 'su-1', v: 'sushi', name: 'Філадельфія Класик', desc: 'Товстий шматок лосося, крем-сир, огірок.', w: '290 г / 8 шт', price: 255, agg: 335, tag: 'Топ', art: 'sushi', img: wm('Philly_roll.jpg') },
+      { id: 'su-2', v: 'sushi', name: 'Каліфорнія з креветкою', desc: 'Тигрова креветка, авокадо, ікра тобіко.', w: '260 г / 8 шт', price: 230, agg: 299, tag: '', art: 'sushi', img: wm('California_Sushi_(26571101885).jpg') },
+      { id: 'su-3', v: 'sushi', name: 'Дракон Зелений', desc: 'Вугор унагі, крем-сир, авокадо та кунжут.', w: '285 г / 8 шт', price: 285, agg: 370, tag: 'Преміум', art: 'sushi', img: wm('DragonRoll.JPG') },
+      { id: 'su-4', v: 'sushi', name: 'Запечений з тунцем', desc: 'Спайсі тунець, сирна шапка, соус унагі.', w: '300 г / 8 шт', price: 240, agg: 312, tag: 'Теплий', art: 'sushi', img: wm('Sushi_platter.jpg') },
+      { id: 'su-5', v: 'sushi', name: 'Місо-суп з тофу', desc: 'Бульйон даші, вакаме, кунжут, сир тофу.', w: '320 мл', price: 85, agg: 112, tag: '', art: 'soup', img: wm('Miso_Soup.jpg') },
 
-      { id: 'gr-1', v: 'grill', name: 'Шаурма XXL Курка', desc: 'Соковите стегно, капуста, томати, часниковий соус.', w: '520 г', price: 155, agg: 205, tag: 'Хіт', art: 'wrap' },
-      { id: 'gr-2', v: 'grill', name: 'Сирна з телятиною', desc: 'Маринована телятина на грилі, чедер, моцарела.', w: '480 г', price: 185, agg: 240, tag: 'Сирна', art: 'wrap' },
-      { id: 'gr-3', v: 'grill', name: 'Фахітас Гостра', desc: 'Куряче філе, перець гриль, шрірача та кінза.', w: '450 г', price: 165, agg: 215, tag: 'Гостре', art: 'wrap' },
-      { id: 'gr-4', v: 'grill', name: 'Фалафель у лаваші', desc: 'Кульки з нуту, хумус, овочі, тахіні-соус.', w: '410 г', price: 140, agg: 185, tag: 'Veg', art: 'wrap' },
-      { id: 'gr-5', v: 'grill', name: 'Айран домашній', desc: 'Охолоджений напій із кропом та дрібкою солі.', w: '400 мл', price: 45, agg: 60, tag: 'Холодний', art: 'drink' },
+      { id: 'gr-1', v: 'grill', name: 'Шаурма XXL Курка', desc: 'Соковите стегно, капуста, томати, часниковий соус.', w: '520 г', price: 155, agg: 205, tag: 'Хіт', art: 'wrap', img: wm('Shawarma.jpg') },
+      { id: 'gr-2', v: 'grill', name: 'Сирна з телятиною', desc: 'Маринована телятина на грилі, чедер, моцарела.', w: '480 г', price: 185, agg: 240, tag: 'Сирна', art: 'wrap', img: wm('Döner_kebab.jpg') },
+      { id: 'gr-3', v: 'grill', name: 'Фахітас Гостра', desc: 'Куряче філе, перець гриль, шрірача та кінза.', w: '450 г', price: 165, agg: 215, tag: 'Гостре', art: 'wrap', img: wm('Dürüm_Döner.jpg') },
+      { id: 'gr-4', v: 'grill', name: 'Фалафель у лаваші', desc: 'Кульки з нуту, хумус, овочі, тахіні-соус.', w: '410 г', price: 140, agg: 185, tag: 'Veg', art: 'wrap', img: wm('Doner_kebab_shawarma_pita.jpg') },
+      { id: 'gr-5', v: 'grill', name: 'Айран домашній', desc: 'Охолоджений напій із кропом та дрібкою солі.', w: '400 мл', price: 45, agg: 60, tag: 'Холодний', art: 'drink', img: wm('Fresh_ayran.jpg') },
     ];
 
     const STATUSES = [
@@ -817,7 +861,7 @@
         if (!db || entry.qty <= 0 || entry.qty > 50) continue;
         sub += db.price * entry.qty;
         agg += db.agg * entry.qty;
-        items.push({ name: db.name, qty: entry.qty, line: db.price * entry.qty });
+        items.push({ name: db.name, qty: entry.qty, line: db.price * entry.qty, img: db.img, art: db.art });
       }
       const primaryVenue = VENUES.find((v) => v.id === MENU.find((m) => m.id === itemsPayload[0].id)?.v) || VENUES[0];
       const id = 'ord_' + Date.now();
@@ -987,31 +1031,42 @@
                     const save = d.agg - d.price;
                     return `
                       <article class="card card-interactive dish">
-                        <div class="dish-top">
-                          <div class="dish-art" style="color:${v.accent};">${foodArt(d.art, v.accent)}</div>
-                          <div style="min-width:0;flex:1;">
-                            <div class="dish-meta">
-                              ${d.tag ? `<span class="badge badge-accent">${d.tag}</span>` : ''}
-                              <span style="font-size:11.5px;color:var(--text-muted);">${d.w}</span>
+                        <div class="dish-photo-wrap">
+                          <img
+                            class="dish-photo"
+                            src="${d.img}"
+                            alt="${d.name}"
+                            loading="lazy"
+                            decoding="async"
+                            onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
+                          />
+                          <div class="dish-fallback" style="display:none;color:${v.accent};">${foodArt(d.art, v.accent)}</div>
+                          <div class="dish-vignette" aria-hidden="true"></div>
+                          ${d.tag ? `<span class="badge badge-accent dish-tag-pos">${d.tag}</span>` : ''}
+                        </div>
+                        <div class="dish-body">
+                          <div>
+                            <div class="row-between" style="align-items:baseline;margin-bottom:4px;">
+                              <h3 style="margin:0;">${d.name}</h3>
+                              <span style="font-size:11px;color:var(--text-muted);flex-shrink:0;">${d.w}</span>
                             </div>
-                            <h3>${d.name}</h3>
                             <p class="dish-desc">${d.desc}</p>
                           </div>
-                        </div>
-                        <div class="dish-foot">
-                          <div>
-                            <span class="price-now mono">${d.price} ₴</span>
-                            <span class="price-old mono">${d.agg} ₴</span>
-                            <span class="price-save">Економія ${save} ₴</span>
+                          <div class="dish-foot">
+                            <div>
+                              <span class="price-now mono">${d.price} ₴</span>
+                              <span class="price-old mono">${d.agg} ₴</span>
+                              <span class="price-save">Економія ${save} ₴</span>
+                            </div>
+                            ${q === 0
+                              ? `<button class="btn btn-primary btn-sm" data-add="${d.id}" type="button">${ICONS.plus}<span>Взяти</span></button>`
+                              : `<div class="qty-controls">
+                                  <button class="btn btn-ghost btn-icon" style="padding:5px;" data-dec="${d.id}" type="button" aria-label="Зменшити">${ICONS.minus}</button>
+                                  <span class="qty-num mono">${q}</span>
+                                  <button class="btn btn-primary btn-icon" style="padding:5px;" data-add="${d.id}" type="button" aria-label="Додати">${ICONS.plus}</button>
+                                </div>`
+                            }
                           </div>
-                          ${q === 0
-                            ? `<button class="btn btn-primary btn-sm" data-add="${d.id}" type="button">${ICONS.plus}<span>Взяти</span></button>`
-                            : `<div class="qty-controls">
-                                <button class="btn btn-ghost btn-icon" style="padding:5px;" data-dec="${d.id}" type="button" aria-label="Зменшити">${ICONS.minus}</button>
-                                <span class="qty-num mono">${q}</span>
-                                <button class="btn btn-primary btn-icon" style="padding:5px;" data-add="${d.id}" type="button" aria-label="Додати">${ICONS.plus}</button>
-                              </div>`
-                          }
                         </div>
                       </article>
                     `;
@@ -1099,7 +1154,19 @@
           <div style="padding:18px;" class="stack-sm">
             <div style="display:flex;align-items:center;gap:8px;font-weight:800;">${ICONS.receipt}<span>Деталі замовлення</span></div>
             <div class="muted" style="font-size:12.5px;">${o.customer.name}, ${o.customer.phone}, ${o.customer.address}</div>
-            ${o.items.map((it) => `<div class="row-between" style="font-size:13.5px;"><span>${it.name} × ${it.qty}</span><b class="mono">${it.line} ₴</b></div>`).join('')}
+            ${o.items.map((it) => {
+              const fb = it.art || 'pizza';
+              return `
+                <div class="row-between" style="font-size:13.5px;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <div class="thumb-4x3" style="width:44px;">
+                      ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span style="display:none;color:var(--accent);">${foodArt(fb, '#b8ff00')}</span>` : `<span style="color:var(--accent);">${foodArt(fb, '#b8ff00')}</span>`}
+                    </div>
+                    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name} × ${it.qty}</span>
+                  </div>
+                  <b class="mono">${it.line} ₴</b>
+                </div>`;
+            }).join('')}
             <div class="row-between" style="border-top:var(--border-w) solid var(--border-color);padding-top:8px;font-size:13.5px;"><span>Доставка (100% кур’єру)</span><span class="mono">${o.fee} ₴</span></div>
             <div class="row-between" style="color:var(--success);font-weight:700;font-size:13.5px;"><span>Економія без комісії</span><span class="mono">−${o.saved} ₴</span></div>
             <div class="row-between" style="font-weight:800;font-size:16px;"><span>Разом</span><span class="mono">${o.total} ₴</span></div>
@@ -1230,9 +1297,15 @@
           <div class="stack-sm">
             ${items.map(({ m, q }) => `
               <div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <div style="min-width:0;">
-                  <div style="font-weight:700;font-size:13.5px;">${m.name}</div>
-                  <div class="mono muted" style="font-size:12px;">${m.price} ₴ × ${q} = ${m.price * q} ₴</div>
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                  <div class="thumb-4x3">
+                    <img src="${m.img}" alt="${m.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+                    <span style="display:none;color:var(--accent);">${foodArt(m.art, '#b8ff00')}</span>
+                  </div>
+                  <div style="min-width:0;">
+                    <div style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.name}</div>
+                    <div class="mono muted" style="font-size:12px;">${m.price} ₴ × ${q} = ${m.price * q} ₴</div>
+                  </div>
                 </div>
                 <div class="qty-controls">
                   <button class="btn btn-ghost btn-icon" style="padding:4px;" data-cdec="${m.id}" type="button" aria-label="Зменшити">${ICONS.minus}</button>
@@ -1468,9 +1541,9 @@
       }
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(36, w0 / h0, 0.1, 100);
-      camera.position.set(0, 1.3, 4.6);
-      camera.lookAt(0, 0.25, 0);
+      const camera = new THREE.PerspectiveCamera(35, w0 / h0, 0.1, 100);
+      camera.position.set(0.2, 1.45, 5.1);
+      camera.lookAt(0, 0.35, 0);
 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(w0, h0);
@@ -1478,78 +1551,100 @@
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
-      const ambient = new THREE.AmbientLight(0xffffff, 0.55);
-      const key = new THREE.DirectionalLight(0xffffff, 0.9);
-      key.position.set(2, 4, 3);
-      const rimLime = new THREE.DirectionalLight(0xb8ff00, 2.4);
-      rimLime.position.set(-3, 2, -2);
-      const rimOrange = new THREE.DirectionalLight(0xff4d00, 1.9);
-      rimOrange.position.set(3, -1, -2);
-      scene.add(ambient, key, rimLime, rimOrange);
+      const geos = [], mats = [];
+      const regGeo = (g) => (geos.push(g), g);
+      const regMat = (m) => (mats.push(m), m);
 
-      const group = new THREE.Group();
-      const geos = [], mats = [], wires = [];
-      const addMesh = (geo, mat) => { geos.push(geo); mats.push(mat); return new THREE.Mesh(geo, mat); };
+      const coreMat = regMat(new THREE.MeshBasicMaterial({
+        color: 0x0d0d12, transparent: true, opacity: 0.78,
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      }));
+      const primaryEdgeMat = regMat(new THREE.LineBasicMaterial({ color: 0xb8ff00, transparent: true, opacity: 0.95 }));
+      const secondaryEdgeMat = regMat(new THREE.LineBasicMaterial({ color: 0xff4d00, transparent: true, opacity: 0.92 }));
 
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x17171c, roughness: 0.72, metalness: 0.22 });
-      const limeMat = new THREE.MeshStandardMaterial({ color: 0xb8ff00, roughness: 0.4, metalness: 0.15, emissive: 0xb8ff00, emissiveIntensity: 0.2 });
-      const orangeMat = new THREE.MeshStandardMaterial({ color: 0xff4d00, roughness: 0.45, metalness: 0.15, emissive: 0xff4d00, emissiveIntensity: 0.2 });
-      const wireMat = new THREE.LineBasicMaterial({ color: 0x0050b3 });
-      mats.push(wireMat);
+      const scooter = new THREE.Group();
+      const addPart = (geo, edgeMat = primaryEdgeMat, x = 0, y = 0, z = 0, rz = 0) => {
+        regGeo(geo);
+        const mesh = new THREE.Mesh(geo, coreMat);
+        mesh.position.set(x, y, z); mesh.rotation.z = rz;
+        mesh.add(new THREE.LineSegments(regGeo(new THREE.EdgesGeometry(geo, 18)), edgeMat));
+        scooter.add(mesh);
+      };
 
-      const box = addMesh(new THREE.BoxGeometry(1.15, 1.15, 1.05), bodyMat);
-      box.position.set(-0.28, 0.92, 0);
-      const lid = addMesh(new THREE.BoxGeometry(1.21, 0.16, 1.11), limeMat);
-      lid.position.set(-0.28, 1.46, 0);
-      const sig = addMesh(new THREE.BoxGeometry(0.14, 0.56, 0.72), orangeMat);
-      sig.position.set(-0.88, 0.92, 0);
-      const deck = addMesh(new THREE.BoxGeometry(1.85, 0.18, 0.78), bodyMat);
-      deck.position.set(0.1, 0.26, 0);
-      const stem = addMesh(new THREE.BoxGeometry(0.18, 0.92, 0.22), bodyMat);
-      stem.position.set(0.92, 0.72, 0); stem.rotation.z = 0.2;
-      const bar = addMesh(new THREE.BoxGeometry(0.14, 0.14, 0.9), limeMat);
-      bar.position.set(0.84, 1.18, 0);
-      const wg = new THREE.CylinderGeometry(0.32, 0.32, 0.22, 12); wg.rotateX(Math.PI / 2);
-      const wb = addMesh(wg, bodyMat); wb.position.set(-0.68, 0.18, 0);
-      const wf = addMesh(wg.clone(), bodyMat); wf.position.set(0.82, 0.18, 0);
-      group.add(box, lid, sig, deck, stem, bar, wb, wf);
+      const bagShape = new THREE.Shape();
+      const bw = 0.56, bh = 0.58, br = 0.08;
+      bagShape.moveTo(-bw + br, -bh); bagShape.lineTo(bw - br, -bh);
+      bagShape.quadraticCurveTo(bw, -bh, bw, -bh + br); bagShape.lineTo(bw, bh - br);
+      bagShape.quadraticCurveTo(bw, bh, bw - br, bh); bagShape.lineTo(-bw + br, bh);
+      bagShape.quadraticCurveTo(-bw, bh, -bw, bh - br); bagShape.lineTo(-bw, -bh + br);
+      bagShape.quadraticCurveTo(-bw, -bh, -bw + br, -bh);
 
-      group.traverse((c) => {
-        if (c.isMesh) {
-          const eg = new THREE.EdgesGeometry(c.geometry); geos.push(eg);
-          const ls = new THREE.LineSegments(eg, wireMat); c.add(ls); wires.push(ls);
-        }
-      });
+      const bagGeo = new THREE.ExtrudeGeometry(bagShape, { depth: 0.92, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 1, curveSegments: 2 });
+      bagGeo.center();
+      addPart(bagGeo, primaryEdgeMat, -0.35, 0.98, 0);
+      addPart(new THREE.BoxGeometry(1.28, 0.16, 1.08), primaryEdgeMat, -0.35, 1.56, 0);
+      addPart(new THREE.BoxGeometry(0.1, 0.42, 0.68), secondaryEdgeMat, -0.96, 0.96, 0);
+      addPart(new THREE.BoxGeometry(2.05, 0.18, 0.72), primaryEdgeMat, 0.05, 0.28, 0);
+      addPart(new THREE.BoxGeometry(0.42, 0.36, 0.58), secondaryEdgeMat, 0.88, 0.52, 0, 0.22);
+      addPart(new THREE.BoxGeometry(0.16, 0.95, 0.18), primaryEdgeMat, 0.98, 0.82, 0, 0.22);
+      addPart(new THREE.BoxGeometry(0.12, 0.12, 0.96), secondaryEdgeMat, 0.88, 1.28, 0);
+      const wg = new THREE.CylinderGeometry(0.34, 0.34, 0.2, 12); wg.rotateX(Math.PI / 2);
+      addPart(wg, primaryEdgeMat, -0.74, 0.18, 0);
+      addPart(wg.clone(), primaryEdgeMat, 0.88, 0.18, 0);
+      scooter.position.y = -0.36; scooter.rotation.y = -0.58;
+      scene.add(scooter);
 
-      group.position.y = -0.35;
-      group.rotation.y = -0.65;
-      scene.add(group);
+      const grid = new THREE.GridHelper(16, 16, 0xb8ff00, 0x27272e);
+      grid.position.y = -0.52;
+      (Array.isArray(grid.material) ? grid.material : [grid.material]).forEach((m) => { m.transparent = true; m.opacity = 0.45; regMat(m); });
+      regGeo(grid.geometry);
+      scene.add(grid);
+
+      const spPos = [];
+      for (let i = 0; i < 14; i++) {
+        const y = -0.1 + (i % 5) * 0.34, z = -1.6 + (i % 7) * 0.52, x = -4 + (i * 0.9) % 8, len = 0.45 + (i % 3) * 0.25;
+        spPos.push(x, y, z, x + len, y, z);
+      }
+      const speedGeo = regGeo(new THREE.BufferGeometry());
+      speedGeo.setAttribute('position', new THREE.Float32BufferAttribute(spPos, 3));
+      const speedMat = regMat(new THREE.LineBasicMaterial({ color: 0xff4d00, transparent: true, opacity: 0.52 }));
+      scene.add(new THREE.LineSegments(speedGeo, speedMat));
+
+      const scanGeo = regGeo(new THREE.PlaneGeometry(2.8, 0.08));
+      const scanMat = regMat(new THREE.MeshBasicMaterial({ color: 0xb8ff00, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false }));
+      const scanPlane = new THREE.Mesh(scanGeo, scanMat);
+      scanPlane.position.set(0, 0.5, 0.65);
+      scene.add(scanPlane);
 
       const syncTheme = () => {
         const is1998 = document.documentElement.getAttribute('data-theme') === '1998';
-        bodyMat.wireframe = is1998; limeMat.wireframe = is1998; orangeMat.wireframe = is1998;
         if (is1998) {
-          bodyMat.color.setHex(0x111111);
-          limeMat.color.setHex(0x0050b3); limeMat.emissiveIntensity = 0;
-          orangeMat.color.setHex(0xc2410c); orangeMat.emissiveIntensity = 0;
-          rimLime.intensity = 0; rimOrange.intensity = 0;
-          wires.forEach((l) => (l.visible = true));
+          coreMat.color.setHex(0xe6e3d5); coreMat.opacity = 0.62;
+          primaryEdgeMat.color.setHex(0x0050b3); secondaryEdgeMat.color.setHex(0x111111);
+          speedMat.color.setHex(0x0050b3); speedMat.opacity = 0.45;
+          scanPlane.visible = false;
+          if (Array.isArray(grid.material)) { grid.material[0].color.setHex(0x0050b3); grid.material[1].color.setHex(0x888678); }
         } else {
-          bodyMat.color.setHex(0x17171c);
-          limeMat.color.setHex(0xb8ff00); limeMat.emissive.setHex(0xb8ff00); limeMat.emissiveIntensity = 0.22;
-          orangeMat.color.setHex(0xff4d00); orangeMat.emissive.setHex(0xff4d00); orangeMat.emissiveIntensity = 0.22;
-          rimLime.intensity = 2.4; rimOrange.intensity = 1.9;
-          wires.forEach((l) => (l.visible = false));
+          coreMat.color.setHex(0x0d0d12); coreMat.opacity = 0.78;
+          primaryEdgeMat.color.setHex(0xb8ff00); secondaryEdgeMat.color.setHex(0xff4d00);
+          speedMat.color.setHex(0xff4d00); speedMat.opacity = 0.52;
+          scanPlane.visible = true;
+          if (Array.isArray(grid.material)) { grid.material[0].color.setHex(0xb8ff00); grid.material[1].color.setHex(0x27272e); }
         }
         renderer.render(scene, camera);
       };
       syncTheme();
 
-      let dragging = false, lx = 0, targetY = -0.65, t = 0, raf = 0, visible = true;
+      let dragging = false, lx = 0, dragRotY = -0.58, px = 0, py = 0, simT = 0, lastNow = 0, raf = 0, visible = true;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const el = renderer.domElement;
       const onDown = (e) => { dragging = true; lx = e.clientX; };
-      const onMove = (e) => { if (!dragging) return; targetY += (e.clientX - lx) * 0.012; lx = e.clientX; };
+      const onMove = (e) => {
+        const r = container.getBoundingClientRect();
+        px = ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * 0.45;
+        py = ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * 0.25;
+        if (dragging) { dragRotY += (e.clientX - lx) * 0.014; lx = e.clientX; }
+      };
       const onUp = () => { dragging = false; };
       const onResize = () => {
         const w = container.clientWidth || 300, h = container.clientHeight || 190;
@@ -1560,26 +1655,39 @@
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('resize', onResize);
-
       const mo = new MutationObserver(syncTheme);
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-      const tick = () => {
+      const tick = (now = 0) => {
         if (!visible || reduced) return;
-        t += 0.016;
-        if (!dragging) targetY += 0.005;
-        group.rotation.y += (targetY - group.rotation.y) * 0.1;
-        group.position.y = -0.35 + Math.sin(t * 1.6) * 0.06;
-        renderer.render(scene, camera);
         raf = requestAnimationFrame(tick);
+        const is1998 = document.documentElement.getAttribute('data-theme') === '1998';
+        if (now - lastNow < (is1998 ? 1000 / 18 : 1000 / 62)) return;
+        const dt = Math.min((now - lastNow) / 1000, 0.1) || 0.016;
+        lastNow = now; simT += dt;
+        if (!dragging) dragRotY += dt * (is1998 ? 0.55 : 0.36);
+        scooter.rotation.y += ((dragRotY + (is1998 ? 0 : px)) - scooter.rotation.y) * (is1998 ? 0.35 : 0.12);
+        scooter.position.y = -0.36 + Math.sin(simT * 2.1) * 0.05;
+        camera.position.y += ((1.45 - (is1998 ? 0 : py)) - camera.position.y) * 0.1;
+        camera.lookAt(0, 0.35, 0);
+        grid.position.x = -((simT * (is1998 ? 1.8 : 1.4)) % 1);
+        const pos = speedGeo.attributes.position;
+        for (let i = 0; i < pos.count; i += 2) {
+          let x1 = pos.getX(i) - dt * (is1998 ? 3.2 : 2.6), x2 = pos.getX(i + 1) - dt * (is1998 ? 3.2 : 2.6);
+          if (x2 < -4.2) { x1 += 8.4; x2 += 8.4; }
+          pos.setX(i, x1); pos.setX(i + 1, x2);
+        }
+        pos.needsUpdate = true;
+        if (!is1998) { scanPlane.position.y = 0.48 + Math.sin(simT * 1.15) * 0.92; scanMat.opacity = 0.14 + Math.abs(Math.cos(simT * 1.15)) * 0.2; }
+        renderer.render(scene, camera);
       };
       const io = new IntersectionObserver((es) => {
         visible = es[0]?.isIntersecting ?? false;
-        if (visible && !reduced && !raf) tick();
+        if (visible && !reduced && !raf) { lastNow = performance.now(); raf = requestAnimationFrame(tick); }
         else if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
       }, { threshold: 0.05 });
       io.observe(container);
-      if (!reduced) tick();
+      if (!reduced) raf = requestAnimationFrame(tick);
 
       cleanup = () => {
         if (raf) cancelAnimationFrame(raf);
@@ -1588,8 +1696,7 @@
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('resize', onResize);
-        geos.forEach((g) => g.dispose());
-        mats.forEach((m) => m.dispose());
+        geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose());
         renderer.dispose();
       };
     }
