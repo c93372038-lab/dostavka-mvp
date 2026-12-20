@@ -270,13 +270,42 @@
 
     /* Compact Editorial Hero */
     .hero-inner {
-      padding: 22px 20px;
+      padding: 20px 18px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
     @media (min-width: 640px) {
-      .hero-inner { padding: 28px 28px; }
+      .hero-inner { padding: 26px 28px; }
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (min-width: 720px) {
+      .hero-grid { grid-template-columns: 1.35fr 1fr; gap: 22px; }
+    }
+    .hero-3d-wrap {
+      width: 100%;
+      height: 190px;
+      max-height: 220px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: #0c0c0f;
+      overflow: hidden;
+      position: relative;
+      touch-action: pan-y;
+    }
+    html[data-theme="1998"] .hero-3d-wrap {
+      background: #e6e3d5;
+      box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.12);
+    }
+    .hero-3d-wrap canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
+    .hero-3d-wrap canvas:active { cursor: grabbing; }
+    @media (min-width: 640px) {
+      .hero-3d-wrap { height: 220px; }
     }
     .hero h1 {
       font-family: var(--font-display);
@@ -905,13 +934,18 @@
         <section class="card hero">
           <div class="winbar"><span>HONEST_DELIVERY.EXE</span><span>[0% FEE]</span></div>
           <div class="hero-inner">
-            <div>
-              <h1>Їжа за чесними цінами. Без 30% комісії.</h1>
-              <p class="hero-lead">Заклад отримує повну ціну страви, кур’єр забирає всі ${DELIVERY_FEE} ₴ за доставку, а під час очікування можна зіграти у хрестики-нолики.</p>
-            </div>
-            <div class="hero-actions">
-              <a href="#menu" class="btn btn-primary">Обрати страви</a>
-              <button class="btn btn-ghost" id="btn-try-game" type="button">${ICONS.gamepad}<span>Спробувати гру</span></button>
+            <div class="hero-grid">
+              <div class="stack-md">
+                <div>
+                  <h1>Їжа за чесними цінами. Без 30% комісії.</h1>
+                  <p class="hero-lead">Заклад отримує повну ціну страви, кур’єр забирає всі ${DELIVERY_FEE} ₴ за доставку, а під час очікування можна зіграти у хрестики-нолики.</p>
+                </div>
+                <div class="hero-actions">
+                  <a href="#menu" class="btn btn-primary">Обрати страви</a>
+                  <button class="btn btn-ghost" id="btn-try-game" type="button">${ICONS.gamepad}<span>Спробувати гру</span></button>
+                </div>
+              </div>
+              <div class="hero-3d-wrap" id="hero-3d-wrap" role="img" aria-label="Інтерактивна 3D-модель доставки"></div>
             </div>
             <div class="hero-facts">
               <span class="fact-item"><span style="color:var(--success);display:inline-flex;">${ICONS.percent}</span><span>0% комісії</span></span>
@@ -1011,6 +1045,7 @@
           });
         });
       }
+      if (window.__mountHero3D) window.__mountHero3D();
     }
 
     function renderOrder() {
@@ -1311,6 +1346,257 @@
     $('demo-overlay').onclick = (e) => { if (e.target === $('demo-overlay')) $('demo-overlay').classList.remove('open'); };
 
     render();
+  </script>
+  <script type="module">
+    let cleanup = null;
+
+    function mountFallback2D(container) {
+      const canvas = document.createElement('canvas');
+      container.innerHTML = '';
+      container.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const resize = () => {
+        const w = container.clientWidth || 300;
+        const h = container.clientHeight || 190;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+
+      const verts = [
+        [-0.7, -0.5, -0.6], [0.7, -0.5, -0.6], [0.7, 0.7, -0.6], [-0.7, 0.7, -0.6],
+        [-0.7, -0.5, 0.6],  [0.7, -0.5, 0.6],  [0.7, 0.7, 0.6],  [-0.7, 0.7, 0.6],
+      ];
+      const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];
+      let ry = -0.65, rx = 0.28, dragging = false, lx = 0, raf = 0, visible = true;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const draw = () => {
+        const w = container.clientWidth || 300, h = container.clientHeight || 190;
+        const is1998 = document.documentElement.getAttribute('data-theme') === '1998';
+        ctx.clearRect(0, 0, w, h);
+        const proj = verts.map(([x, y, z]) => {
+          const x1 = x * Math.cos(ry) + z * Math.sin(ry);
+          const z1 = -x * Math.sin(ry) + z * Math.cos(ry);
+          const y1 = y * Math.cos(rx) - z1 * Math.sin(rx);
+          const z2 = y * Math.sin(rx) + z1 * Math.cos(rx) + 3.6;
+          const s = (Math.min(w, h) * 0.92) / z2;
+          return [w / 2 + x1 * s, h / 2 - y1 * s, z2];
+        });
+        if (!is1998) {
+          faces
+            .map((f, i) => ({ f, i, z: f.reduce((a, idx) => a + proj[idx][2], 0) / 4 }))
+            .sort((a, b) => b.z - a.z)
+            .forEach(({ f, i }) => {
+              ctx.beginPath();
+              f.forEach((idx, k) => (k ? ctx.lineTo(proj[idx][0], proj[idx][1]) : ctx.moveTo(proj[idx][0], proj[idx][1])));
+              ctx.closePath();
+              ctx.fillStyle = i === 3 ? '#b8ff00' : i === 5 ? '#ff4d00' : '#17171c';
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(184,255,0,0.55)';
+              ctx.lineWidth = 1.1;
+              ctx.stroke();
+            });
+        } else {
+          ctx.strokeStyle = '#0050b3';
+          ctx.lineWidth = 1.8;
+          edges.forEach(([a, b]) => {
+            ctx.beginPath();
+            ctx.moveTo(proj[a][0], proj[a][1]);
+            ctx.lineTo(proj[b][0], proj[b][1]);
+            ctx.stroke();
+          });
+        }
+      };
+
+      const tick = () => {
+        if (!visible || reduced) return;
+        if (!dragging) ry += 0.008;
+        draw();
+        raf = requestAnimationFrame(tick);
+      };
+      const onDown = (e) => { dragging = true; lx = e.clientX; };
+      const onMove = (e) => { if (!dragging) return; ry += (e.clientX - lx) * 0.014; lx = e.clientX; draw(); };
+      const onUp = () => { dragging = false; };
+      canvas.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('resize', () => { resize(); draw(); });
+      const mo = new MutationObserver(draw);
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      const io = new IntersectionObserver((es) => {
+        visible = es[0]?.isIntersecting ?? false;
+        if (visible && !reduced && !raf) tick();
+        else if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
+      });
+      io.observe(container);
+      draw();
+      if (!reduced) tick();
+      return () => {
+        if (raf) cancelAnimationFrame(raf);
+        io.disconnect(); mo.disconnect();
+        canvas.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+    }
+
+    async function mountHero3D() {
+      const container = document.getElementById('hero-3d-wrap');
+      if (!container) return;
+      if (cleanup) { cleanup(); cleanup = null; }
+
+      let THREE;
+      try {
+        THREE = await import('https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js');
+      } catch {
+        cleanup = mountFallback2D(container);
+        return;
+      }
+
+      if (!document.getElementById('hero-3d-wrap')) return;
+      const w0 = container.clientWidth || 300;
+      const h0 = container.clientHeight || 190;
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+      } catch {
+        cleanup = mountFallback2D(container);
+        return;
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(36, w0 / h0, 0.1, 100);
+      camera.position.set(0, 1.3, 4.6);
+      camera.lookAt(0, 0.25, 0);
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(w0, h0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+      const key = new THREE.DirectionalLight(0xffffff, 0.9);
+      key.position.set(2, 4, 3);
+      const rimLime = new THREE.DirectionalLight(0xb8ff00, 2.4);
+      rimLime.position.set(-3, 2, -2);
+      const rimOrange = new THREE.DirectionalLight(0xff4d00, 1.9);
+      rimOrange.position.set(3, -1, -2);
+      scene.add(ambient, key, rimLime, rimOrange);
+
+      const group = new THREE.Group();
+      const geos = [], mats = [], wires = [];
+      const addMesh = (geo, mat) => { geos.push(geo); mats.push(mat); return new THREE.Mesh(geo, mat); };
+
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x17171c, roughness: 0.72, metalness: 0.22 });
+      const limeMat = new THREE.MeshStandardMaterial({ color: 0xb8ff00, roughness: 0.4, metalness: 0.15, emissive: 0xb8ff00, emissiveIntensity: 0.2 });
+      const orangeMat = new THREE.MeshStandardMaterial({ color: 0xff4d00, roughness: 0.45, metalness: 0.15, emissive: 0xff4d00, emissiveIntensity: 0.2 });
+      const wireMat = new THREE.LineBasicMaterial({ color: 0x0050b3 });
+      mats.push(wireMat);
+
+      const box = addMesh(new THREE.BoxGeometry(1.15, 1.15, 1.05), bodyMat);
+      box.position.set(-0.28, 0.92, 0);
+      const lid = addMesh(new THREE.BoxGeometry(1.21, 0.16, 1.11), limeMat);
+      lid.position.set(-0.28, 1.46, 0);
+      const sig = addMesh(new THREE.BoxGeometry(0.14, 0.56, 0.72), orangeMat);
+      sig.position.set(-0.88, 0.92, 0);
+      const deck = addMesh(new THREE.BoxGeometry(1.85, 0.18, 0.78), bodyMat);
+      deck.position.set(0.1, 0.26, 0);
+      const stem = addMesh(new THREE.BoxGeometry(0.18, 0.92, 0.22), bodyMat);
+      stem.position.set(0.92, 0.72, 0); stem.rotation.z = 0.2;
+      const bar = addMesh(new THREE.BoxGeometry(0.14, 0.14, 0.9), limeMat);
+      bar.position.set(0.84, 1.18, 0);
+      const wg = new THREE.CylinderGeometry(0.32, 0.32, 0.22, 12); wg.rotateX(Math.PI / 2);
+      const wb = addMesh(wg, bodyMat); wb.position.set(-0.68, 0.18, 0);
+      const wf = addMesh(wg.clone(), bodyMat); wf.position.set(0.82, 0.18, 0);
+      group.add(box, lid, sig, deck, stem, bar, wb, wf);
+
+      group.traverse((c) => {
+        if (c.isMesh) {
+          const eg = new THREE.EdgesGeometry(c.geometry); geos.push(eg);
+          const ls = new THREE.LineSegments(eg, wireMat); c.add(ls); wires.push(ls);
+        }
+      });
+
+      group.position.y = -0.35;
+      group.rotation.y = -0.65;
+      scene.add(group);
+
+      const syncTheme = () => {
+        const is1998 = document.documentElement.getAttribute('data-theme') === '1998';
+        bodyMat.wireframe = is1998; limeMat.wireframe = is1998; orangeMat.wireframe = is1998;
+        if (is1998) {
+          bodyMat.color.setHex(0x111111);
+          limeMat.color.setHex(0x0050b3); limeMat.emissiveIntensity = 0;
+          orangeMat.color.setHex(0xc2410c); orangeMat.emissiveIntensity = 0;
+          rimLime.intensity = 0; rimOrange.intensity = 0;
+          wires.forEach((l) => (l.visible = true));
+        } else {
+          bodyMat.color.setHex(0x17171c);
+          limeMat.color.setHex(0xb8ff00); limeMat.emissive.setHex(0xb8ff00); limeMat.emissiveIntensity = 0.22;
+          orangeMat.color.setHex(0xff4d00); orangeMat.emissive.setHex(0xff4d00); orangeMat.emissiveIntensity = 0.22;
+          rimLime.intensity = 2.4; rimOrange.intensity = 1.9;
+          wires.forEach((l) => (l.visible = false));
+        }
+        renderer.render(scene, camera);
+      };
+      syncTheme();
+
+      let dragging = false, lx = 0, targetY = -0.65, t = 0, raf = 0, visible = true;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const el = renderer.domElement;
+      const onDown = (e) => { dragging = true; lx = e.clientX; };
+      const onMove = (e) => { if (!dragging) return; targetY += (e.clientX - lx) * 0.012; lx = e.clientX; };
+      const onUp = () => { dragging = false; };
+      const onResize = () => {
+        const w = container.clientWidth || 300, h = container.clientHeight || 190;
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        renderer.setSize(w, h); renderer.render(scene, camera);
+      };
+      el.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('resize', onResize);
+
+      const mo = new MutationObserver(syncTheme);
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      const tick = () => {
+        if (!visible || reduced) return;
+        t += 0.016;
+        if (!dragging) targetY += 0.005;
+        group.rotation.y += (targetY - group.rotation.y) * 0.1;
+        group.position.y = -0.35 + Math.sin(t * 1.6) * 0.06;
+        renderer.render(scene, camera);
+        raf = requestAnimationFrame(tick);
+      };
+      const io = new IntersectionObserver((es) => {
+        visible = es[0]?.isIntersecting ?? false;
+        if (visible && !reduced && !raf) tick();
+        else if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
+      }, { threshold: 0.05 });
+      io.observe(container);
+      if (!reduced) tick();
+
+      cleanup = () => {
+        if (raf) cancelAnimationFrame(raf);
+        io.disconnect(); mo.disconnect();
+        el.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('resize', onResize);
+        geos.forEach((g) => g.dispose());
+        mats.forEach((m) => m.dispose());
+        renderer.dispose();
+      };
+    }
+
+    window.__mountHero3D = mountHero3D;
+    mountHero3D();
   </script>
 </body>
 </html>
