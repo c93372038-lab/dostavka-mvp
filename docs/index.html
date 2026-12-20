@@ -22,37 +22,38 @@
       --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 
-      --bg-canvas: #090d12;
-      --bg-surface: rgba(16, 22, 30, 0.92);
-      --bg-surface-strong: #141c27;
-      --bg-surface-hover: #1b2635;
-      --bg-header: rgba(9, 13, 18, 0.92);
+      --bg-canvas: #09090b;
+      --bg-surface: #111114;
+      --bg-surface-strong: #17171c;
+      --bg-surface-hover: #1f1f26;
+      --bg-header: rgba(9, 9, 11, 0.92);
 
-      --text-primary: #f1f5f9;
-      --text-secondary: #b0bccb;
-      --text-muted: #8b9bb0;
-      --text-on-accent: #041518;
+      --text-primary: #fafafa;
+      --text-secondary: #b4b4bc;
+      --text-muted: #8a8a94;
+      --text-on-accent: #09090b;
 
-      --border-color: rgba(226, 232, 240, 0.14);
-      --border-strong: rgba(45, 212, 191, 0.65);
+      --border-color: rgba(255, 255, 255, 0.12);
+      --border-strong: #b8ff00;
       --border-w: 1px;
-      --r-card: 14px;
-      --r-btn: 10px;
-      --r-pill: 9999px;
+      --r-card: 6px;
+      --r-btn: 4px;
+      --r-pill: 3px;
 
-      --accent: #2dd4bf;
-      --accent-soft: rgba(45, 212, 191, 0.12);
-      --accent-2: #f59e0b;
-      --success: #34d399;
-      --success-soft: rgba(52, 211, 153, 0.12);
-      --warning: #fbbf24;
-      --warning-soft: rgba(251, 191, 36, 0.12);
-      --danger: #fb7185;
+      --accent: #b8ff00;
+      --accent-soft: rgba(184, 255, 0, 0.12);
+      --accent-2: #ff4d00;
+      --success: #b8ff00;
+      --success-soft: rgba(184, 255, 0, 0.12);
+      --warning: #ff4d00;
+      --warning-soft: rgba(255, 77, 0, 0.14);
+      --danger: #ff4d00;
 
-      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
-      --shadow-btn: 0 2px 10px rgba(45, 212, 191, 0.22);
-      --blur: blur(12px);
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04);
+      --shadow-btn: none;
+      --blur: blur(10px);
       --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --dur: 200ms;
     }
 
     html[data-theme="1998"] {
@@ -71,12 +72,12 @@
       --text-muted: #4b4a40;
       --text-on-accent: #ffffff;
 
-      --border-color: #111111;
+      --border-color: #000000;
       --border-strong: #000000;
       --border-w: 2px;
-      --r-card: 3px;
+      --r-card: 2px;
       --r-btn: 2px;
-      --r-pill: 3px;
+      --r-pill: 2px;
 
       --accent: #0050b3;
       --accent-soft: #dbeafe;
@@ -91,6 +92,7 @@
       --shadow-btn: 3px 3px 0px #000000;
       --blur: none;
       --ease-snappy: steps(2, end);
+      --dur: 200ms;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -107,7 +109,7 @@
       line-height: 1.5;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 180ms var(--ease-snappy), color 180ms var(--ease-snappy);
+      transition: background-color var(--dur) var(--ease-snappy), color var(--dur) var(--ease-snappy);
     }
     html[data-theme="1998"] body {
       background-image:
@@ -126,9 +128,9 @@
       outline-offset: 2px;
     }
 
-    /* Classic 1998 chrome strip */
+    /* .EXE window chrome strip: 1998 ONLY */
     .winbar {
-      display: none;
+      display: none !important;
       align-items: center;
       justify-content: space-between;
       background: #000080;
@@ -139,7 +141,7 @@
       letter-spacing: 0.04em;
       border-bottom: 2px solid #000000;
     }
-    html[data-theme="1998"] .winbar { display: flex; }
+    html[data-theme="1998"] .winbar { display: flex !important; }
 
     /* Uniform SVG icon helpers */
     .ico { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
@@ -185,7 +187,7 @@
       border: var(--border-w) solid var(--border-color);
       background: var(--bg-surface-strong);
       color: var(--text-primary);
-      transition: transform 160ms var(--ease-snappy), border-color 160ms ease, opacity 160ms ease;
+      transition: transform var(--dur) var(--ease-snappy), border-color var(--dur) ease, opacity var(--dur) ease;
     }
     .btn:hover:not(:disabled) { border-color: var(--border-strong); }
     .btn:active:not(:disabled) { transform: translateY(1px); }
@@ -215,7 +217,7 @@
     .btn-sm { padding: 6px 11px; font-size: 12px; }
     .btn-icon { padding: 7px; }
 
-    /* Cards with subtle GPU-only CSS 3D tilt */
+    /* Cards with snappy 200ms GPU-only CSS 3D tilt */
     .card {
       background: var(--bg-surface);
       border: var(--border-w) solid var(--border-color);
@@ -224,12 +226,13 @@
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
       overflow: hidden;
-      transform: perspective(760px) rotateX(0deg) rotateY(0deg);
-      transition: transform 180ms var(--ease-snappy), border-color 180ms ease;
+      transform: perspective(760px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform var(--dur) var(--ease-snappy), border-color var(--dur) ease;
+      will-change: transform;
     }
     .card-interactive:hover {
       border-color: var(--border-strong);
-      transform: perspective(760px) translateY(-2px) rotateX(1.2deg) rotateY(-1.2deg);
+      transform: perspective(760px) translateY(-2px) rotateX(var(--rx, 1.5deg)) rotateY(var(--ry, -1.5deg));
     }
     html[data-theme="1998"] .card-interactive:hover {
       transform: translate(-1px, -1px);
@@ -647,9 +650,9 @@
     const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('svoya_dostavka_sync_v4') : null;
 
     const VENUES = [
-      { id: 'pizza', name: 'Неаполь на районі', category: 'Піца', eta: '25–35 хв', rating: '4.9', addr: 'вул. Франка, 18', tagline: 'Печемо на камені при 420°C', accent: '#f97316', art: 'pizza' },
-      { id: 'sushi', name: 'Нічний Токіо', category: 'Суші', eta: '30–40 хв', rating: '4.8', addr: 'просп. Свободи, 42', tagline: 'Свіжий лосось щодня, без націнки 30%', accent: '#2dd4bf', art: 'sushi' },
-      { id: 'grill', name: 'Гриль 24', category: 'Шаурма', eta: '15–25 хв', rating: '4.9', addr: 'вул. Городоцька, 105', tagline: 'Хрусткий лаваш, соус на вогні', accent: '#eab308', art: 'wrap' },
+      { id: 'pizza', name: 'Неаполь на районі', category: 'Піца', eta: '25–35 хв', rating: '4.9', addr: 'вул. Франка, 18', tagline: 'Печемо на камені при 420°C', accent: '#ff4d00', art: 'pizza' },
+      { id: 'sushi', name: 'Нічний Токіо', category: 'Суші', eta: '30–40 хв', rating: '4.8', addr: 'просп. Свободи, 42', tagline: 'Свіжий лосось щодня, без націнки 30%', accent: '#b8ff00', art: 'sushi' },
+      { id: 'grill', name: 'Гриль 24', category: 'Шаурма', eta: '15–25 хв', rating: '4.9', addr: 'вул. Городоцька, 105', tagline: 'Хрусткий лаваш, соус на вогні', accent: '#ff4d00', art: 'wrap' },
     ];
 
     const MENU = [
@@ -759,7 +762,7 @@
         ? `${ICONS.sun}<span>1998</span>`
         : `${ICONS.monitor}<span>2099</span>`;
       const s = cartStats();
-      $('btn-cart').innerHTML = `${ICONS.bag}<span>Кошик</span><span class="mono" style="padding:1px 6px;border-radius:999px;background:${is1998 ? '#fde047' : 'rgba(4,21,24,0.85)'};color:${is1998 ? '#000' : '#2dd4bf'};font-size:11px;">${s.count}</span>`;
+      $('btn-cart').innerHTML = `${ICONS.bag}<span>Кошик</span><span class="mono" style="padding:1px 6px;border-radius:3px;background:${is1998 ? '#fde047' : '#09090b'};color:${is1998 ? '#000' : '#b8ff00'};font-size:11px;">${s.count}</span>`;
 
       const fb = $('floating-cart');
       if (state.role === 'client' && s.count > 0) {
@@ -993,6 +996,21 @@
       app.querySelectorAll('[data-vf]').forEach((b) => b.onclick = () => { state.venueFilter = b.dataset.vf; render(); });
       app.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => { state.cart[b.dataset.add] = Math.min(50, (state.cart[b.dataset.add] || 0) + 1); render(); });
       app.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => { if ((state.cart[b.dataset.dec] || 0) <= 1) delete state.cart[b.dataset.dec]; else state.cart[b.dataset.dec]--; render(); });
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        app.querySelectorAll('.dish').forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width - 0.5;
+            const py = (e.clientY - rect.top) / rect.height - 0.5;
+            card.style.setProperty('--rx', `${(-py * 5).toFixed(2)}deg`);
+            card.style.setProperty('--ry', `${(px * 5).toFixed(2)}deg`);
+          });
+          card.addEventListener('pointerleave', () => {
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+          });
+        });
+      }
     }
 
     function renderOrder() {
