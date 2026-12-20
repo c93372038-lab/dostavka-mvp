@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChillGo — Без поспіху і без 30% комісії</title>
   <meta name="description" content="ChillGo — локальна доставка їжі без 30% комісії. Чесні ціни закладів, трекер замовлення та гра «Битва змін» під час очікування." />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script>
     (function () {
       try {
@@ -1400,6 +1402,170 @@
     .stack-sm { display: flex; flex-direction: column; gap: 8px; }
     .stack-md { display: flex; flex-direction: column; gap: 14px; }
 
+    /* Leaflet theme-aware filters & picker / route map UI */
+    .leaflet-container {
+      font-family: var(--font-body);
+      background: var(--bg-surface);
+      z-index: 1;
+    }
+    html[data-theme="dark"] .leaflet-tile-pane,
+    html[data-theme="2099"] .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.7);
+    }
+    html[data-theme="1998"] .leaflet-tile-pane {
+      filter: contrast(1.18) saturate(0.6) sepia(0.28);
+    }
+    html[data-theme="light"] .leaflet-tile-pane {
+      filter: contrast(1.02) saturate(0.95);
+    }
+    .map-picker-wrap {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .map-picker-canvas {
+      width: 100%;
+      height: 100%;
+    }
+    .map-center-pin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -100%);
+      z-index: 500;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+    }
+    .map-locate-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 500;
+      box-shadow: var(--shadow-card);
+    }
+    .courier-map-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+    }
+    .courier-map-canvas {
+      width: 100%;
+      height: 200px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      overflow: hidden;
+    }
+    .courier-pin-div {
+      background: transparent !important;
+      border: none !important;
+    }
+
+    /* Live Courier <-> Client Chat */
+    .chat-card {
+      overflow: hidden;
+    }
+    .chat-header-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-surface-strong);
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .chat-header-btn:hover { background: var(--bg-surface-hover); }
+    .chat-unread {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: var(--accent-2);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .chat-body {
+      padding: 12px 14px;
+      border-top: var(--border-w) solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .chat-msg {
+      max-width: 84%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      font-size: 12.5px;
+      line-height: 1.4;
+      align-self: flex-start;
+    }
+    .chat-msg.mine {
+      align-self: flex-end;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .chat-msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      font-weight: 700;
+    }
+    .chat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chat-chip {
+      padding: 5px 10px;
+      border-radius: var(--r-pill);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .chat-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
     /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1526,21 +1692,36 @@
     </div>
   </div>
 
-  <div class="overlay" id="addr-overlay" role="dialog" aria-modal="true" aria-label="Адреса доставки">
-    <div class="card modal-card">
-      <div class="winbar"><span>ADDRESS.EXE</span><span id="close-addr-x" style="cursor:pointer;">[X]</span></div>
-      <form id="f-addr-modal" style="padding:18px;" class="stack-md">
+  <div class="overlay" id="addr-overlay" role="dialog" aria-modal="true" aria-label="Точка доставки на мапі">
+    <div class="card modal-card" style="max-width:440px;">
+      <div class="winbar"><span>DELIVERY_PIN.EXE</span><span id="close-addr-x" style="cursor:pointer;">[X]</span></div>
+      <form id="f-addr-modal" style="padding:16px;" class="stack-sm">
         <div class="row-between">
-          <h2 style="margin:0;font-size:16px;font-family:var(--font-display);">Адреса доставки</h2>
+          <h2 style="margin:0;font-size:16px;font-family:var(--font-display);">Точка доставки</h2>
           <button class="btn btn-ghost btn-icon" id="btn-close-addr" type="button" aria-label="Закрити"></button>
         </div>
-        <div>
-          <label class="field-label" for="addr-modal-input">Вулиця, будинок, квартира</label>
-          <input class="input" id="addr-modal-input" maxlength="160" placeholder="вул. Личаківська, 25, кв. 7" />
+        <div class="map-picker-wrap">
+          <div class="map-picker-canvas" id="addr-map" aria-label="Мапа вибору адреси доставки у Рівному"></div>
+          <div class="map-center-pin" aria-hidden="true">
+            <svg viewBox="0 0 36 44" width="34" height="42" fill="none">
+              <path d="M18 2C9.7 2 3 8.7 3 17c0 10.7 15 24 15 24s15-13.3 15-24C33 8.7 26.3 2 18 2Z" fill="var(--accent)" stroke="#111111" stroke-width="2.2"/>
+              <circle cx="18" cy="17" r="6" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <button class="btn btn-sm btn-ghost map-locate-btn" id="btn-addr-locate" type="button">Моя локація</button>
         </div>
-        <div class="row-between" style="gap:10px;">
+        <div class="muted" id="addr-geo-status" style="font-size:11.5px;">Посуньте мапу під пін або введіть адресу вручну.</div>
+        <div>
+          <label class="field-label" for="addr-modal-input">Вулиця, будинок</label>
+          <input class="input" id="addr-modal-input" maxlength="160" placeholder="вул. Соборна, 112" />
+        </div>
+        <div>
+          <label class="field-label" for="addr-note-input">Під'їзд / домофон / поверх (необов'язково)</label>
+          <input class="input" id="addr-note-input" maxlength="100" placeholder="Під'їзд 2, код 45К, поверх 4" />
+        </div>
+        <div class="row-between" style="gap:10px;padding-top:4px;">
           <button class="btn btn-ghost" id="btn-addr-cancel" type="button" style="flex:1;">Скасувати</button>
-          <button class="btn btn-primary" type="submit" style="flex:1;">Зберегти</button>
+          <button class="btn btn-primary" type="submit" style="flex:1;">Підтвердити адресу</button>
         </div>
       </form>
     </div>
@@ -1589,6 +1770,7 @@
       help: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>',
       search: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
       flame: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+      chat: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     };
 
     function foodArt(type, accent) {
@@ -1609,16 +1791,19 @@
     const THEME_KEY = 'chillgo_theme';
     const SPLASH_KEY = 'chillgo_splash_seen';
     const ADDR_KEY = 'chillgo_addr';
-    const DEFAULT_ADDR = 'вул. Личаківська, 25';
+    const ADDR_NOTE_KEY = 'chillgo_addr_note';
+    const ADDR_COORDS_KEY = 'chillgo_addr_coords';
+    const RIVNE_CENTER = { lat: 50.6199, lng: 26.2516 };
+    const DEFAULT_ADDR = 'вул. Соборна, 112';
     const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('chillgo_sync_v4') : null;
 
     const wm = (filename) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=640`;
     const CATEGORIES = ['Усі', 'Піца', 'Суші', 'Шаурма', 'Бургери'];
     const VENUES = [
-      { id: 'pizza', name: 'Неаполь на районі', category: 'Піца', eta: '25-35 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. Франка, 18', tagline: 'Печемо на камені при 420°C', accent: '#ff4d00', art: 'pizza', cover: wm('Pizza_Margherita_(9235473304).jpg') },
-      { id: 'sushi', name: 'Нічний Токіо', category: 'Суші', eta: '30-40 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'просп. Свободи, 42', tagline: 'Свіжий лосось щодня, без націнки 30%', accent: '#0d9488', art: 'sushi', cover: wm('Sushi_platter.jpg') },
-      { id: 'grill', name: 'Гриль 24', category: 'Шаурма', eta: '15-25 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. Городоцька, 105', tagline: 'Хрусткий лаваш, соус на вогні', accent: '#ff4d00', art: 'wrap', cover: wm('Shawarma.jpg') },
-      { id: 'burger', name: 'Burger Lab', category: 'Бургери', eta: '20-30 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'вул. Куліша, 14', tagline: 'Соковиті смеш-бургери на бріоші', accent: '#f59e0b', art: 'burger', cover: wm('Cheeseburger.jpg') },
+      { id: 'pizza', name: 'Неаполь на районі', category: 'Піца', eta: '25-35 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. Соборна, 67', lat: 50.6195, lng: 26.2508, tagline: 'Печемо на камені при 420°C', accent: '#ff4d00', art: 'pizza', cover: wm('Pizza_Margherita_(9235473304).jpg') },
+      { id: 'sushi', name: 'Нічний Токіо', category: 'Суші', eta: '30-40 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'вул. Київська, 21', lat: 50.6224, lng: 26.2665, tagline: 'Свіжий лосось щодня, без націнки 30%', accent: '#0d9488', art: 'sushi', cover: wm('Sushi_platter.jpg') },
+      { id: 'grill', name: 'Гриль 24', category: 'Шаурма', eta: '15-25 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. В’ячеслава Чорновола, 14', lat: 50.6168, lng: 26.2492, tagline: 'Хрусткий лаваш, соус на вогні', accent: '#ff4d00', art: 'wrap', cover: wm('Shawarma.jpg') },
+      { id: 'burger', name: 'Burger Lab', category: 'Бургери', eta: '20-30 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'вул. Княгині Ольги, 8', lat: 50.6149, lng: 26.2571, tagline: 'Соковиті смеш-бургери на бріоші', accent: '#f59e0b', art: 'burger', cover: wm('Cheeseburger.jpg') },
     ];
 
     const MENU = [
@@ -1961,6 +2146,30 @@
     function saveAddr(addr) {
       try { localStorage.setItem(ADDR_KEY, addr); } catch {}
     }
+    function loadAddrNote() {
+      try { return localStorage.getItem(ADDR_NOTE_KEY) || ''; } catch { return ''; }
+    }
+    function saveAddrNote(note) {
+      try { localStorage.setItem(ADDR_NOTE_KEY, note); } catch {}
+    }
+    function loadAddrCoords() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ADDR_COORDS_KEY) || 'null');
+        if (raw && Number.isFinite(raw.lat) && Number.isFinite(raw.lng)) return raw;
+      } catch {}
+      return { ...RIVNE_CENTER };
+    }
+    function saveAddrCoords(coords) {
+      try { localStorage.setItem(ADDR_COORDS_KEY, JSON.stringify(coords)); } catch {}
+    }
+    function distKm(a, b) {
+      const toRad = (d) => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const s = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+    }
     function parseHash() {
       const raw = (window.location.hash || '#/').replace(/^#/, '');
       const path = raw.startsWith('/') ? raw : '/' + raw;
@@ -1993,13 +2202,20 @@
     function getLastOrderAt() { try { return Number(localStorage.getItem(LAST_ORDER_KEY) || 0); } catch { return 0; } }
     function setLastOrderAt(ts) { try { localStorage.setItem(LAST_ORDER_KEY, String(ts)); } catch {} }
     function mapsDir(origin, dest) {
-      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin + ', Львів, Україна')}&destination=${encodeURIComponent(dest + ', Львів, Україна')}&travelmode=driving`;
+      const fmt = (p) => (p && typeof p === 'object' && Number.isFinite(p.lat)) ? `${p.lat},${p.lng}` : `${p}, Рівне, Україна`;
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(fmt(origin))}&destination=${encodeURIComponent(fmt(dest))}&travelmode=driving`;
+    }
+    function mapsNavTo(dest) {
+      const q = (dest && typeof dest === 'object' && Number.isFinite(dest.lat)) ? `${dest.lat},${dest.lng}` : `${dest}, Рівне, Україна`;
+      return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}&travelmode=driving`;
     }
 
     const initialRoute = parseHash();
     let state = {
       theme: loadTheme(),
       addr: loadAddr(),
+      addrNote: loadAddrNote(),
+      addrCoords: loadAddrCoords(),
       role: initialRoute.role,
       storeId: initialRoute.storeId,
       categoryFilter: 'Усі',
@@ -2008,6 +2224,8 @@
       cart: {},
       orders: loadOrders(),
       pendingAddId: null,
+      openMaps: {},
+      openChats: {},
     };
 
     const $ = (id) => document.getElementById(id);
@@ -2118,24 +2336,199 @@
       }
       const primaryVenue = VENUES.find((v) => v.id === MENU.find((m) => m.id === itemsPayload[0].id)?.v) || VENUES[0];
       const id = 'ord_' + Date.now();
+      const nowTs = Date.now();
       const order = {
         id,
         num: Math.floor(1000 + Math.random() * 9000),
-        createdAt: Date.now(),
+        createdAt: nowTs,
         status: initialStatus,
         venueStatus: initialStatus === 'courier_waiting' ? 'accepted' : 'pending',
         courierStatus: initialStatus === 'courier_waiting' ? 'courier_waiting' : 'unassigned',
         venueName: primaryVenue.name,
         venueAddr: primaryVenue.addr,
+        venueCoords: { lat: primaryVenue.lat, lng: primaryVenue.lng },
+        customerCoords: { ...(state.addrCoords || RIVNE_CENTER) },
         customer, items, sub, fee: DELIVERY_FEE, total: sub + DELIVERY_FEE,
         saved: Math.max(0, agg - sub),
         gameState: createBattleState('bot'),
         routeState: createRouteState('bot'),
+        chat: { messages: [], readClientAt: nowTs, readCourierAt: nowTs },
       };
       state.orders.unshift(order);
       state.activeOrderId = id;
       saveOrders(state.orders);
       navigate('#/order');
+    }
+
+    const CHAT_CHIPS = {
+      courier: ['Я вже в закладі', 'Забрав, їду до вас', "Я біля під'їзду"],
+      client: ['Код домофона...', 'Виходжу', 'Залиште біля дверей'],
+    };
+    const escHtml = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtClock = (ts) => {
+      const d = new Date(ts || Date.now());
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+    function getUnreadCount(order, role) {
+      const chat = order.chat || { messages: [] };
+      const readAt = role === 'client' ? (chat.readClientAt || 0) : (chat.readCourierAt || 0);
+      return (chat.messages || []).filter((m) => m.sender !== role && (m.ts || 0) > readAt).length;
+    }
+    function sendChatMessage(orderId, role, text) {
+      const clean = text.trim();
+      if (!clean) return;
+      const o = state.orders.find((x) => x.id === orderId);
+      if (!o || o.status === 'delivered') return;
+      const prev = o.chat || { messages: [], readClientAt: 0, readCourierAt: 0 };
+      const now = Date.now();
+      const nextChat = {
+        ...prev,
+        messages: [...(prev.messages || []), { id: 'm_' + now, sender: role, text: clean.slice(0, 300), ts: now }],
+        [role === 'client' ? 'readClientAt' : 'readCourierAt']: now,
+      };
+      updateOrder(orderId, { chat: nextChat });
+    }
+    function markChatRead(orderId, role) {
+      const o = state.orders.find((x) => x.id === orderId);
+      if (!o) return;
+      const prev = o.chat || { messages: [], readClientAt: 0, readCourierAt: 0 };
+      const now = Date.now();
+      const unread = getUnreadCount(o, role);
+      if (!unread) return;
+      const nextChat = { ...prev, [role === 'client' ? 'readClientAt' : 'readCourierAt']: now };
+      updateOrder(orderId, { chat: nextChat });
+    }
+    function renderChatPanel(order, role) {
+      const chatKey = `${role}_${order.id}`;
+      const isOpen = Boolean(state.openChats[chatKey]);
+      const archived = order.status === 'delivered';
+      const msgs = order.chat?.messages || [];
+      const unread = isOpen ? 0 : getUnreadCount(order, role);
+      const chips = CHAT_CHIPS[role] || [];
+      return `
+        <section class="card chat-card">
+          <button class="chat-header-btn" type="button" data-chat-toggle="${chatKey}" data-oid="${order.id}" data-role="${role}">
+            <span style="display:inline-flex;align-items:center;gap:8px;">
+              ${ICONS.chat}
+              <span>Чат ${archived ? '(архів)' : role === 'client' ? 'з кур’єром' : 'з клієнтом'}</span>
+              ${unread > 0 ? `<span class="chat-unread">${unread}</span>` : ''}
+            </span>
+            <span class="muted" style="font-size:11.5px;">${isOpen ? 'Згорнути' : (msgs.length ? msgs.length + ' повід.' : 'Відкрити')}</span>
+          </button>
+          ${isOpen ? `
+            <div class="chat-body">
+              <div class="chat-messages" id="chat-msgs-${chatKey}">
+                ${msgs.length === 0 ? `<div class="muted" style="font-size:12px;text-align:center;padding:8px 0;">Повідомлень поки немає.</div>` : msgs.map((m) => `
+                  <div class="chat-msg ${m.sender === role ? 'mine' : ''}">
+                    <div class="chat-msg-meta">
+                      <span>${m.sender === 'courier' ? 'Кур’єр' : 'Клієнт'}</span>
+                      <span class="mono">${fmtClock(m.ts)}</span>
+                    </div>
+                    <div>${escHtml(m.text)}</div>
+                  </div>
+                `).join('')}
+              </div>
+              ${archived ? `<div class="muted" style="font-size:11.5px;text-align:center;">Замовлення доставлено. Чат збережено в архіві.</div>` : `
+                <div class="chat-chips">
+                  ${chips.map((txt) => `<button type="button" class="chat-chip" data-chat-chip="${escHtml(txt)}" data-oid="${order.id}" data-role="${role}">${escHtml(txt)}</button>`).join('')}
+                </div>
+                <form class="chat-form" data-chat-form="${order.id}" data-role="${role}">
+                  <input class="input" type="text" maxlength="300" placeholder="Написати повідомлення..." style="padding:7px 10px;font-size:12.5px;" />
+                  <button class="btn btn-primary btn-sm" type="submit" aria-label="Надіслати">${ICONS.send}</button>
+                </form>
+              `}
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+    function bindChatPanels() {
+      app.querySelectorAll('[data-chat-toggle]').forEach((b) => {
+        b.onclick = () => {
+          const key = b.dataset.chatToggle;
+          const willOpen = !state.openChats[key];
+          state.openChats[key] = willOpen;
+          if (willOpen) markChatRead(b.dataset.oid, b.dataset.role);
+          render();
+          if (willOpen) {
+            const list = document.getElementById('chat-msgs-' + key);
+            if (list) list.scrollTop = list.scrollHeight;
+          }
+        };
+      });
+      app.querySelectorAll('[data-chat-chip]').forEach((b) => {
+        b.onclick = () => {
+          const txt = b.dataset.chatChip;
+          if (txt === 'Код домофона...') {
+            const form = b.closest('.chat-body')?.querySelector('form input');
+            if (form) { form.value = 'Код домофона: '; form.focus(); }
+            return;
+          }
+          sendChatMessage(b.dataset.oid, b.dataset.role, txt);
+        };
+      });
+      app.querySelectorAll('[data-chat-form]').forEach((f) => {
+        f.onsubmit = (e) => {
+          e.preventDefault();
+          const inp = f.querySelector('input');
+          if (!inp) return;
+          sendChatMessage(f.dataset.chatForm, f.dataset.role, inp.value);
+        };
+      });
+      Object.keys(state.openChats).forEach((k) => {
+        if (!state.openChats[k]) return;
+        const list = document.getElementById('chat-msgs-' + k);
+        if (list) list.scrollTop = list.scrollHeight;
+      });
+    }
+
+    const courierMapInstances = {};
+    function destroyCourierMaps() {
+      Object.keys(courierMapInstances).forEach((k) => {
+        try { courierMapInstances[k].remove(); } catch {}
+        delete courierMapInstances[k];
+      });
+    }
+    function getOrderCoords(order) {
+      const venueFallback = VENUES.find((v) => v.name === order.venueName) || VENUES[0];
+      const vCoords = (order.venueCoords && Number.isFinite(order.venueCoords.lat))
+        ? order.venueCoords
+        : { lat: venueFallback.lat, lng: venueFallback.lng };
+      const cCoords = (order.customerCoords && Number.isFinite(order.customerCoords.lat))
+        ? order.customerCoords
+        : { lat: RIVNE_CENTER.lat + 0.0045, lng: RIVNE_CENTER.lng - 0.0055 };
+      return { vCoords, cCoords };
+    }
+    function makeMapPinIcon(color, label) {
+      return window.L.divIcon({
+        className: 'courier-pin-div',
+        html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);">
+          <span style="background:${color};color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:9999px;border:1.5px solid #111;white-space:nowrap;margin-bottom:2px;">${label}</span>
+          <svg viewBox="0 0 24 30" width="22" height="28" fill="none"><path d="M12 1C6 1 1 6 1 12c0 7.5 11 17 11 17s11-9.5 11-17C23 6 18 1 12 1Z" fill="${color}" stroke="#111" stroke-width="2"/><circle cx="12" cy="11" r="4" fill="#fff"/></svg>
+        </div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+    }
+    function mountCourierMaps() {
+      destroyCourierMaps();
+      if (!window.L) return;
+      app.querySelectorAll('[data-courier-map]').forEach((el) => {
+        const oid = el.dataset.courierMap;
+        const order = state.orders.find((o) => o.id === oid);
+        if (!order || !state.openMaps[oid]) return;
+        const { vCoords, cCoords } = getOrderCoords(order);
+        const map = window.L.map(el, { zoomControl: false, attributionControl: false });
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+        window.L.marker([vCoords.lat, vCoords.lng], { icon: makeMapPinIcon('#0d9488', 'Забрати') }).addTo(map);
+        window.L.marker([cCoords.lat, cCoords.lng], { icon: makeMapPinIcon('#ea580c', 'Доставити') }).addTo(map);
+        const line = window.L.polyline([[vCoords.lat, vCoords.lng], [cCoords.lat, cCoords.lng]], {
+          color: '#ea580c', weight: 3, dashArray: '6 8', opacity: 0.9,
+        }).addTo(map);
+        map.fitBounds(line.getBounds(), { padding: [36, 36], maxZoom: 15 });
+        courierMapInstances[oid] = map;
+        setTimeout(() => { try { map.invalidateSize(); } catch {} }, 80);
+      });
     }
 
     function renderFlipCard(card, revealed, label, resultRole, dealSide) {
@@ -2952,13 +3345,15 @@
           </div>
         </section>
 
+        ${renderChatPanel(o, 'client')}
+
         ${renderGameHub(o, 'client')}
 
         <section class="card">
           <div class="winbar"><span>RECEIPT.TXT</span><span>${o.total} UAH</span></div>
           <div style="padding:18px;" class="stack-sm">
             <div style="display:flex;align-items:center;gap:8px;font-weight:800;">${ICONS.receipt}<span>Деталі замовлення</span></div>
-            <div class="muted" style="font-size:12.5px;">${o.customer.name}, ${o.customer.phone}, ${o.customer.address}</div>
+            <div class="muted" style="font-size:12.5px;">${escHtml(o.customer.name)}, ${escHtml(o.customer.phone)}, ${escHtml(o.customer.address)}${o.customer.note ? ` (${escHtml(o.customer.note)})` : ''}</div>
             ${o.items.map((it) => {
               const fb = it.art || 'pizza';
               return `
@@ -2981,6 +3376,7 @@
 
       $('back-menu').onclick = () => navigate('#/');
       bindGameHub();
+      bindChatPanels();
     }
 
     function orderTs(o) {
@@ -3103,6 +3499,13 @@
           </section>
         ` : active.map((o) => {
           const ts = orderTs(o);
+          const { vCoords, cCoords } = getOrderCoords(o);
+          const km = Math.max(0.2, distKm(vCoords, cCoords));
+          const etaMin = Math.max(4, Math.round(km * 4 + 3));
+          const mapOpen = Boolean(state.openMaps[o.id]);
+          const headingToClient = o.status === 'courier_waiting' || o.status === 'on_the_way';
+          const navUrl = headingToClient ? mapsNavTo(cCoords) : mapsNavTo(vCoords);
+          const navLabel = headingToClient ? 'Навігатор: до клієнта' : 'Навігатор: до закладу';
           return `
           <div class="stack-sm">
             <article class="card">
@@ -3112,7 +3515,7 @@
                   <div>
                     <div style="font-weight:800;font-size:15px;">Замовлення №${o.num}</div>
                     <div class="muted" style="font-size:12.5px;margin-top:4px;display:flex;align-items:center;gap:6px;">${ICONS.pin}<span><b>Забрати:</b> ${o.venueName} (${o.venueAddr})</span></div>
-                    <div class="muted" style="font-size:12.5px;margin-top:3px;display:flex;align-items:center;gap:6px;">${ICONS.nav}<span><b>Доставити:</b> ${o.customer.address}</span></div>
+                    <div class="muted" style="font-size:12.5px;margin-top:3px;display:flex;align-items:center;gap:6px;">${ICONS.nav}<span><b>Доставити:</b> ${escHtml(o.customer.address)}${o.customer.note ? ` (${escHtml(o.customer.note)})` : ''}</span></div>
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span class="ops-timer" data-timer-start="${ts}">${ICONS.clock}<span>${formatElapsed(ts)}</span></span>
@@ -3122,25 +3525,53 @@
                 <div class="ops-items">
                   ${o.items.map((it) => `<div class="ops-item-row"><span>${it.name} × ${it.qty}</span><span class="muted mono">${it.line} ₴</span></div>`).join('')}
                 </div>
+                <div class="row-between flex-wrap" style="gap:6px;">
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <span class="badge mono">${km.toFixed(1)} км</span>
+                    <span class="badge mono">~${etaMin} хв</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <button class="btn btn-sm ${mapOpen ? 'btn-primary' : 'btn-ghost'}" data-toggle-map="${o.id}" type="button">${ICONS.map}<span>${mapOpen ? 'Сховати мапу' : 'Мапа маршруту'}</span></button>
+                    <a class="btn btn-ghost btn-sm" href="${navUrl}" target="_blank" rel="noopener">${ICONS.nav}<span>${navLabel}</span></a>
+                  </div>
+                </div>
+                ${mapOpen ? `
+                  <div class="courier-map-wrap">
+                    <div class="courier-map-canvas" data-courier-map="${o.id}" aria-label="Мапа маршруту доставки"></div>
+                    <div class="row-between" style="font-size:11.5px;color:var(--text-secondary);">
+                      <span>Від закладу до клієнта: <b>${km.toFixed(1)} км</b></span>
+                      <span>Орієнтовно: <b>~${etaMin} хв</b></span>
+                    </div>
+                  </div>
+                ` : ''}
                 <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
                   ${o.courierStatus === 'unassigned' ? `<button class="btn btn-primary btn-sm" data-ct="${o.id}" type="button">Прийняти доставку</button>` : ''}
                   ${(o.courierStatus === 'unassigned' || o.courierStatus === 'assigned') ? `<button class="btn btn-primary btn-sm" data-cw="${o.id}" type="button">${ICONS.gamepad}<span>Прибув у заклад (відкрити ігри)</span></button>` : ''}
                   ${o.status === 'courier_waiting' ? `<button class="btn btn-primary btn-sm" data-co="${o.id}" type="button">${ICONS.shieldAlert}<span>Забрав, їду (блок ігор)</span></button>` : ''}
                   ${o.status === 'on_the_way' ? `<button class="btn btn-primary btn-sm" data-cd="${o.id}" type="button">${ICONS.check}<span>Доставлено</span></button>` : ''}
-                  <a class="btn btn-ghost btn-sm" href="${mapsDir(o.venueAddr, o.customer.address)}" target="_blank" rel="noopener">${ICONS.nav}<span>Маршрут у Google Maps</span></a>
                 </div>
               </div>
             </article>
+            ${renderChatPanel(o, 'courier')}
             ${o.status === 'courier_waiting' ? renderGameHub(o, 'courier') : ''}
           </div>`;
         }).join('')}
       `;
       $('c-back').onclick = () => navigate('#/');
+      app.querySelectorAll('[data-toggle-map]').forEach((b) => {
+        b.onclick = () => {
+          const id = b.dataset.toggleMap;
+          state.openMaps[id] = !state.openMaps[id];
+          renderCourier();
+        };
+      });
       app.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => updateOrder(b.dataset.ct, { courierStatus: 'assigned' }, 'Доставку прийнято'));
       app.querySelectorAll('[data-cw]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cw, { status: 'courier_waiting', courierStatus: 'courier_waiting' }, 'Ігри розблоковано'));
       app.querySelectorAll('[data-co]').forEach((b) => b.onclick = () => updateOrder(b.dataset.co, { status: 'on_the_way', courierStatus: 'on_the_way' }, 'Ігри заблоковано заради безпеки'));
       app.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cd, { status: 'delivered', courierStatus: 'delivered' }, 'Замовлення доставлено'));
       bindGameHub();
+      bindChatPanels();
+      mountCourierMaps();
     }
 
     function openCart() {
@@ -3183,7 +3614,18 @@
             <div class="sr-only"><input id="hp-field" type="text" tabindex="-1" autocomplete="off" /></div>
             <div><label class="field-label" for="f-name">Ім’я</label><input class="input" id="f-name" placeholder="Олександр" maxlength="60" /><div class="field-err" id="e-name"></div></div>
             <div><label class="field-label" for="f-phone">Телефон (+380)</label><input class="input mono" id="f-phone" value="+380" placeholder="+380991234567" maxlength="17" /><div class="field-err" id="e-phone"></div></div>
-            <div><label class="field-label" for="f-addr">Адреса доставки</label><input class="input" id="f-addr" value="${state.addr.replace(/"/g, '&quot;')}" placeholder="вул. Личаківська, 25, кв. 7" maxlength="160" /><div class="field-err" id="e-addr"></div></div>
+            <div>
+              <div class="row-between" style="margin-bottom:4px;">
+                <label class="field-label" for="f-addr" style="margin:0;">Адреса доставки</label>
+                <button class="btn btn-ghost btn-sm" id="btn-checkout-map" type="button" style="padding:3px 8px;font-size:11px;">${ICONS.pin}<span>Обрати на мапі</span></button>
+              </div>
+              <input class="input" id="f-addr" value="${escHtml(state.addr)}" placeholder="вул. Соборна, 112" maxlength="160" />
+              <div class="field-err" id="e-addr"></div>
+            </div>
+            <div>
+              <label class="field-label" for="f-note">Під'їзд / домофон (необов'язково)</label>
+              <input class="input" id="f-note" value="${escHtml(state.addrNote)}" placeholder="Під'їзд 2, код 45К" maxlength="100" />
+            </div>
             <div class="field-err" id="e-form"></div>
             <button class="btn btn-primary" type="submit" style="width:100%;padding:12px;" ${cooldownLeft > 0 ? 'disabled' : ''}>
               ${cooldownLeft > 0 ? `Зачекайте ${cooldownLeft} с` : `${ICONS.send}<span>Підтвердити через Telegram (${s.total} ₴)</span>`}
@@ -3192,36 +3634,92 @@
         `;
         body.querySelectorAll('[data-cadd]').forEach((b) => b.onclick = () => { state.cart[b.dataset.cadd]++; render(); openCart(); });
         body.querySelectorAll('[data-cdec]').forEach((b) => b.onclick = () => { if ((state.cart[b.dataset.cdec] || 0) <= 1) delete state.cart[b.dataset.cdec]; else state.cart[b.dataset.cdec]--; render(); openCart(); });
+        const pickMapBtn = $('btn-checkout-map');
+        if (pickMapBtn) pickMapBtn.onclick = () => { $('cart-overlay').classList.remove('open'); openAddrModal(); };
         $('f-order').onsubmit = (e) => {
           e.preventDefault();
           if ($('hp-field').value.trim()) { $('e-form').textContent = 'Запит відхилено.'; return; }
           const name = $('f-name').value.trim();
           const phone = $('f-phone').value.replace(/[\s\-()]/g, '');
           const address = $('f-addr').value.trim();
+          const note = ($('f-note')?.value || '').trim();
           $('e-name').textContent = name.length < 2 ? 'Введіть ім’я (мін. 2 літери).' : '';
           $('e-phone').textContent = /^\+380\d{9}$/.test(phone) ? '' : 'Формат: +380XXXXXXXXX (9 цифр після +380).';
-          $('e-addr').textContent = address.length < 5 ? 'Вкажіть вулицю, будинок і квартиру.' : '';
+          $('e-addr').textContent = address.length < 5 ? 'Вкажіть вулицю і номер будинку.' : '';
           if (name.length < 2 || !/^\+380\d{9}$/.test(phone) || address.length < 5) return;
           state.addr = address;
+          state.addrNote = note;
           saveAddr(address);
+          saveAddrNote(note);
           const payload = Object.entries(state.cart).map(([id, qty]) => ({ id, qty }));
           setLastOrderAt(Date.now());
           state.cart = {};
           $('cart-overlay').classList.remove('open');
-          createOrder({ name, phone, address, comment: '' }, payload, 'new');
+          createOrder({ name, phone, address, note, comment: note }, payload, 'new');
           showToast('Замовлення оформлено');
         };
       }
       $('cart-overlay').classList.add('open');
     }
 
+    let addrPickerMap = null;
+    let pickerDraftCoords = null;
+    let geocodeReqSeq = 0;
+    async function reverseGeocodeRivne(lat, lng) {
+      const statusEl = $('addr-geo-status');
+      const seq = ++geocodeReqSeq;
+      if (statusEl) statusEl.textContent = 'Визначаємо адресу...';
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=uk`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (seq !== geocodeReqSeq) return;
+        const a = data.address || {};
+        const road = a.road || a.pedestrian || a.neighbourhood || '';
+        const house = a.house_number ? `, ${a.house_number}` : '';
+        const label = road ? `${road}${house}` : (data.display_name ? data.display_name.split(',').slice(0, 2).join(', ') : '');
+        if (label) {
+          $('addr-modal-input').value = label;
+          if (statusEl) statusEl.textContent = `Точка обрана: ${label}`;
+        } else if (statusEl) {
+          statusEl.textContent = 'Координати оновлено. Уточніть вулицю вручну.';
+        }
+      } catch {
+        if (seq !== geocodeReqSeq) return;
+        if (statusEl) statusEl.textContent = 'Офлайн-режим: введіть вулицю та будинок вручну.';
+      }
+    }
     function openAddrModal() {
       $('addr-modal-input').value = state.addr;
+      $('addr-note-input').value = state.addrNote || '';
+      $('addr-geo-status').textContent = 'Посуньте мапу під пін або введіть адресу вручну.';
+      pickerDraftCoords = { ...(state.addrCoords || RIVNE_CENTER) };
       $('addr-overlay').classList.add('open');
-      setTimeout(() => $('addr-modal-input').focus(), 60);
+      setTimeout(() => {
+        if (!window.L) {
+          $('addr-geo-status').textContent = 'Мапа недоступна офлайн — введіть адресу вручну.';
+          return;
+        }
+        const el = $('addr-map');
+        if (!el) return;
+        if (!addrPickerMap) {
+          addrPickerMap = window.L.map(el, { zoomControl: true, attributionControl: false }).setView([pickerDraftCoords.lat, pickerDraftCoords.lng], 15);
+          window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(addrPickerMap);
+          addrPickerMap.on('moveend', () => {
+            const c = addrPickerMap.getCenter();
+            pickerDraftCoords = { lat: Number(c.lat.toFixed(6)), lng: Number(c.lng.toFixed(6)) };
+            reverseGeocodeRivne(pickerDraftCoords.lat, pickerDraftCoords.lng);
+          });
+        } else {
+          addrPickerMap.setView([pickerDraftCoords.lat, pickerDraftCoords.lng], 15);
+          addrPickerMap.invalidateSize();
+        }
+        setTimeout(() => { try { addrPickerMap.invalidateSize(); } catch {} }, 100);
+      }, 60);
     }
 
     function render() {
+      if (state.role !== 'courier') destroyCourierMaps();
       updateChrome();
       if (state.role === 'partner') renderPartner();
       else if (state.role === 'courier') renderCourier();
@@ -3252,6 +3750,27 @@
 
     $('btn-home').onclick = (e) => { e.preventDefault(); navigate('#/'); };
     $('btn-addr-pill').onclick = openAddrModal;
+    $('btn-addr-locate').onclick = () => {
+      const statusEl = $('addr-geo-status');
+      if (!navigator.geolocation) {
+        if (statusEl) statusEl.textContent = 'Геолокація не підтримується браузером.';
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Шукаємо вашу локацію...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          pickerDraftCoords = { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
+          if (addrPickerMap) addrPickerMap.setView([lat, lng], 16);
+          else reverseGeocodeRivne(lat, lng);
+        },
+        () => {
+          if (statusEl) statusEl.textContent = 'Не вдалося отримати геолокацію. Посуньте мапу або введіть адресу.';
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    };
     $('btn-close-addr').onclick = () => $('addr-overlay').classList.remove('open');
     $('close-addr-x').onclick = () => $('addr-overlay').classList.remove('open');
     $('btn-addr-cancel').onclick = () => $('addr-overlay').classList.remove('open');
@@ -3259,11 +3778,21 @@
     $('f-addr-modal').onsubmit = (e) => {
       e.preventDefault();
       const val = $('addr-modal-input').value.trim();
-      if (val.length < 4) return;
+      if (val.length < 4) {
+        $('addr-geo-status').textContent = 'Введіть коректну адресу доставки.';
+        return;
+      }
+      const note = $('addr-note-input').value.trim();
       state.addr = val;
+      state.addrNote = note;
+      if (pickerDraftCoords) {
+        state.addrCoords = pickerDraftCoords;
+        saveAddrCoords(pickerDraftCoords);
+      }
       saveAddr(val);
+      saveAddrNote(note);
       $('addr-overlay').classList.remove('open');
-      showToast('Адресу доставки оновлено');
+      showToast('Точку доставки збережено');
       render();
     };
     $('theme-select').onchange = (e) => {
