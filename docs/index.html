@@ -516,9 +516,22 @@
     .banner-warn { background: var(--warning-soft); border-color: var(--warning); }
     .banner-ok { background: var(--success-soft); border-color: var(--success); }
 
-    /* Shift Battle 3D card flip reveal (GPU-only) */
-    .sb-arena { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 340px; margin: 4px auto; }
-    .sb-flip-scene { perspective: 760px; height: 152px; }
+    /* Shift Battle 3D card flip reveal (GPU-only, explicit anti-collapse sizing) */
+    .sb-arena {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 16px;
+      width: 100%;
+      margin: 6px auto;
+    }
+    .sb-flip-scene {
+      perspective: 760px;
+      width: min(156px, calc(50% - 8px));
+      min-width: 120px;
+      aspect-ratio: 3 / 4;
+      flex-shrink: 0;
+    }
     .sb-flip-card {
       position: relative; width: 100%; height: 100%;
       transform-style: preserve-3d;
@@ -532,9 +545,23 @@
       border: var(--border-w) solid var(--border-color);
       background: var(--bg-surface-strong);
       box-shadow: var(--shadow-card);
-      padding: 10px;
+      padding: 12px 10px;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       text-align: center;
+      overflow: hidden;
+    }
+    .game-picker-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 520px) { .game-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .rules-list {
+      margin: 0;
+      padding: 10px 12px 10px 26px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.5;
+      display: flex; flex-direction: column; gap: 5px;
     }
     .sb-card-back { justify-content: center; gap: 6px; color: var(--text-muted); }
     .sb-card-front { transform: rotateY(180deg); }
@@ -738,6 +765,7 @@
       eyeOff: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>',
       swords: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/></svg>',
       map: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>',
+      help: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>',
     };
 
     function foodArt(type, accent) {
@@ -963,9 +991,27 @@
       `;
     }
 
+    function routeMapSvg() {
+      const is1998 = document.documentElement.getAttribute('data-theme') === '1998';
+      const road = is1998 ? '#111111' : 'rgba(255,255,255,0.22)';
+      const route = is1998 ? '#0050b3' : '#b8ff00';
+      const block = is1998 ? '#c2410c' : '#ff4d00';
+      return `
+        <svg viewBox="0 0 180 86" style="width:100%;height:88px;display:block;" fill="none" aria-hidden="true">
+          <rect x="0" y="0" width="180" height="86" rx="4" fill="${is1998 ? '#e6e3d5' : '#0c0c0f'}" />
+          <path d="M16 66H164M16 42H164M16 18H164M50 10V76M96 10V76M140 10V76" stroke="${road}" stroke-width="1.2" stroke-dasharray="3 4" />
+          <path d="M24 66L50 66L50 42L96 42L96 18L154 18" stroke="${route}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="24" cy="66" r="5" fill="${route}" />
+          <circle cx="154" cy="18" r="5" fill="${route}" stroke="${is1998 ? '#000' : '#09090b'}" stroke-width="2" />
+          <circle cx="96" cy="42" r="5.5" fill="${block}" />
+          <path d="M93.5 39.5L98.5 44.5M98.5 39.5L93.5 44.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
     function renderGameHub(order, playerRole) {
       const unlocked = order.status === 'courier_waiting';
-      const tab = state.gameTab || 'battle';
+      const view = state.gameView || 'invite'; // 'invite' | 'picker' | 'battle' | 'routes'
       const b = order.gameState || createBattleState('bot');
       const oppRole = playerRole === 'client' ? 'courier' : 'client';
       const myPick = b.picks?.[playerRole] || null;
@@ -973,36 +1019,79 @@
       const cCard = b.picks?.client ? getCard(b.picks.client) : null;
       const kCard = b.picks?.courier ? getCard(b.picks.courier) : null;
 
-      let banner = '';
-      if (order.status === 'on_the_way') {
-        banner = `<div class="banner banner-warn">${ICONS.shieldAlert}<div><b>Кур'єр вирушив у дорогу! Безпека понад усе</b><div class="muted" style="font-size:12px;">Ігри автоматично заблоковано, щоб кур’єр не відволікався за кермом.</div></div></div>`;
-      } else if (order.status === 'new') {
-        banner = `<div class="banner">${ICONS.lock}<div>Ігри розблокуються, щойно кур’єр прибуде в заклад.</div></div>`;
-      } else if (order.status === 'delivered') {
-        banner = `<div class="banner banner-ok">${ICONS.check}<div><b>Замовлення доставлено.</b> Дякуємо за підтримку чесної доставки.</div></div>`;
+      if (order.status === 'new') {
+        return `<section class="card" style="padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-secondary);">${ICONS.lock}<span>Ігри розблокуються, щойно кур’єр прибуде в заклад.</span></section>`;
       }
+      if (order.status === 'on_the_way') {
+        return `<section class="card banner-warn" style="padding:14px 16px;display:flex;align-items:center;gap:12px;">${ICONS.shieldAlert}<div><b>Кур'єр вирушив у дорогу! Безпека понад усе</b><div class="muted" style="font-size:12px;">Ігри автоматично заблоковано, щоб кур’єр не відволікався за кермом.</div></div></section>`;
+      }
+      if (order.status === 'delivered') {
+        return `<section class="card banner-ok" style="padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;">${ICONS.check}<span>Замовлення доставлено. Дякуємо за підтримку чесної доставки без комісії.</span></section>`;
+      }
+
+      if (view === 'invite') {
+        return `
+          <section class="card">
+            <div class="winbar"><span>COURIER_WAITING.EXE</span><span>[OPT-IN]</span></div>
+            <div style="padding:14px 16px;" class="row-between flex-wrap">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="stat-icon">${ICONS.gamepad}</span>
+                <b style="font-size:14px;">Кур'єр чекає замовлення у закладі</b>
+              </div>
+              <button class="btn btn-primary btn-sm" data-gview="picker" type="button">Спробувати гру</button>
+            </div>
+          </section>
+        `;
+      }
+
+      if (view === 'picker') {
+        return `
+          <section class="card">
+            <div class="winbar"><span>GAME_PICKER.EXE</span><span>[2 GAMES]</span></div>
+            <div style="padding:18px;" class="stack-md">
+              <div class="row-between">
+                <h3 style="margin:0;font-family:var(--font-display);font-size:15.5px;">Обери гру очікування</h3>
+                <button class="btn btn-ghost btn-sm" data-gview="invite" type="button">Сховати</button>
+              </div>
+              <div class="game-picker-grid">
+                <button class="card card-interactive" data-gview="battle" type="button" style="padding:15px;text-align:left;cursor:pointer;font-family:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;">
+                  <div class="row-between" style="width:100%;">
+                    <span class="stat-icon">${ICONS.swords}</span>
+                    <span class="badge">1 на 1</span>
+                  </div>
+                  <div>
+                    <div style="font-weight:800;font-size:14.5px;">Битва змін</div>
+                    <div class="muted" style="font-size:12px;margin-top:2px;">Тактична дуель карт до 3 перемог</div>
+                  </div>
+                </button>
+                <button class="card card-interactive" data-gview="routes" type="button" style="padding:15px;text-align:left;cursor:pointer;font-family:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;">
+                  <div class="row-between" style="width:100%;">
+                    <span class="stat-icon" style="color:var(--accent-2);">${ICONS.map}</span>
+                    <span class="badge">Скоро</span>
+                  </div>
+                  <div>
+                    <div style="font-weight:800;font-size:14.5px;">Дуель маршрутів</div>
+                    <div class="muted" style="font-size:12px;margin-top:2px;">Побудуй найшвидший міський маршрут</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      const showRules = view === 'battle' ? Boolean(state.showBattleRules) : Boolean(state.showRouteRules);
 
       return `
         <section class="card">
-          <div class="winbar"><span>GAME_HUB.EXE</span><span>${unlocked ? '[ACTIVE]' : '[LOCKED]'}</span></div>
+          <div class="winbar"><span>${view === 'battle' ? 'SHIFT_BATTLE.EXE' : 'ROUTE_DUEL.EXE'}</span><span>[ACTIVE]</span></div>
           <div style="padding:18px;" class="stack-md">
             <div class="row-between flex-wrap">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span class="stat-icon">${unlocked ? ICONS.gamepad : ICONS.lock}</span>
-                <div>
-                  <h3 style="margin:0;font-family:var(--font-display);font-size:15.5px;">Ігровий хаб очікування</h3>
-                  <div class="muted" style="font-size:12px;">${unlocked ? 'Кур’єр у закладі, ігри відкрито' : 'Активно лише поки кур’єр чекає в закладі'}</div>
-                </div>
-              </div>
-              <div style="display:flex;gap:6px;">
-                <button class="btn btn-sm ${tab === 'battle' ? 'btn-primary' : 'btn-ghost'}" data-gtab="battle" type="button">${ICONS.swords}<span>Битва змін</span></button>
-                <button class="btn btn-sm ${tab === 'routes' ? 'btn-primary' : 'btn-ghost'}" data-gtab="routes" type="button">${ICONS.map}<span>Дуель маршрутів</span></button>
-              </div>
+              <button class="btn btn-ghost btn-sm" data-gview="picker" type="button">${ICONS.arrowLeft}<span>До вибору гри</span></button>
+              <b style="font-family:var(--font-display);font-size:14.5px;">${view === 'battle' ? 'Битва змін' : 'Дуель маршрутів'}</b>
             </div>
 
-            ${banner}
-
-            ${tab === 'battle' ? `
+            ${view === 'battle' ? `
               <div class="stack-md">
                 <div class="row-between flex-wrap">
                   <div style="display:flex;gap:6px;" class="mono">
@@ -1010,11 +1099,20 @@
                     <span class="badge">Кур’єр: ${b.scores.courier}/${SB_TARGET}</span>
                     <span class="badge">Раунд ${b.round}</span>
                   </div>
-                  <div style="display:flex;gap:6px;">
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <button class="btn btn-sm ${showRules ? 'btn-primary' : 'btn-ghost'}" data-toggle-rules="battle" type="button">${ICONS.help}<span>Правила</span></button>
                     <button class="btn btn-sm ${b.mode === 'bot' ? 'btn-primary' : 'btn-ghost'}" data-sbmode="bot" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.bot}<span>Бот-кур’єр</span></button>
                     <button class="btn btn-sm ${b.mode === 'pvp' ? 'btn-primary' : 'btn-ghost'}" data-sbmode="pvp" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.users}<span>1 на 1 (Демо)</span></button>
                   </div>
                 </div>
+
+                ${showRules ? `
+                  <ul class="rules-list">
+                    <li><b>Черга ходу:</b> обидва гравці одночасно обирають одну карту всліпу, після чого карти відкриваються.</li>
+                    <li><b>Ефекти карт:</b> «Зелена хвиля» б’є «Затор у центрі», «Затор» скасовує карти із силою ≥ 4, «Злива» знімає 2 сили, «Щедрі чайові» виграють нічию.</li>
+                    <li><b>Перемога:</b> перший, хто виграє 3 раунди, отримує бонус (безкоштовний соус або -10 грн).</li>
+                  </ul>
+                ` : ''}
 
                 <div class="sb-arena">
                   ${renderFlipCard(cCard, b.revealed && Boolean(cCard), 'Клієнт', b.revealed ? b.lastRound?.clientPower : undefined, b.revealed && b.lastRound?.winner === 'client')}
@@ -1067,10 +1165,22 @@
                 ` : ''}
               </div>
             ` : `
-              <div class="empty-state" style="padding:28px 16px;border-radius:var(--r-btn);border:var(--border-w) solid var(--border-color);background:var(--bg-surface-strong);">
-                ${ICONS.map}
-                <b style="font-size:14px;">Дуель маршрутів — незабаром</b>
-                <p class="muted" style="font-size:12.5px;max-width:340px;">Наступна мінігра: змагання за найшвидший міський маршрут з об’їздом заторів.</p>
+              <div class="stack-sm">
+                <div class="row-between">
+                  <span class="badge">Незабаром</span>
+                  <button class="btn btn-sm ${showRules ? 'btn-primary' : 'btn-ghost'}" data-toggle-rules="routes" type="button">${ICONS.help}<span>Правила</span></button>
+                </div>
+                ${showRules ? `
+                  <ul class="rules-list">
+                    <li><b>Черга ходу:</b> гравці по черзі обирають сегменти вулиць від закладу до адреси.</li>
+                    <li><b>Блоки маршруту:</b> на мапі з’являються перекриття та затори, які потрібно об’їжджати.</li>
+                    <li><b>Перемога:</b> перемагає той, хто першим з’єднає старт і фініш із меншим часом шляху.</li>
+                  </ul>
+                ` : ''}
+                <div style="padding:12px;border-radius:var(--r-btn);border:var(--border-w) solid var(--border-color);background:var(--bg-surface-strong);" class="stack-sm">
+                  ${routeMapSvg()}
+                  <p class="muted" style="font-size:12.5px;text-align:center;">Наступне оновлення: інтерактивна дуель міських маршрутів з векторною мапою.</p>
+                </div>
               </div>
             `}
           </div>
@@ -1079,8 +1189,15 @@
     }
 
     function bindGameHub() {
-      app.querySelectorAll('[data-gtab]').forEach((b) => {
-        b.onclick = () => { state.gameTab = b.dataset.gtab; render(); };
+      app.querySelectorAll('[data-gview]').forEach((b) => {
+        b.onclick = () => { state.gameView = b.dataset.gview; render(); };
+      });
+      app.querySelectorAll('[data-toggle-rules]').forEach((b) => {
+        b.onclick = () => {
+          if (b.dataset.toggleRules === 'battle') state.showBattleRules = !state.showBattleRules;
+          else state.showRouteRules = !state.showRouteRules;
+          render();
+        };
       });
       app.querySelectorAll('[data-sbmode]').forEach((b) => {
         b.onclick = () => updateOrder(b.dataset.oid, { gameState: createBattleState(b.dataset.sbmode) });
