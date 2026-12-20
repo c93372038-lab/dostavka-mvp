@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChillGo — Без поспіху і без 30% комісії</title>
   <meta name="description" content="ChillGo — локальна доставка їжі без 30% комісії. Чесні ціни закладів, трекер замовлення та гра «Битва змін» під час очікування." />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ChillGo" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230d9488'/%3E%3Cpath d='M48 118a17 17 0 1 0 34 0 17 17 0 0 0-34 0Zm48 0a17 17 0 1 0 34 0 17 17 0 0 0-34 0ZM65 101h41l9-41h15' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script>
@@ -1566,8 +1573,87 @@
       gap: 8px;
     }
 
+    /* 60fps Lightweight Animated Background & Micro-Interactions */
+    #bg-fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    #bg-scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      display: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.03) 0px,
+        rgba(0, 0, 0, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    html[data-theme="1998"] #bg-scanlines { display: block; }
+
+    @keyframes cgCardIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    main > .card,
+    main > .venues-grid > .venue-card,
+    main > section > .menu-grid > .dish {
+      animation: cgCardIn 180ms var(--ease-snappy) both;
+    }
+    @keyframes cgBadgePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.36); }
+      100% { transform: scale(1); }
+    }
+    .cart-badge-pop {
+      display: inline-block;
+      animation: cgBadgePop 260ms var(--ease-snappy);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97) translateY(1px); }
+
+    .notif-btn {
+      padding: 6px 9px !important;
+      font-size: 12px !important;
+      gap: 4px;
+    }
+    .notif-btn.enabled {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    @media (max-width: 479px) {
+      .notif-btn .notif-label { display: none; }
+    }
+
+    .otp-input {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.36em;
+      padding: 12px;
+    }
+    .bal-history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .bal-history-row:last-child { border-bottom: none; }
+
     /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce) {
+      #bg-fx-canvas { opacity: 0.35; }
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
@@ -1578,6 +1664,8 @@
   </style>
 </head>
 <body>
+  <canvas id="bg-fx-canvas" aria-hidden="true"></canvas>
+  <div id="bg-scanlines" aria-hidden="true"></div>
   <div class="splash-screen hidden" id="splash-screen" role="dialog" aria-modal="true" aria-label="Завантаження ChillGo">
     <div class="splash-inner">
       <div class="splash-mascot" aria-hidden="true">
@@ -1637,6 +1725,7 @@
       </a>
       <button class="addr-pill" id="btn-addr-pill" type="button" aria-label="Адреса доставки"></button>
       <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm notif-btn" id="btn-notif" type="button" aria-label="Сповіщення" title="Сповіщення"></button>
         <select id="theme-select" class="theme-select" aria-label="Тема оформлення">
           <option value="light">Світла</option>
           <option value="dark">Темна</option>
@@ -1722,6 +1811,34 @@
         <div class="row-between" style="gap:10px;padding-top:4px;">
           <button class="btn btn-ghost" id="btn-addr-cancel" type="button" style="flex:1;">Скасувати</button>
           <button class="btn btn-primary" type="submit" style="flex:1;">Підтвердити адресу</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="otp-overlay" role="dialog" aria-modal="true" aria-label="Підтвердження телефону">
+    <div class="card modal-card" style="max-width:380px;">
+      <div class="winbar"><span>OTP_AUTH.EXE</span><span id="close-otp-x" style="cursor:pointer;">[X]</span></div>
+      <form id="f-otp" style="padding:18px;" class="stack-md">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:16.5px;font-family:var(--font-display);">Код підтвердження</h2>
+            <p class="muted" style="font-size:12px;" id="otp-phone-label">Введіть 4-значний код</p>
+          </div>
+          <button class="btn btn-ghost btn-icon" id="btn-close-otp" type="button" aria-label="Закрити"></button>
+        </div>
+        <div>
+          <label class="field-label" for="otp-code-input">4-значний код (демо-режим)</label>
+          <input class="input otp-input" id="otp-code-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="one-time-code" />
+          <div class="field-err" id="e-otp"></div>
+        </div>
+        <div class="row-between" style="font-size:12px;color:var(--text-secondary);">
+          <span id="otp-timer-text">Надіслати знову через 30 с</span>
+          <button class="btn btn-ghost btn-sm" id="btn-otp-resend" type="button" disabled>Повторити</button>
+        </div>
+        <div class="row-between" style="gap:10px;">
+          <button class="btn btn-ghost" id="btn-otp-cancel" type="button" style="flex:1;">Скасувати</button>
+          <button class="btn btn-primary" type="submit" style="flex:1;">Підтвердити</button>
         </div>
       </form>
     </div>
@@ -2210,6 +2327,137 @@
       return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}&travelmode=driving`;
     }
 
+    const LEDGER_KEY = 'chillgo_courier_ledger_v1';
+    const VERIFIED_PHONES_KEY = 'chillgo_verified_phones';
+    const NOTIF_KEY = 'chillgo_notif_enabled';
+
+    function loadLedger() { try { return JSON.parse(localStorage.getItem(LEDGER_KEY) || '[]'); } catch { return []; } }
+    function saveLedger(list) { try { localStorage.setItem(LEDGER_KEY, JSON.stringify(list)); } catch {} }
+    function recordDeliveryPayout(order) {
+      if (!order) return false;
+      const list = loadLedger();
+      if (list.some((x) => x.orderId === order.id)) return false;
+      list.unshift({
+        orderId: order.id,
+        num: order.num,
+        ts: Date.now(),
+        venueName: order.venueName || 'Заклад',
+        fee: Number(order.fee) || DELIVERY_FEE,
+      });
+      saveLedger(list.slice(0, 100));
+      state.ledger = list.slice(0, 100);
+      state.balanceJustUpdated = true;
+      return true;
+    }
+
+    function loadVerifiedPhones() { try { return JSON.parse(localStorage.getItem(VERIFIED_PHONES_KEY) || '[]'); } catch { return []; } }
+    function isPhoneVerified(phone) { return loadVerifiedPhones().includes(phone); }
+    function markPhoneVerified(phone) {
+      const list = loadVerifiedPhones();
+      if (!list.includes(phone)) {
+        list.push(phone);
+        try { localStorage.setItem(VERIFIED_PHONES_KEY, JSON.stringify(list.slice(-10))); } catch {}
+      }
+    }
+
+    function isValidUaName(raw) {
+      const s = String(raw || '').trim();
+      if (s.length < 2) return false;
+      if (/\d/.test(s)) return false;
+      return /^[A-Za-zА-Яа-яІіЇїЄєҐґ'’-]+(?:\s+[A-Za-zА-Яа-яІіЇїЄєҐґ'’-]+)*$/.test(s);
+    }
+    const UA_OP_CODES = new Set(['39','50','63','66','67','68','73','75','77','91','92','93','94','95','96','97','98','99']);
+    function isValidUaPhone(raw) {
+      const clean = String(raw || '').replace(/[\s\-()]/g, '');
+      const m = clean.match(/^\+380(\d{2})\d{7}$/);
+      return Boolean(m && UA_OP_CODES.has(m[1]));
+    }
+
+    // Isolated OTP AuthAdapter (swap sendOtp/verifyOtp to real SMS/Telegram API later)
+    const AuthAdapter = {
+      _pending: {},
+      async sendOtp(phone) {
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        this._pending[phone] = { code, expiresAt: Date.now() + 5 * 60 * 1000 };
+        return { ok: true, demoCode: code };
+      },
+      async verifyOtp(phone, inputCode) {
+        const rec = this._pending[phone];
+        if (!rec || Date.now() > rec.expiresAt) return { ok: false, error: 'Код застарів. Натисніть «Повторити».' };
+        if (String(inputCode).trim() !== rec.code) return { ok: false, error: 'Невірний 4-значний код.' };
+        delete this._pending[phone];
+        markPhoneVerified(phone);
+        return { ok: true };
+      },
+    };
+
+    function loadNotifEnabled() { try { return localStorage.getItem(NOTIF_KEY) === '1'; } catch { return false; } }
+    function saveNotifEnabled(v) { try { localStorage.setItem(NOTIF_KEY, v ? '1' : '0'); } catch {} }
+    function playNotifChime() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const now = ctx.currentTime;
+        const beep = (freq, start, dur) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.08, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        };
+        beep(660, now, 0.14);
+        beep(880, now + 0.12, 0.18);
+      } catch {}
+    }
+    function notifyCrossTab(title, body) {
+      if (!state.notifEnabled) return;
+      showToast(title);
+      playNotifChime();
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, { body: body || '' });
+        }
+      } catch {}
+    }
+    function handleOrdersSync() {
+      const prev = state.orders || [];
+      const next = loadOrders();
+      const prevMap = new Map(prev.map((o) => [o.id, o]));
+      for (const o of next) {
+        const old = prevMap.get(o.id);
+        if (!old) {
+          if (state.role === 'partner' || state.role === 'courier') {
+            notifyCrossTab(`Нове замовлення №${o.num}`, o.venueName || '');
+          }
+          continue;
+        }
+        if (old.status !== o.status) {
+          if (o.status === 'courier_waiting') notifyCrossTab(`Кур'єр у закладі (№${o.num})`, 'Ігри очікування відкрито');
+          else if (o.status === 'on_the_way') notifyCrossTab(`Замовлення №${o.num} у дорозі`, 'Кур’єр вирушив до вас');
+          else if (o.status === 'delivered') notifyCrossTab(`Замовлення №${o.num} доставлено`, 'Смачного!');
+        }
+        const oldMsgs = old.chat?.messages?.length || 0;
+        const newMsgs = o.chat?.messages?.length || 0;
+        if (newMsgs > oldMsgs) {
+          const last = o.chat.messages[newMsgs - 1];
+          const myRole = state.role === 'courier' ? 'courier' : 'client';
+          if (last && last.sender !== myRole && (state.role === 'order' || state.role === 'courier')) {
+            notifyCrossTab(`Повідомлення №${o.num}`, last.text);
+          }
+        }
+      }
+      state.orders = next;
+      state.ledger = loadLedger();
+      render();
+    }
+
     const initialRoute = parseHash();
     let state = {
       theme: loadTheme(),
@@ -2223,9 +2471,14 @@
       activeOrderId: null,
       cart: {},
       orders: loadOrders(),
+      ledger: loadLedger(),
       pendingAddId: null,
       openMaps: {},
       openChats: {},
+      payoutOpen: false,
+      notifEnabled: loadNotifEnabled(),
+      cartPop: false,
+      balanceJustUpdated: false,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -2235,9 +2488,12 @@
     $('logo-icon').innerHTML = ICONS.bike;
     $('btn-close-cart').innerHTML = ICONS.x;
     $('btn-close-addr').innerHTML = ICONS.x;
+    $('btn-close-otp').innerHTML = ICONS.x;
 
-    if (ch) ch.addEventListener('message', () => { state.orders = loadOrders(); render(); });
-    window.addEventListener('storage', (e) => { if (e.key === ORDERS_KEY) { state.orders = loadOrders(); render(); } });
+    if (ch) ch.addEventListener('message', handleOrdersSync);
+    window.addEventListener('storage', (e) => {
+      if (e.key === ORDERS_KEY || e.key === LEDGER_KEY) handleOrdersSync();
+    });
     window.addEventListener('hashchange', () => {
       const parsed = parseHash();
       state.role = parsed.role;
@@ -2249,7 +2505,7 @@
       const t = $('toast');
       t.innerHTML = `${ICONS.check}<span>${msg}</span>`;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2500);
+      setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     function cartStats() {
@@ -2286,6 +2542,7 @@
         return;
       }
       state.cart[dishId] = Math.min(50, (state.cart[dishId] || 0) + 1);
+      state.cartPop = true;
       render();
     }
 
@@ -2296,10 +2553,17 @@
       if (sel && sel.value !== state.theme) sel.value = state.theme;
       const addrBtn = $('btn-addr-pill');
       if (addrBtn) addrBtn.innerHTML = `${ICONS.pin}<span>${state.addr}</span>`;
+      const notifBtn = $('btn-notif');
+      if (notifBtn) {
+        notifBtn.classList.toggle('enabled', state.notifEnabled);
+        notifBtn.innerHTML = `${ICONS.bell}<span class="notif-label">${state.notifEnabled ? 'Увімк.' : 'Сповіщення'}</span>`;
+      }
       const s = cartStats();
       const badgeBg = is1998 ? '#fde047' : is2099 ? '#09090b' : 'rgba(255,255,255,0.2)';
       const badgeFg = is1998 ? '#000' : is2099 ? '#b8ff00' : '#ffffff';
-      $('btn-cart').innerHTML = `${ICONS.bag}<span>Кошик</span><span class="mono" style="padding:1px 6px;border-radius:3px;background:${badgeBg};color:${badgeFg};font-size:11px;">${s.count}</span>`;
+      const popCls = state.cartPop ? 'cart-badge-pop' : '';
+      state.cartPop = false;
+      $('btn-cart').innerHTML = `${ICONS.bag}<span>Кошик</span><span class="mono ${popCls}" style="padding:1px 6px;border-radius:3px;background:${badgeBg};color:${badgeFg};font-size:11px;">${s.count}</span>`;
 
       document.querySelectorAll('.footer-link').forEach((a) => {
         const target = a.dataset.nav;
@@ -3464,30 +3728,52 @@
 
     function renderCourier() {
       const active = state.orders.filter((o) => o.status !== 'delivered');
-      const waitingCount = active.filter((o) => o.status === 'courier_waiting').length;
-      const transitCount = active.filter((o) => o.status === 'on_the_way').length;
-      const doneCount = state.orders.filter((o) => o.status === 'delivered').length;
-      const earned = doneCount * DELIVERY_FEE;
+      const ledger = state.ledger || [];
+      const totalBal = ledger.reduce((a, e) => a + (Number(e.fee) || 0), 0);
+      const todayKey = new Date().toDateString();
+      const todayEarn = ledger
+        .filter((e) => new Date(e.ts || 0).toDateString() === todayKey)
+        .reduce((a, e) => a + (Number(e.fee) || 0), 0);
+      const doneCount = ledger.length;
       app.innerHTML = `
         <div class="row-between flex-wrap">
           <button class="btn btn-ghost btn-sm" id="c-back" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
           <span class="badge">Активних: ${active.length}</span>
         </div>
         <section class="card">
-          <div class="winbar"><span>COURIER_APP.EXE</span><span>[#/courier]</span></div>
+          <div class="winbar"><span>COURIER_BALANCE.EXE</span><span>[#/courier]</span></div>
           <div style="padding:18px;" class="stack-md">
             <div style="display:flex;align-items:center;gap:12px;">
               <span class="stat-icon">${ICONS.bike}</span>
               <div>
                 <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Кабінет кур’єра</h1>
-                <p class="muted">Операційна панель доставки: 100% оплати за доставку йде кур’єру</p>
+                <p class="muted">100% оплати за доставку йде на ваш баланс</p>
               </div>
             </div>
             <div class="ops-kpi-grid">
-              <div class="ops-kpi"><span class="ops-kpi-label">В черзі</span><span class="ops-kpi-val">${active.length - waitingCount - transitCount}</span></div>
-              <div class="ops-kpi"><span class="ops-kpi-label">В закладі</span><span class="ops-kpi-val">${waitingCount}</span></div>
-              <div class="ops-kpi"><span class="ops-kpi-label">У дорозі</span><span class="ops-kpi-val">${transitCount}</span></div>
-              <div class="ops-kpi"><span class="ops-kpi-label">Заробіток</span><span class="ops-kpi-val">${earned} ₴</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">Загальний баланс</span><span class="ops-kpi-val" id="courier-bal-num">${totalBal} ₴</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">За сьогодні</span><span class="ops-kpi-val" style="color:var(--success);">${todayEarn} ₴</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">Виконано</span><span class="ops-kpi-val">${doneCount}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">Активні</span><span class="ops-kpi-val">${active.length}</span></div>
+            </div>
+            <div class="card" style="box-shadow:none;background:var(--bg-canvas);">
+              <button class="chat-header-btn" id="btn-toggle-payouts" type="button">
+                <span style="display:inline-flex;align-items:center;gap:8px;">${ICONS.coins}<span>Історія виплат (${doneCount})</span></span>
+                <span class="muted" style="font-size:11.5px;">${state.payoutOpen ? 'Згорнути' : 'Розгорнути'}</span>
+              </button>
+              ${state.payoutOpen ? `
+                <div style="border-top:var(--border-w) solid var(--border-color);max-height:190px;overflow-y:auto;">
+                  ${ledger.length === 0 ? `<div class="muted" style="font-size:12px;text-align:center;padding:12px;">Виконайте першу доставку, щоб побачити нарахування.</div>` : ledger.map((e) => `
+                    <div class="bal-history-row">
+                      <div>
+                        <b style="font-size:12.5px;">${escHtml(e.venueName)} (№${e.num})</b>
+                        <div class="muted mono" style="font-size:11px;">${fmtClock(e.ts)}</div>
+                      </div>
+                      <b class="mono" style="color:var(--success);">+${e.fee} ₴</b>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
             </div>
           </div>
         </section>
@@ -3558,6 +3844,22 @@
         }).join('')}
       `;
       $('c-back').onclick = () => navigate('#/');
+      const payToggle = $('btn-toggle-payouts');
+      if (payToggle) payToggle.onclick = () => { state.payoutOpen = !state.payoutOpen; renderCourier(); };
+      if (state.balanceJustUpdated) {
+        state.balanceJustUpdated = false;
+        const el = $('courier-bal-num');
+        if (el) {
+          const from = Math.max(0, totalBal - DELIVERY_FEE);
+          const start = performance.now();
+          const step = (now) => {
+            const p = Math.min(1, (now - start) / 420);
+            el.textContent = `${Math.round(from + (totalBal - from) * p)} ₴`;
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }
+      }
       app.querySelectorAll('[data-toggle-map]').forEach((b) => {
         b.onclick = () => {
           const id = b.dataset.toggleMap;
@@ -3568,7 +3870,11 @@
       app.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => updateOrder(b.dataset.ct, { courierStatus: 'assigned' }, 'Доставку прийнято'));
       app.querySelectorAll('[data-cw]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cw, { status: 'courier_waiting', courierStatus: 'courier_waiting' }, 'Ігри розблоковано'));
       app.querySelectorAll('[data-co]').forEach((b) => b.onclick = () => updateOrder(b.dataset.co, { status: 'on_the_way', courierStatus: 'on_the_way' }, 'Ігри заблоковано заради безпеки'));
-      app.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cd, { status: 'delivered', courierStatus: 'delivered' }, 'Замовлення доставлено'));
+      app.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => {
+        const ord = state.orders.find((x) => x.id === b.dataset.cd);
+        if (ord) recordDeliveryPayout(ord);
+        updateOrder(b.dataset.cd, { status: 'delivered', courierStatus: 'delivered' }, `+${DELIVERY_FEE} ₴ нараховано на баланс`);
+      });
       bindGameHub();
       bindChatPanels();
       mountCourierMaps();
@@ -3636,30 +3942,81 @@
         body.querySelectorAll('[data-cdec]').forEach((b) => b.onclick = () => { if ((state.cart[b.dataset.cdec] || 0) <= 1) delete state.cart[b.dataset.cdec]; else state.cart[b.dataset.cdec]--; render(); openCart(); });
         const pickMapBtn = $('btn-checkout-map');
         if (pickMapBtn) pickMapBtn.onclick = () => { $('cart-overlay').classList.remove('open'); openAddrModal(); };
-        $('f-order').onsubmit = (e) => {
+        $('f-order').onsubmit = async (e) => {
           e.preventDefault();
           if ($('hp-field').value.trim()) { $('e-form').textContent = 'Запит відхилено.'; return; }
           const name = $('f-name').value.trim();
           const phone = $('f-phone').value.replace(/[\s\-()]/g, '');
           const address = $('f-addr').value.trim();
           const note = ($('f-note')?.value || '').trim();
-          $('e-name').textContent = name.length < 2 ? 'Введіть ім’я (мін. 2 літери).' : '';
-          $('e-phone').textContent = /^\+380\d{9}$/.test(phone) ? '' : 'Формат: +380XXXXXXXXX (9 цифр після +380).';
-          $('e-addr').textContent = address.length < 5 ? 'Вкажіть вулицю і номер будинку.' : '';
-          if (name.length < 2 || !/^\+380\d{9}$/.test(phone) || address.length < 5) return;
-          state.addr = address;
-          state.addrNote = note;
-          saveAddr(address);
-          saveAddrNote(note);
-          const payload = Object.entries(state.cart).map(([id, qty]) => ({ id, qty }));
-          setLastOrderAt(Date.now());
-          state.cart = {};
-          $('cart-overlay').classList.remove('open');
-          createOrder({ name, phone, address, note, comment: note }, payload, 'new');
-          showToast('Замовлення оформлено');
+          const nameOk = isValidUaName(name);
+          const phoneOk = isValidUaPhone(phone);
+          const addrOk = address.length >= 5;
+          $('e-name').textContent = nameOk ? '' : 'Введіть справжнє ім’я (мін. 2 літери, без цифр).';
+          $('e-phone').textContent = phoneOk ? '' : 'Вкажіть дійсний номер України: +380 та код оператора (напр. 67, 50, 63, 99).';
+          $('e-addr').textContent = addrOk ? '' : 'Вкажіть вулицю і номер будинку.';
+          if (!nameOk || !phoneOk || !addrOk) return;
+          const finalizeOrder = () => {
+            state.addr = address;
+            state.addrNote = note;
+            saveAddr(address);
+            saveAddrNote(note);
+            const payload = Object.entries(state.cart).map(([id, qty]) => ({ id, qty }));
+            setLastOrderAt(Date.now());
+            state.cart = {};
+            $('cart-overlay').classList.remove('open');
+            createOrder({ name, phone, address, note, comment: note }, payload, 'new');
+            showToast('Замовлення оформлено');
+          };
+          if (isPhoneVerified(phone)) {
+            finalizeOrder();
+            return;
+          }
+          await openOtpFlow(phone, finalizeOrder);
         };
       }
       $('cart-overlay').classList.add('open');
+    }
+
+    let otpCountdown = null;
+    let otpOnSuccess = null;
+    let otpCurrentPhone = '';
+    function startOtpResendTimer() {
+      if (otpCountdown) clearInterval(otpCountdown);
+      let left = 30;
+      const timerTxt = $('otp-timer-text');
+      const resendBtn = $('btn-otp-resend');
+      resendBtn.disabled = true;
+      timerTxt.textContent = `Надіслати знову через ${left} с`;
+      otpCountdown = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(otpCountdown);
+          otpCountdown = null;
+          timerTxt.textContent = 'Можна надіслати код повторно';
+          resendBtn.disabled = false;
+        } else {
+          timerTxt.textContent = `Надіслати знову через ${left} с`;
+        }
+      }, 1000);
+    }
+    async function openOtpFlow(phone, onSuccess) {
+      otpCurrentPhone = phone;
+      otpOnSuccess = onSuccess;
+      $('otp-phone-label').textContent = `Підтвердіть номер ${phone}`;
+      $('otp-code-input').value = '';
+      $('e-otp').textContent = '';
+      const res = await AuthAdapter.sendOtp(phone);
+      if (res.ok && res.demoCode) {
+        showToast(`Демо-код: ${res.demoCode}`);
+      }
+      $('otp-overlay').classList.add('open');
+      startOtpResendTimer();
+      setTimeout(() => $('otp-code-input').focus(), 60);
+    }
+    function closeOtpModal() {
+      if (otpCountdown) { clearInterval(otpCountdown); otpCountdown = null; }
+      $('otp-overlay').classList.remove('open');
     }
 
     let addrPickerMap = null;
@@ -3825,7 +4182,180 @@
     $('btn-close-cart').onclick = () => $('cart-overlay').classList.remove('open');
     $('close-cart-x').onclick = () => $('cart-overlay').classList.remove('open');
     $('cart-overlay').onclick = (e) => { if (e.target === $('cart-overlay')) $('cart-overlay').classList.remove('open'); };
+    $('btn-notif').onclick = async () => {
+      if (state.notifEnabled) {
+        state.notifEnabled = false;
+        saveNotifEnabled(false);
+        updateChrome();
+        showToast('Сповіщення вимкнено');
+        return;
+      }
+      state.notifEnabled = true;
+      saveNotifEnabled(true);
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          await Notification.requestPermission();
+        }
+      } catch {}
+      updateChrome();
+      playNotifChime();
+      showToast('Сповіщення увімкнено');
+    };
+    $('btn-close-otp').onclick = closeOtpModal;
+    $('close-otp-x').onclick = closeOtpModal;
+    $('btn-otp-cancel').onclick = closeOtpModal;
+    $('otp-overlay').onclick = (e) => { if (e.target === $('otp-overlay')) closeOtpModal(); };
+    $('btn-otp-resend').onclick = async () => {
+      if (!otpCurrentPhone) return;
+      const res = await AuthAdapter.sendOtp(otpCurrentPhone);
+      if (res.ok && res.demoCode) showToast(`Демо-код: ${res.demoCode}`);
+      startOtpResendTimer();
+    };
+    $('f-otp').onsubmit = async (e) => {
+      e.preventDefault();
+      const code = $('otp-code-input').value.trim();
+      const res = await AuthAdapter.verifyOtp(otpCurrentPhone, code);
+      if (!res.ok) {
+        $('e-otp').textContent = res.error || 'Невірний код.';
+        return;
+      }
+      closeOtpModal();
+      showToast('Телефон підтверджено');
+      if (otpOnSuccess) {
+        const fn = otpOnSuccess;
+        otpOnSuccess = null;
+        fn();
+      }
+    };
 
+    function initBgCanvas() {
+      const canvas = $('bg-fx-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w = 0, h = 0, dpr = 1;
+      let px = 0.5, py = 0.4;
+      let t = 0, raf = 0;
+
+      const resize = () => {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', () => { resize(); drawFrame(); });
+      window.addEventListener('pointermove', (e) => {
+        px = e.clientX / Math.max(w, 1);
+        py = e.clientY / Math.max(h, 1);
+      }, { passive: true });
+
+      const drawFrame = () => {
+        const th = document.documentElement.getAttribute('data-theme') || 'light';
+        ctx.clearRect(0, 0, w, h);
+
+        if (th === '2099') {
+          const step = 64;
+          const ox = (px - 0.5) * 14;
+          const oy = (py - 0.5) * 14;
+          ctx.strokeStyle = 'rgba(184, 255, 0, 0.06)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = (ox % step) - step; x < w + step; x += step) {
+            ctx.moveTo(x, 0); ctx.lineTo(x, h);
+          }
+          for (let y = (oy % step) - step; y < h + step; y += step) {
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+          // Moving lime / orange delivery pulses
+          for (let i = 0; i < 6; i++) {
+            const horiz = i % 2 === 0;
+            const col = i % 3 === 0 ? 'rgba(255, 77, 0, 0.55)' : 'rgba(184, 255, 0, 0.55)';
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (horiz) {
+              const rowY = ((i * 2 + 1) * step) % Math.max(h, step * 2) + (oy % step);
+              const posX = ((t * (70 + i * 16) + i * 190) % (w + 180)) - 90;
+              ctx.moveTo(posX, rowY);
+              ctx.lineTo(posX + 54, rowY);
+            } else {
+              const colX = ((i * 3 + 1) * step) % Math.max(w, step * 2) + (ox % step);
+              const posY = ((t * (60 + i * 14) + i * 140) % (h + 180)) - 90;
+              ctx.moveTo(colX, posY);
+              ctx.lineTo(colX, posY + 48);
+            }
+            ctx.stroke();
+          }
+        } else if (th === '1998') {
+          const horizon = h * 0.62;
+          ctx.strokeStyle = 'rgba(0, 80, 179, 0.14)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          for (let i = -8; i <= 8; i++) {
+            ctx.moveTo(w / 2 + i * 26, horizon);
+            ctx.lineTo(w / 2 + i * 160, h);
+          }
+          const scroll = (t * 28) % 36;
+          for (let y = horizon + scroll; y < h; y += 36) {
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+        } else if (th === 'dark') {
+          const step = 36;
+          const mx = px * w;
+          const my = py * h;
+          for (let x = step / 2; x < w; x += step) {
+            for (let y = step / 2; y < h; y += step) {
+              const d = Math.hypot(x - mx, y - my);
+              const near = Math.max(0, 1 - d / 190);
+              ctx.fillStyle = near > 0.05
+                ? `rgba(45, 212, 191, ${(0.1 + near * 0.32).toFixed(3)})`
+                : 'rgba(255, 255, 255, 0.07)';
+              ctx.fillRect(x, y, near > 0.4 ? 2.4 : 1.6, near > 0.4 ? 2.4 : 1.6);
+            }
+          }
+        } else {
+          // Light theme: faint drifting geometric street lines
+          const step = 96;
+          const drift = (t * 10) % step;
+          ctx.strokeStyle = 'rgba(13, 148, 136, 0.07)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = drift - step; x < w + step; x += step) {
+            ctx.moveTo(x, 0); ctx.lineTo(x + 40, h);
+          }
+          for (let y = drift - step; y < h + step; y += step) {
+            ctx.moveTo(0, y); ctx.lineTo(w, y - 24);
+          }
+          ctx.stroke();
+        }
+      };
+
+      const mo = new MutationObserver(drawFrame);
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      drawFrame();
+      if (!reduced) {
+        let last = performance.now();
+        const tick = (now) => {
+          const dt = Math.min((now - last) / 1000, 0.05);
+          last = now;
+          t += dt;
+          drawFrame();
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      }
+      void raf;
+    }
+
+    initBgCanvas();
     render();
   </script>
   <script type="module">
