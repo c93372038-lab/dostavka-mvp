@@ -999,27 +999,279 @@
     }
     .toast.show { display: inline-flex; }
 
+    /* Header delivery address pill */
+    .addr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 170px;
+      padding: 5px 10px;
+      border-radius: var(--r-pill);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 150ms ease;
+    }
+    .addr-pill:hover { border-color: var(--accent); }
+    .addr-pill span { overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 479px) {
+      .brand-sub { display: none; }
+      .addr-pill { display: none; }
+    }
+    .addr-mobile-bar {
+      display: none;
+    }
+    @media (max-width: 479px) {
+      .addr-mobile-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: var(--r-btn);
+        border: var(--border-w) solid var(--border-color);
+        background: var(--bg-surface-strong);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+      }
+      .addr-mobile-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    }
+
+    /* Prominent live search bar */
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .search-ico {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+    .search-input {
+      width: 100%;
+      padding: 13px 40px 13px 42px;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-card);
+      transition: border-color 150ms ease;
+    }
+    .search-input:focus { outline: none; border-color: var(--accent); }
+    .search-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    html[data-theme="1998"] .search-input { background: #ffffff; color: #000000; border: 2px solid #000000; box-shadow: 3px 3px 0 #000000; }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .search-clear:hover { color: var(--text-primary); background: var(--accent-soft); }
+
+    .search-group-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin: 4px 0 0;
+    }
+    .search-dish-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 680px) {
+      .search-dish-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .search-dish-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+    }
+
+    /* Category chips */
+    .cat-chip {
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-radius: var(--r-pill) !important;
+      padding: 7px 14px !important;
+    }
+    html[data-theme="1998"] .cat-chip { border-radius: 3px !important; }
+
+    /* Venues-first grid */
+    .venues-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .venues-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .venue-card {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      width: 100%;
+    }
+    .venue-cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 220px;
+      overflow: hidden;
+      background: #141418;
+      border-bottom: var(--border-w) solid var(--border-color);
+    }
+    html[data-theme="light"] .venue-cover-wrap { background: #e8e8ec; }
+    html[data-theme="1998"] .venue-cover-wrap { background: #e6e3d5; border-bottom: 2px solid #000000; }
+    .venue-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 220ms var(--ease-snappy);
+    }
+    .venue-card:hover .venue-cover { transform: scale(1.03); }
+    html[data-theme="1998"] .venue-cover { filter: contrast(1.12) saturate(0.85); }
+    .venue-zero-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      background: rgba(17, 17, 17, 0.90);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 9999px;
+    }
+    html[data-theme="2099"] .venue-zero-pill { color: #b8ff00; border-color: rgba(184, 255, 0, 0.45); }
+    html[data-theme="1998"] .venue-zero-pill { background: #111111; color: #fde047; border-radius: 2px; border-color: #000000; }
+    .venue-card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .venue-card-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .venue-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Dedicated store banner */
+    .store-banner {
+      position: relative;
+      overflow: hidden;
+      min-height: 180px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .store-banner-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    html[data-theme="1998"] .store-banner-img { filter: contrast(1.12) saturate(0.85); }
+    .store-banner-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.88) 0%, rgba(9, 9, 11, 0.42) 60%, rgba(9, 9, 11, 0.22) 100%);
+    }
+    .store-banner-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 18px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .store-banner-content h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .store-banner-content p {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
     footer {
       position: relative; z-index: 1;
       max-width: 1000px; width: 100%;
       margin: auto auto 0;
       padding: 18px 16px 28px;
       border-top: var(--border-w) solid var(--border-color);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
       font-size: 12px; color: var(--text-muted);
     }
-    .demo-trigger {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 10px;
-      border-radius: var(--r-btn);
-      border: var(--border-w) solid var(--border-color);
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit; font-size: 12px; font-weight: 600;
-      cursor: pointer; opacity: 0.72;
-      transition: opacity 150ms ease, border-color 150ms ease;
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
     }
-    .demo-trigger:hover { opacity: 1; border-color: var(--border-strong); }
+    .footer-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+      opacity: 0.78;
+      transition: opacity 150ms ease, color 150ms ease;
+    }
+    .footer-link:hover, .footer-link.active { opacity: 1; color: var(--accent); text-decoration: underline; }
 
     .empty-state { padding: 48px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .empty-icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; border: var(--border-w) solid var(--border-color); background: var(--bg-surface-strong); color: var(--text-muted); }
@@ -1065,13 +1317,14 @@
   <header>
     <div class="winbar"><span>CHILLGO.EXE</span><span>[BETA]</span></div>
     <div class="container nav">
-      <button class="brand" id="btn-home" type="button">
+      <a class="brand" id="btn-home" href="#/" style="text-decoration:none;">
         <div class="logo" id="logo-icon"></div>
         <div>
           <div class="brand-title">ChillGo</div>
-          <div class="brand-sub">Без поспіху і без 30% комісії</div>
+          <div class="brand-sub">Без 30% комісії</div>
         </div>
-      </button>
+      </a>
+      <button class="addr-pill" id="btn-addr-pill" type="button" aria-label="Адреса доставки"></button>
       <div class="nav-actions">
         <select id="theme-select" class="theme-select" aria-label="Тема оформлення">
           <option value="light">Світла</option>
@@ -1088,8 +1341,12 @@
   <main id="app"></main>
 
   <footer>
-    <span>ChillGo — локальна доставка їжі без комісії</span>
-    <button class="demo-trigger" id="btn-open-demo" type="button"></button>
+    <span>ChillGo — локальна доставка без комісії</span>
+    <nav class="footer-links" aria-label="Робочі портали">
+      <a class="footer-link" data-nav="#/" href="#/">Клієнт</a>
+      <a class="footer-link" data-nav="#/partner" href="#/partner">Партнер</a>
+      <a class="footer-link" data-nav="#/courier" href="#/courier">Кур'єр</a>
+    </nav>
   </footer>
 
   <button class="btn btn-primary floating-cart" id="floating-cart" type="button"></button>
@@ -1124,23 +1381,23 @@
     </div>
   </div>
 
-  <div class="overlay" id="demo-overlay" role="dialog" aria-modal="true" aria-label="Demo портали">
+  <div class="overlay" id="addr-overlay" role="dialog" aria-modal="true" aria-label="Адреса доставки">
     <div class="card modal-card">
-      <div class="winbar"><span>DEMO_PORTALS.EXE</span><span id="close-demo-x" style="cursor:pointer;">[X]</span></div>
-      <div style="padding:18px;" class="stack-md">
-        <div class="row-between" style="align-items:flex-start;">
-          <div style="display:flex;gap:10px;align-items:center;">
-            <span class="stat-icon" id="demo-head-icon"></span>
-            <div>
-              <h2 style="margin:0;font-size:16px;font-family:var(--font-display);">Demo</h2>
-              <p class="muted" style="font-size:12px;">Кабінети закладу та кур’єра</p>
-            </div>
-          </div>
-          <button class="btn btn-ghost btn-icon" id="btn-close-demo" type="button" aria-label="Закрити"></button>
+      <div class="winbar"><span>ADDRESS.EXE</span><span id="close-addr-x" style="cursor:pointer;">[X]</span></div>
+      <form id="f-addr-modal" style="padding:18px;" class="stack-md">
+        <div class="row-between">
+          <h2 style="margin:0;font-size:16px;font-family:var(--font-display);">Адреса доставки</h2>
+          <button class="btn btn-ghost btn-icon" id="btn-close-addr" type="button" aria-label="Закрити"></button>
         </div>
-        <div class="stack-sm" id="demo-portals-list"></div>
-        <div id="demo-status-box"></div>
-      </div>
+        <div>
+          <label class="field-label" for="addr-modal-input">Вулиця, будинок, квартира</label>
+          <input class="input" id="addr-modal-input" maxlength="160" placeholder="вул. Личаківська, 25, кв. 7" />
+        </div>
+        <div class="row-between" style="gap:10px;">
+          <button class="btn btn-ghost" id="btn-addr-cancel" type="button" style="flex:1;">Скасувати</button>
+          <button class="btn btn-primary" type="submit" style="flex:1;">Зберегти</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1185,12 +1442,15 @@
       swords: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/></svg>',
       map: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>',
       help: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>',
+      search: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+      flame: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
     };
 
     function foodArt(type, accent) {
       if (type === 'pizza') return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 7L40 36C35 39.2 29.5 41 24 41C18.5 41 13 39.2 8 36L24 7Z" fill="${accent}" fill-opacity="0.18" stroke="${accent}" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 32.5C15.8 35 19.8 36.2 24 36.2C28.2 36.2 32.2 35 36 32.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="20" r="2.6" fill="#ef4444"/><circle cx="18.5" cy="28" r="2.6" fill="#ef4444"/><circle cx="29.5" cy="27.5" r="2.4" fill="#ef4444"/></svg>`;
       if (type === 'sushi') return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="16" width="32" height="19" rx="7" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-width="2.4"/><ellipse cx="24" cy="18" rx="13" ry="5.5" fill="#fb923c" fill-opacity="0.88" stroke="currentColor" stroke-width="1.8"/><ellipse cx="24" cy="18" rx="5.5" ry="2.2" fill="#fff7ed"/></svg>`;
       if (type === 'wrap') return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><g transform="rotate(-30 24 24)"><rect x="16" y="7" width="16" height="34" rx="7" fill="${accent}" fill-opacity="0.18" stroke="${accent}" stroke-width="2.4"/><path d="M16 18H32M16 28H32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></g></svg>`;
+      if (type === 'burger') return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 22C10 14 16 10 24 10C32 10 38 14 38 22H10Z" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-width="2.4"/><rect x="9" y="25" width="30" height="6" rx="3" fill="${accent}" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/><path d="M11 34H37C37 37 34.5 39 31.5 39H16.5C13.5 39 11 37 11 34Z" stroke="${accent}" stroke-width="2.4"/></svg>`;
       if (type === 'soup') return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 22H39C39 31 32.5 37 24 37C15.5 37 9 31 9 22Z" fill="${accent}" fill-opacity="0.18" stroke="${accent}" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 16C17 13 19 12 19 9M24 16C24 13 26 12 26 9M31 16C31 13 33 12 33 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
       if (type === 'drink') return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M16 15H32L29.5 39H18.5L16 15Z" fill="${accent}" fill-opacity="0.18" stroke="${accent}" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 15H35" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M24 15L28 7H33" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="13" fill="${accent}" fill-opacity="0.18" stroke="${accent}" stroke-width="2.4"/><circle cx="19" cy="21" r="2" fill="currentColor"/><circle cx="28" cy="26" r="2" fill="currentColor"/></svg>`;
@@ -1203,15 +1463,19 @@
     const LAST_ORDER_KEY = 'sd_last_order_v4';
     const THEME_KEY = 'chillgo_theme';
     const SPLASH_KEY = 'chillgo_splash_seen';
+    const ADDR_KEY = 'chillgo_addr';
+    const DEFAULT_ADDR = 'вул. Личаківська, 25';
     const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('chillgo_sync_v4') : null;
 
+    const wm = (filename) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=640`;
+    const CATEGORIES = ['Усі', 'Піца', 'Суші', 'Шаурма', 'Бургери'];
     const VENUES = [
-      { id: 'pizza', name: 'Неаполь на районі', category: 'Піца', eta: '25–35 хв', rating: '4.9', addr: 'вул. Франка, 18', tagline: 'Печемо на камені при 420°C', accent: '#ff4d00', art: 'pizza' },
-      { id: 'sushi', name: 'Нічний Токіо', category: 'Суші', eta: '30–40 хв', rating: '4.8', addr: 'просп. Свободи, 42', tagline: 'Свіжий лосось щодня, без націнки 30%', accent: '#b8ff00', art: 'sushi' },
-      { id: 'grill', name: 'Гриль 24', category: 'Шаурма', eta: '15–25 хв', rating: '4.9', addr: 'вул. Городоцька, 105', tagline: 'Хрусткий лаваш, соус на вогні', accent: '#ff4d00', art: 'wrap' },
+      { id: 'pizza', name: 'Неаполь на районі', category: 'Піца', eta: '25-35 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. Франка, 18', tagline: 'Печемо на камені при 420°C', accent: '#ff4d00', art: 'pizza', cover: wm('Pizza_Margherita_(9235473304).jpg') },
+      { id: 'sushi', name: 'Нічний Токіо', category: 'Суші', eta: '30-40 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'просп. Свободи, 42', tagline: 'Свіжий лосось щодня, без націнки 30%', accent: '#0d9488', art: 'sushi', cover: wm('Sushi_platter.jpg') },
+      { id: 'grill', name: 'Гриль 24', category: 'Шаурма', eta: '15-25 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. Городоцька, 105', tagline: 'Хрусткий лаваш, соус на вогні', accent: '#ff4d00', art: 'wrap', cover: wm('Shawarma.jpg') },
+      { id: 'burger', name: 'Burger Lab', category: 'Бургери', eta: '20-30 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'вул. Куліша, 14', tagline: 'Соковиті смеш-бургери на бріоші', accent: '#f59e0b', art: 'burger', cover: wm('Cheeseburger.jpg') },
     ];
 
-    const wm = (filename) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=640`;
     const MENU = [
       { id: 'pz-1', v: 'pizza', name: 'Маргарита з буратою', desc: 'Томати Сан-Марцано, свіжий базилік, ніжна бурата.', w: '420 г', price: 215, agg: 280, tag: 'Хіт', art: 'pizza', img: wm('Pizza_Margherita_(9235473304).jpg') },
       { id: 'pz-2', v: 'pizza', name: 'Пепероні Double', desc: 'Подвійна пепероні, моцарела, медовий чилі.', w: '470 г', price: 245, agg: 320, tag: 'Гостре', art: 'pizza', img: wm('Pepperoni_pizza.jpg') },
@@ -1230,6 +1494,10 @@
       { id: 'gr-3', v: 'grill', name: 'Фахітас Гостра', desc: 'Куряче філе, перець гриль, шрірача та кінза.', w: '450 г', price: 165, agg: 215, tag: 'Гостре', art: 'wrap', img: wm('Dürüm_Döner.jpg') },
       { id: 'gr-4', v: 'grill', name: 'Фалафель у лаваші', desc: 'Кульки з нуту, хумус, овочі, тахіні-соус.', w: '410 г', price: 140, agg: 185, tag: 'Veg', art: 'wrap', img: wm('Doner_kebab_shawarma_pita.jpg') },
       { id: 'gr-5', v: 'grill', name: 'Айран домашній', desc: 'Охолоджений напій із кропом та дрібкою солі.', w: '400 мл', price: 45, agg: 60, tag: 'Холодний', art: 'drink', img: wm('Fresh_ayran.jpg') },
+
+      { id: 'bg-1', v: 'burger', name: 'Смеш Чізбургер', desc: 'Подвійна котлета з яловичини, чедер, соус бургер, бріош.', w: '320 г', price: 195, agg: 255, tag: 'Хіт', art: 'burger', img: wm('Cheeseburger.jpg') },
+      { id: 'bg-2', v: 'burger', name: 'Бекон BBQ Бургер', desc: 'Яловичина, хрусткий бекон, цибулеві кільця, димний BBQ.', w: '360 г', price: 225, agg: 295, tag: 'Топ', art: 'burger', img: wm('Bacon_cheeseburger.jpg') },
+      { id: 'bg-3', v: 'burger', name: 'Кріспі Чікен', desc: 'Хрустке філе, салат айсберг, соус ранч і маринований огірок.', w: '310 г', price: 175, agg: 229, tag: '', art: 'burger', img: wm('Chicken_burger.jpg') },
     ];
 
     const STATUSES = [
@@ -1542,6 +1810,36 @@
         return 'light';
       } catch { return 'light'; }
     }
+    function loadAddr() {
+      try { return localStorage.getItem(ADDR_KEY) || DEFAULT_ADDR; } catch { return DEFAULT_ADDR; }
+    }
+    function saveAddr(addr) {
+      try { localStorage.setItem(ADDR_KEY, addr); } catch {}
+    }
+    function parseHash() {
+      const raw = (window.location.hash || '#/').replace(/^#/, '');
+      const path = raw.startsWith('/') ? raw : '/' + raw;
+      if (path === '/partner') return { role: 'partner', storeId: null };
+      if (path === '/courier') return { role: 'courier', storeId: null };
+      if (path === '/order' || path.startsWith('/order/')) return { role: 'order', storeId: null };
+      if (path.startsWith('/store/')) {
+        const id = decodeURIComponent(path.slice('/store/'.length).split('?')[0].split('/')[0]);
+        if (VENUES.some((v) => v.id === id)) return { role: 'store', storeId: id };
+      }
+      return { role: 'client', storeId: null };
+    }
+    function navigate(hash) {
+      const target = hash.startsWith('#') ? hash : '#' + hash;
+      if (window.location.hash === target) {
+        const parsed = parseHash();
+        state.role = parsed.role;
+        state.storeId = parsed.storeId;
+        render();
+      } else {
+        window.location.hash = target;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     function loadOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch { return []; } }
     function saveOrders(list) {
       try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list)); } catch {}
@@ -1553,14 +1851,17 @@
       return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin + ', Львів, Україна')}&destination=${encodeURIComponent(dest + ', Львів, Україна')}&travelmode=driving`;
     }
 
+    const initialRoute = parseHash();
     let state = {
       theme: loadTheme(),
-      role: 'client',
-      venueFilter: 'all',
+      addr: loadAddr(),
+      role: initialRoute.role,
+      storeId: initialRoute.storeId,
+      categoryFilter: 'Усі',
+      search: '',
       activeOrderId: null,
       cart: {},
       orders: loadOrders(),
-      autoCourier: true,
       pendingAddId: null,
     };
 
@@ -1569,13 +1870,17 @@
 
     document.documentElement.setAttribute('data-theme', state.theme);
     $('logo-icon').innerHTML = ICONS.bike;
-    $('btn-open-demo').innerHTML = `${ICONS.layers}<span>Demo</span>`;
     $('btn-close-cart').innerHTML = ICONS.x;
-    $('btn-close-demo').innerHTML = ICONS.x;
-    $('demo-head-icon').innerHTML = ICONS.layers;
+    $('btn-close-addr').innerHTML = ICONS.x;
 
     if (ch) ch.addEventListener('message', () => { state.orders = loadOrders(); render(); });
     window.addEventListener('storage', (e) => { if (e.key === ORDERS_KEY) { state.orders = loadOrders(); render(); } });
+    window.addEventListener('hashchange', () => {
+      const parsed = parseHash();
+      state.role = parsed.role;
+      state.storeId = parsed.storeId;
+      render();
+    });
 
     function showToast(msg) {
       const t = $('toast');
@@ -1626,13 +1931,23 @@
       const is2099 = state.theme === '2099';
       const sel = $('theme-select');
       if (sel && sel.value !== state.theme) sel.value = state.theme;
+      const addrBtn = $('btn-addr-pill');
+      if (addrBtn) addrBtn.innerHTML = `${ICONS.pin}<span>${state.addr}</span>`;
       const s = cartStats();
       const badgeBg = is1998 ? '#fde047' : is2099 ? '#09090b' : 'rgba(255,255,255,0.2)';
       const badgeFg = is1998 ? '#000' : is2099 ? '#b8ff00' : '#ffffff';
       $('btn-cart').innerHTML = `${ICONS.bag}<span>Кошик</span><span class="mono" style="padding:1px 6px;border-radius:3px;background:${badgeBg};color:${badgeFg};font-size:11px;">${s.count}</span>`;
 
+      document.querySelectorAll('.footer-link').forEach((a) => {
+        const target = a.dataset.nav;
+        const active = (target === '#/' && (state.role === 'client' || state.role === 'store' || state.role === 'order'))
+          || (target === '#/partner' && state.role === 'partner')
+          || (target === '#/courier' && state.role === 'courier');
+        a.classList.toggle('active', active);
+      });
+
       const fb = $('floating-cart');
-      if (state.role === 'client' && s.count > 0) {
+      if ((state.role === 'client' || state.role === 'store') && s.count > 0) {
         fb.classList.add('show');
         fb.innerHTML = `<span style="display:flex;align-items:center;gap:8px;">${ICONS.bag}<span>Кошик (${s.count})</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;"><span class="mono" style="font-weight:800;">${s.sub} ₴</span><span style="font-size:10px;font-weight:600;opacity:0.88;">+ ${DELIVERY_FEE} ₴ доставка</span></span>`;
       } else {
@@ -1674,9 +1989,7 @@
       state.orders.unshift(order);
       state.activeOrderId = id;
       saveOrders(state.orders);
-      state.role = 'order';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      render();
+      navigate('#/order');
     }
 
     function renderFlipCard(card, revealed, label, resultRole, dealSide) {
@@ -2153,146 +2466,321 @@
       });
     }
 
-    function renderClient() {
-      const visibleVenues = state.venueFilter === 'all' ? VENUES : VENUES.filter((v) => v.id === state.venueFilter);
+    function renderVenueCard(v) {
+      return `
+        <button class="card card-interactive venue-card" data-open-store="${v.id}" type="button">
+          <div class="venue-cover-wrap">
+            <img
+              class="venue-cover"
+              src="${v.cover}"
+              alt="${v.name}"
+              loading="lazy"
+              decoding="async"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
+            />
+            <div class="dish-fallback" style="display:none;color:${v.accent};">${foodArt(v.art, v.accent)}</div>
+            <span class="venue-zero-pill">0% націнки</span>
+          </div>
+          <div class="venue-card-body">
+            <div class="row-between" style="align-items:baseline;">
+              <h3 class="venue-card-title">${v.name}</h3>
+              <span class="badge">${ICONS.star}<span>${v.rating}</span></span>
+            </div>
+            <div class="venue-stats-row">
+              <span class="badge">${ICONS.clock}<span>${v.eta}</span></span>
+              <span class="badge mono">${v.fee} ₴ доставка</span>
+              <span class="badge">${v.category}</span>
+            </div>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderDishCard(d, v) {
+      const q = state.cart[d.id] || 0;
+      const save = d.agg - d.price;
+      return `
+        <article class="card card-interactive dish">
+          <div class="dish-photo-wrap">
+            <img
+              class="dish-photo"
+              src="${d.img}"
+              alt="${d.name}"
+              loading="lazy"
+              decoding="async"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
+            />
+            <div class="dish-fallback" style="display:none;color:${v.accent};">${foodArt(d.art, v.accent)}</div>
+            <div class="dish-vignette" aria-hidden="true"></div>
+            ${d.tag ? `<span class="badge badge-accent dish-tag-pos">${d.tag}</span>` : ''}
+          </div>
+          <div class="dish-body">
+            <div>
+              <div class="row-between" style="align-items:baseline;margin-bottom:4px;">
+                <h3 style="margin:0;">${d.name}</h3>
+                <span style="font-size:11px;color:var(--text-muted);flex-shrink:0;">${d.w}</span>
+              </div>
+              <p class="dish-desc">${d.desc}</p>
+            </div>
+            <div class="dish-foot">
+              <div>
+                <span class="price-now mono">${d.price} ₴</span>
+                <span class="price-old mono">${d.agg} ₴</span>
+                <span class="price-save">Економія ${save} ₴</span>
+              </div>
+              ${q === 0
+                ? `<button class="btn btn-primary btn-sm" data-add="${d.id}" type="button">${ICONS.plus}<span>Взяти</span></button>`
+                : `<div class="qty-controls">
+                    <button class="btn btn-ghost btn-icon" style="padding:5px;" data-dec="${d.id}" type="button" aria-label="Зменшити">${ICONS.minus}</button>
+                    <span class="qty-num mono">${q}</span>
+                    <button class="btn btn-primary btn-icon" style="padding:5px;" data-add="${d.id}" type="button" aria-label="Додати">${ICONS.plus}</button>
+                  </div>`
+              }
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindCardTilt() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      app.querySelectorAll('.dish, .venue-card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width - 0.5;
+          const py = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.setProperty('--rx', `${(-py * 4).toFixed(2)}deg`);
+          card.style.setProperty('--ry', `${(px * 4).toFixed(2)}deg`);
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        });
+      });
+    }
+
+    function renderHomeSearchResults(query) {
+      const q = query.trim().toLowerCase();
+      const matchedVenues = VENUES.filter((v) =>
+        v.name.toLowerCase().includes(q) ||
+        v.category.toLowerCase().includes(q) ||
+        v.tagline.toLowerCase().includes(q)
+      );
+      const matchedDishes = MENU.filter((d) =>
+        d.name.toLowerCase().includes(q) ||
+        d.desc.toLowerCase().includes(q)
+      );
+      if (!matchedVenues.length && !matchedDishes.length) {
+        return `
+          <div class="card empty-state">
+            <div class="empty-icon">${ICONS.search}</div>
+            <b>Нічого не знайдено</b>
+            <p class="muted">Спробуйте інший запит, наприклад «піца», «лосось» або «бургер».</p>
+          </div>
+        `;
+      }
+      return `
+        <div class="stack-md">
+          ${matchedVenues.length ? `
+            <div class="stack-sm">
+              <div class="search-group-title">Заклади (${matchedVenues.length})</div>
+              <div class="venues-grid">${matchedVenues.map(renderVenueCard).join('')}</div>
+            </div>
+          ` : ''}
+          ${matchedDishes.length ? `
+            <div class="stack-sm">
+              <div class="search-group-title">Страви (${matchedDishes.length})</div>
+              <div class="search-dish-list">
+                ${matchedDishes.map((d) => {
+                  const v = VENUES.find((x) => x.id === d.v) || VENUES[0];
+                  const qty = state.cart[d.id] || 0;
+                  return `
+                    <article class="card search-dish-row">
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer;" data-open-store="${v.id}">
+                        <div class="thumb-4x3">
+                          <img src="${d.img}" alt="${d.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+                          <span style="display:none;color:${v.accent};">${foodArt(d.art, v.accent)}</span>
+                        </div>
+                        <div style="min-width:0;">
+                          <div style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${d.name}</div>
+                          <div class="muted" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${v.name}</div>
+                          <div class="mono" style="font-weight:800;font-size:13px;margin-top:2px;">${d.price} ₴</div>
+                        </div>
+                      </div>
+                      <button class="btn btn-primary btn-icon" data-add="${d.id}" type="button" aria-label="Додати ${d.name}">
+                        ${qty > 0 ? `<span class="mono" style="font-size:12px;padding:0 3px;">${qty}</span>` : ICONS.plus}
+                      </button>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function bindHomeResults() {
+      app.querySelectorAll('[data-open-store]').forEach((el) => {
+        el.onclick = () => navigate(`#/store/${el.dataset.openStore}`);
+      });
+      app.querySelectorAll('[data-add]').forEach((b) => {
+        b.onclick = (e) => { e.stopPropagation(); requestAddToCart(b.dataset.add); };
+      });
+      app.querySelectorAll('[data-dec]').forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          if ((state.cart[b.dataset.dec] || 0) <= 1) delete state.cart[b.dataset.dec];
+          else state.cart[b.dataset.dec]--;
+          render();
+        };
+      });
+      bindCardTilt();
+    }
+
+    function renderHome() {
+      const q = state.search.trim();
+      const filteredVenues = state.categoryFilter === 'Усі'
+        ? VENUES
+        : VENUES.filter((v) => v.category === state.categoryFilter);
+      const activeOrder = state.orders.find((o) => o.status !== 'delivered');
+
       app.innerHTML = `
-        <section class="card hero">
-          <div class="winbar"><span>HONEST_DELIVERY.EXE</span><span>[0% FEE]</span></div>
-          <div class="hero-inner">
-            <div class="hero-grid">
-              <div class="stack-md">
-                <div>
-                  <h1>Їжа за чесними цінами. Без 30% комісії.</h1>
-                  <p class="hero-lead">Заклад отримує повну ціну страви, кур’єр забирає всі ${DELIVERY_FEE} ₴ за доставку, а під час очікування можна зіграти у «Битву змін».</p>
-                </div>
-                <div class="hero-actions">
-                  <a href="#menu" class="btn btn-primary">Обрати страви</a>
-                  <button class="btn btn-ghost" id="btn-try-game" type="button">${ICONS.gamepad}<span>Спробувати гру</span></button>
-                </div>
-              </div>
-              <div class="hero-3d-wrap" id="hero-3d-wrap" role="img" aria-label="Інтерактивна 3D-модель доставки"></div>
+        <button class="addr-mobile-bar" id="btn-addr-mobile" type="button">
+          ${ICONS.pin}<span>${state.addr}</span>
+          <span style="flex:0;color:var(--text-muted);font-size:11px;">Змінити</span>
+        </button>
+
+        <div class="search-wrap">
+          <span class="search-ico">${ICONS.search}</span>
+          <input
+            class="search-input"
+            id="home-search"
+            type="search"
+            value="${state.search.replace(/"/g, '&quot;')}"
+            placeholder="Пошук закладів або страв..."
+            aria-label="Пошук закладів або страв"
+            autocomplete="off"
+          />
+          <button class="search-clear" id="btn-search-clear" type="button" aria-label="Очистити пошук" style="display:${q ? 'grid' : 'none'};">${ICONS.x}</button>
+        </div>
+
+        <div id="home-content" class="stack-md">
+          ${q ? renderHomeSearchResults(q) : `
+            <div class="filter-bar" role="tablist" aria-label="Категорії закладів">
+              ${CATEGORIES.map((cat) => `<button class="btn btn-sm cat-chip ${state.categoryFilter === cat ? 'btn-primary' : 'btn-ghost'}" data-cat="${cat}" type="button">${cat}</button>`).join('')}
             </div>
-            <div class="hero-facts">
-              <span class="fact-item"><span style="color:var(--success);display:inline-flex;">${ICONS.percent}</span><span>0% комісії</span></span>
-              <span class="fact-item"><span style="color:var(--accent);display:inline-flex;">${ICONS.gamepad}</span><span>Гра під час очікування</span></span>
-              <span class="fact-item"><span style="color:var(--accent-2);display:inline-flex;">${ICONS.shield}</span><span>Авто-блок у дорозі</span></span>
+
+            <div class="row-between flex-wrap">
+              <h1 style="margin:0;font-family:var(--font-display);font-size:21px;font-weight:800;letter-spacing:-0.02em;">Заклади поруч</h1>
+              <span class="badge badge-success">${ICONS.percent}<span>0% націнки на меню</span></span>
             </div>
-          </div>
-        </section>
 
-        <section id="menu" class="stack-md" style="gap:20px;">
-          <div class="filter-bar">
-            <button class="btn btn-sm ${state.venueFilter === 'all' ? 'btn-primary' : 'btn-ghost'}" data-vf="all" type="button">Усі заклади (${VENUES.length})</button>
-            ${VENUES.map((v) => `<button class="btn btn-sm ${state.venueFilter === v.id ? 'btn-primary' : 'btn-ghost'}" data-vf="${v.id}" type="button">${v.category}</button>`).join('')}
-          </div>
+            <div class="venues-grid">
+              ${filteredVenues.map(renderVenueCard).join('')}
+            </div>
 
-          ${visibleVenues.map((v) => {
-            const list = MENU.filter((m) => m.v === v.id);
-            return `
-              <div class="venue-block">
-                <div class="venue-header">
-                  <div class="venue-title-wrap">
-                    <div class="venue-icon-box" style="color:${v.accent};"><div style="width:26px;height:26px;">${foodArt(v.art, v.accent)}</div></div>
-                    <div>
-                      <h2>${v.name}</h2>
-                      <p class="muted" style="font-size:12.5px;">${v.tagline}</p>
-                    </div>
-                  </div>
-                  <div class="venue-meta">
-                    <span class="badge">${ICONS.star}<span>${v.rating}</span></span>
-                    <span class="badge">${ICONS.clock}<span>${v.eta}</span></span>
-                    <span class="badge">${ICONS.pin}<span>${v.addr}</span></span>
-                  </div>
-                </div>
-
-                <div class="menu-grid">
-                  ${list.map((d) => {
-                    const q = state.cart[d.id] || 0;
-                    const save = d.agg - d.price;
-                    return `
-                      <article class="card card-interactive dish">
-                        <div class="dish-photo-wrap">
-                          <img
-                            class="dish-photo"
-                            src="${d.img}"
-                            alt="${d.name}"
-                            loading="lazy"
-                            decoding="async"
-                            onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
-                          />
-                          <div class="dish-fallback" style="display:none;color:${v.accent};">${foodArt(d.art, v.accent)}</div>
-                          <div class="dish-vignette" aria-hidden="true"></div>
-                          ${d.tag ? `<span class="badge badge-accent dish-tag-pos">${d.tag}</span>` : ''}
-                        </div>
-                        <div class="dish-body">
-                          <div>
-                            <div class="row-between" style="align-items:baseline;margin-bottom:4px;">
-                              <h3 style="margin:0;">${d.name}</h3>
-                              <span style="font-size:11px;color:var(--text-muted);flex-shrink:0;">${d.w}</span>
-                            </div>
-                            <p class="dish-desc">${d.desc}</p>
-                          </div>
-                          <div class="dish-foot">
-                            <div>
-                              <span class="price-now mono">${d.price} ₴</span>
-                              <span class="price-old mono">${d.agg} ₴</span>
-                              <span class="price-save">Економія ${save} ₴</span>
-                            </div>
-                            ${q === 0
-                              ? `<button class="btn btn-primary btn-sm" data-add="${d.id}" type="button">${ICONS.plus}<span>Взяти</span></button>`
-                              : `<div class="qty-controls">
-                                  <button class="btn btn-ghost btn-icon" style="padding:5px;" data-dec="${d.id}" type="button" aria-label="Зменшити">${ICONS.minus}</button>
-                                  <span class="qty-num mono">${q}</span>
-                                  <button class="btn btn-primary btn-icon" style="padding:5px;" data-add="${d.id}" type="button" aria-label="Додати">${ICONS.plus}</button>
-                                </div>`
-                            }
-                          </div>
-                        </div>
-                      </article>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </section>
+            <div class="row-between flex-wrap" style="padding-top:6px;">
+              ${activeOrder
+                ? `<button class="btn btn-primary btn-sm" id="btn-open-active" type="button">${ICONS.clock}<span>Активне замовлення №${activeOrder.num}</span></button>`
+                : `<span></span>`
+              }
+              <button class="btn btn-ghost btn-sm" id="btn-try-game" type="button">${ICONS.gamepad}<span>Спробувати ігри очікування</span></button>
+            </div>
+          `}
+        </div>
       `;
 
-      $('btn-try-game').onclick = () => createOrder(
-        { name: 'Тестовий клієнт', phone: '+380991234567', address: 'вул. Личаківська, 25, кв. 7', comment: '' },
-        [{ id: 'pz-1', qty: 1 }, { id: 'su-1', qty: 1 }],
-        'courier_waiting'
-      );
-      app.querySelectorAll('[data-vf]').forEach((b) => b.onclick = () => { state.venueFilter = b.dataset.vf; render(); });
-      app.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => requestAddToCart(b.dataset.add));
-      app.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => { if ((state.cart[b.dataset.dec] || 0) <= 1) delete state.cart[b.dataset.dec]; else state.cart[b.dataset.dec]--; render(); });
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        app.querySelectorAll('.dish').forEach((card) => {
-          card.addEventListener('pointermove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const px = (e.clientX - rect.left) / rect.width - 0.5;
-            const py = (e.clientY - rect.top) / rect.height - 0.5;
-            card.style.setProperty('--rx', `${(-py * 5).toFixed(2)}deg`);
-            card.style.setProperty('--ry', `${(px * 5).toFixed(2)}deg`);
-          });
-          card.addEventListener('pointerleave', () => {
-            card.style.setProperty('--rx', '0deg');
-            card.style.setProperty('--ry', '0deg');
-          });
-        });
+      const addrMob = $('btn-addr-mobile');
+      if (addrMob) addrMob.onclick = openAddrModal;
+
+      const sInput = $('home-search');
+      const sClear = $('btn-search-clear');
+      const contentEl = $('home-content');
+      const updateSearchDom = () => {
+        const val = sInput.value;
+        state.search = val;
+        sClear.style.display = val.trim() ? 'grid' : 'none';
+        if (val.trim()) {
+          contentEl.innerHTML = renderHomeSearchResults(val);
+          bindHomeResults();
+        } else {
+          renderHome();
+          const nextIn = $('home-search');
+          if (nextIn) nextIn.focus();
+        }
+      };
+      sInput.oninput = updateSearchDom;
+      sClear.onclick = () => {
+        state.search = '';
+        renderHome();
+        const nextIn = $('home-search');
+        if (nextIn) nextIn.focus();
+      };
+
+      app.querySelectorAll('[data-cat]').forEach((b) => {
+        b.onclick = () => { state.categoryFilter = b.dataset.cat; renderHome(); };
+      });
+      const openAct = $('btn-open-active');
+      if (openAct && activeOrder) {
+        openAct.onclick = () => { state.activeOrderId = activeOrder.id; navigate('#/order'); };
       }
-      if (window.__mountHero3D) window.__mountHero3D();
+      const tryGame = $('btn-try-game');
+      if (tryGame) {
+        tryGame.onclick = () => createOrder(
+          { name: 'Тестовий клієнт', phone: '+380991234567', address: state.addr, comment: '' },
+          [{ id: 'pz-1', qty: 1 }],
+          'courier_waiting'
+        );
+      }
+      bindHomeResults();
+    }
+
+    function renderStore(storeId) {
+      const v = VENUES.find((x) => x.id === storeId);
+      if (!v) { navigate('#/'); return; }
+      const list = MENU.filter((m) => m.v === v.id);
+      app.innerHTML = `
+        <div class="row-between flex-wrap">
+          <button class="btn btn-ghost btn-sm" id="btn-store-back" type="button">${ICONS.arrowLeft}<span>До закладів</span></button>
+          <span class="badge badge-success">${ICONS.percent}<span>0% націнки</span></span>
+        </div>
+
+        <section class="card store-banner">
+          <img class="store-banner-img" src="${v.cover}" alt="${v.name}" onerror="this.style.display='none';" />
+          <div class="store-banner-scrim" aria-hidden="true"></div>
+          <div class="store-banner-content">
+            <h1>${v.name}</h1>
+            <p>${v.tagline}</p>
+            <div class="venue-stats-row" style="margin-top:4px;">
+              <span class="badge" style="background:rgba(17,17,17,0.82);color:#fff;border-color:rgba(255,255,255,0.2);">${ICONS.star}<span>${v.rating}</span></span>
+              <span class="badge" style="background:rgba(17,17,17,0.82);color:#fff;border-color:rgba(255,255,255,0.2);">${ICONS.clock}<span>${v.eta}</span></span>
+              <span class="badge mono" style="background:rgba(17,17,17,0.82);color:#fff;border-color:rgba(255,255,255,0.2);">${v.fee} ₴ доставка</span>
+              <span class="badge" style="background:rgba(17,17,17,0.82);color:#fff;border-color:rgba(255,255,255,0.2);">${ICONS.pin}<span>${v.addr}</span></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="stack-md">
+          <h2 style="margin:0;font-family:var(--font-display);font-size:18px;font-weight:800;">Меню закладу (${list.length})</h2>
+          <div class="menu-grid">
+            ${list.map((d) => renderDishCard(d, v)).join('')}
+          </div>
+        </section>
+      `;
+      $('btn-store-back').onclick = () => navigate('#/');
+      bindHomeResults();
     }
 
     function renderOrder() {
       const o = state.orders.find((x) => x.id === state.activeOrderId) || state.orders[0];
-      if (!o) { state.role = 'client'; renderClient(); return; }
+      if (!o) { navigate('#/'); return; }
       const idx = Math.max(0, STATUSES.findIndex((s) => s.key === o.status));
       const cur = STATUSES[idx];
 
       app.innerHTML = `
         <div class="row-between flex-wrap">
-          <button class="btn btn-ghost btn-sm" id="back-menu" type="button">${ICONS.arrowLeft}<span>До меню</span></button>
+          <button class="btn btn-ghost btn-sm" id="back-menu" type="button">${ICONS.arrowLeft}<span>До закладів</span></button>
           <span class="badge mono">Замовлення №${o.num}</span>
         </div>
 
@@ -2331,7 +2819,7 @@
                 <div class="row-between" style="font-size:13.5px;">
                   <div style="display:flex;align-items:center;gap:10px;min-width:0;">
                     <div class="thumb-4x3" style="width:44px;">
-                      ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span style="display:none;color:var(--accent);">${foodArt(fb, '#b8ff00')}</span>` : `<span style="color:var(--accent);">${foodArt(fb, '#b8ff00')}</span>`}
+                      ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span style="display:none;color:var(--accent);">${foodArt(fb, '#0d9488')}</span>` : `<span style="color:var(--accent);">${foodArt(fb, '#0d9488')}</span>`}
                     </div>
                     <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name} × ${it.qty}</span>
                   </div>
@@ -2345,24 +2833,25 @@
         </section>
       `;
 
-      $('back-menu').onclick = () => { state.role = 'client'; render(); };
+      $('back-menu').onclick = () => navigate('#/');
       bindGameHub();
     }
 
-    function renderVenue() {
+    function renderPartner() {
       const pendingCount = state.orders.filter((o) => o.venueStatus === 'pending').length;
+      const vLabels = { pending: 'Нове', accepted: 'Прийнято', preparing: 'Готується', ready: 'Готово до видачі' };
       app.innerHTML = `
-        <div class="row-between">
+        <div class="row-between flex-wrap">
           <button class="btn btn-ghost btn-sm" id="v-back" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
           <span class="badge ${pendingCount ? 'badge-warn' : 'badge-success'}">${ICONS.bell}<span>${pendingCount ? pendingCount + ' нових' : 'Усе прийнято'}</span></span>
         </div>
         <section class="card">
-          <div class="winbar"><span>VENUE_PORTAL.EXE</span><span>[DEMO]</span></div>
+          <div class="winbar"><span>PARTNER_KITCHEN.EXE</span><span>[#/partner]</span></div>
           <div style="padding:18px;display:flex;align-items:center;gap:12px;">
             <span class="stat-icon">${ICONS.store}</span>
             <div>
-              <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Кабінет закладу</h1>
-              <p class="muted">Приймання замовлень та передача на видачу кур’єру</p>
+              <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Кабінет партнера</h1>
+              <p class="muted">Приймання замовлень, приготування та видача кур’єру</p>
             </div>
           </div>
         </section>
@@ -2370,43 +2859,48 @@
           <section class="card empty-state">
             <div class="empty-icon">${ICONS.utensils}</div>
             <b>Поки немає активних замовлень</b>
-            <p class="muted">Оформіть замовлення на вітрині клієнта.</p>
+            <p class="muted">Оформіть замовлення на вітрині клієнта (#/).</p>
           </section>
         ` : state.orders.map((o) => `
           <article class="card">
-            <div class="winbar"><span>ORDER_#${o.num}</span><span>${o.venueStatus.toUpperCase()}</span></div>
+            <div class="winbar"><span>ORDER_#${o.num}</span><span>${(o.venueStatus || 'pending').toUpperCase()}</span></div>
             <div style="padding:16px;" class="stack-sm">
               <div class="row-between flex-wrap">
                 <div>
                   <div style="font-weight:800;font-size:15px;">Замовлення №${o.num} — ${o.venueName}</div>
                   <div class="muted" style="font-size:12.5px;">${o.customer.name}, ${o.customer.phone}</div>
                 </div>
-                <b class="mono" style="font-size:16px;">${o.sub} ₴</b>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge ${o.venueStatus === 'ready' ? 'badge-success' : o.venueStatus === 'pending' ? 'badge-warn' : 'badge-accent'}">${vLabels[o.venueStatus] || 'Нове'}</span>
+                  <b class="mono" style="font-size:16px;">${o.sub} ₴</b>
+                </div>
               </div>
               <div style="font-size:13px;">${o.items.map((it) => `${it.name} × ${it.qty}`).join(', ')}</div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
                 <button class="btn btn-sm ${o.venueStatus === 'pending' ? 'btn-primary' : 'btn-ghost'}" data-va="${o.id}" ${o.venueStatus !== 'pending' ? 'disabled' : ''} type="button">Прийняти замовлення</button>
-                <button class="btn btn-sm ${o.venueStatus === 'accepted' ? 'btn-primary' : 'btn-ghost'}" data-vr="${o.id}" ${o.venueStatus !== 'accepted' ? 'disabled' : ''} type="button">Готово до видачі</button>
+                <button class="btn btn-sm ${o.venueStatus === 'accepted' ? 'btn-primary' : 'btn-ghost'}" data-vp="${o.id}" ${o.venueStatus !== 'accepted' ? 'disabled' : ''} type="button">${ICONS.flame}<span>Готується</span></button>
+                <button class="btn btn-sm ${o.venueStatus === 'preparing' ? 'btn-primary' : 'btn-ghost'}" data-vr="${o.id}" ${(o.venueStatus !== 'preparing' && o.venueStatus !== 'accepted') ? 'disabled' : ''} type="button">${ICONS.check}<span>Готово до видачі</span></button>
                 <a class="btn btn-ghost btn-sm" href="${mapsDir(o.venueAddr, o.customer.address)}" target="_blank" rel="noopener">${ICONS.nav}<span>Карта</span></a>
               </div>
             </div>
           </article>
         `).join('')}
       `;
-      $('v-back').onclick = () => { state.role = 'client'; render(); };
+      $('v-back').onclick = () => navigate('#/');
       app.querySelectorAll('[data-va]').forEach((b) => b.onclick = () => updateOrder(b.dataset.va, { venueStatus: 'accepted' }, 'Замовлення прийнято закладом'));
+      app.querySelectorAll('[data-vp]').forEach((b) => b.onclick = () => updateOrder(b.dataset.vp, { venueStatus: 'preparing' }, 'Кухня готує замовлення'));
       app.querySelectorAll('[data-vr]').forEach((b) => b.onclick = () => updateOrder(b.dataset.vr, { venueStatus: 'ready' }, 'Готово до видачі'));
     }
 
     function renderCourier() {
       const active = state.orders.filter((o) => o.status !== 'delivered');
       app.innerHTML = `
-        <div class="row-between">
+        <div class="row-between flex-wrap">
           <button class="btn btn-ghost btn-sm" id="c-back" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
           <span class="badge">Активних: ${active.length}</span>
         </div>
         <section class="card">
-          <div class="winbar"><span>COURIER_APP.EXE</span><span>[DEMO]</span></div>
+          <div class="winbar"><span>COURIER_APP.EXE</span><span>[#/courier]</span></div>
           <div style="padding:18px;display:flex;align-items:center;gap:12px;">
             <span class="stat-icon">${ICONS.bike}</span>
             <div>
@@ -2419,7 +2913,7 @@
           <section class="card empty-state">
             <div class="empty-icon">${ICONS.bike}</div>
             <b>Вільних доставок поки немає</b>
-            <p class="muted">Оформіть замовлення на вітрині клієнта.</p>
+            <p class="muted">Оформіть замовлення на вітрині клієнта (#/).</p>
           </section>
         ` : active.map((o) => `
           <div class="stack-sm">
@@ -2435,9 +2929,9 @@
                   <b class="mono" style="color:var(--success);font-size:16px;">+${DELIVERY_FEE} ₴</b>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
-                  ${o.courierStatus === 'unassigned' ? `<button class="btn btn-primary btn-sm" data-ct="${o.id}" type="button">Взяти замовлення</button>` : ''}
-                  ${(o.courierStatus === 'unassigned' || o.courierStatus === 'assigned') ? `<button class="btn btn-primary btn-sm" data-cw="${o.id}" type="button">${ICONS.gamepad}<span>Я в закладі (відкрити гру)</span></button>` : ''}
-                  ${o.status === 'courier_waiting' ? `<button class="btn btn-primary btn-sm" data-co="${o.id}" type="button">${ICONS.shieldAlert}<span>Забрав, їду (блок гри)</span></button>` : ''}
+                  ${o.courierStatus === 'unassigned' ? `<button class="btn btn-primary btn-sm" data-ct="${o.id}" type="button">Прийняти доставку</button>` : ''}
+                  ${(o.courierStatus === 'unassigned' || o.courierStatus === 'assigned') ? `<button class="btn btn-primary btn-sm" data-cw="${o.id}" type="button">${ICONS.gamepad}<span>Прибув у заклад (відкрити ігри)</span></button>` : ''}
+                  ${o.status === 'courier_waiting' ? `<button class="btn btn-primary btn-sm" data-co="${o.id}" type="button">${ICONS.shieldAlert}<span>Забрав, їду (блок ігор)</span></button>` : ''}
                   ${o.status === 'on_the_way' ? `<button class="btn btn-primary btn-sm" data-cd="${o.id}" type="button">${ICONS.check}<span>Доставлено</span></button>` : ''}
                   <a class="btn btn-ghost btn-sm" href="${mapsDir(o.venueAddr, o.customer.address)}" target="_blank" rel="noopener">${ICONS.nav}<span>Маршрут у Google Maps</span></a>
                 </div>
@@ -2447,10 +2941,10 @@
           </div>
         `).join('')}
       `;
-      $('c-back').onclick = () => { state.role = 'client'; render(); };
-      app.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => updateOrder(b.dataset.ct, { courierStatus: 'assigned' }, 'Замовлення закріплено'));
-      app.querySelectorAll('[data-cw]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cw, { status: 'courier_waiting', courierStatus: 'courier_waiting' }, 'Гру розблоковано'));
-      app.querySelectorAll('[data-co]').forEach((b) => b.onclick = () => updateOrder(b.dataset.co, { status: 'on_the_way', courierStatus: 'on_the_way' }, 'Гру заблоковано заради безпеки'));
+      $('c-back').onclick = () => navigate('#/');
+      app.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => updateOrder(b.dataset.ct, { courierStatus: 'assigned' }, 'Доставку прийнято'));
+      app.querySelectorAll('[data-cw]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cw, { status: 'courier_waiting', courierStatus: 'courier_waiting' }, 'Ігри розблоковано'));
+      app.querySelectorAll('[data-co]').forEach((b) => b.onclick = () => updateOrder(b.dataset.co, { status: 'on_the_way', courierStatus: 'on_the_way' }, 'Ігри заблоковано заради безпеки'));
       app.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cd, { status: 'delivered', courierStatus: 'delivered' }, 'Замовлення доставлено'));
       bindGameHub();
     }
@@ -2495,7 +2989,7 @@
             <div class="sr-only"><input id="hp-field" type="text" tabindex="-1" autocomplete="off" /></div>
             <div><label class="field-label" for="f-name">Ім’я</label><input class="input" id="f-name" placeholder="Олександр" maxlength="60" /><div class="field-err" id="e-name"></div></div>
             <div><label class="field-label" for="f-phone">Телефон (+380)</label><input class="input mono" id="f-phone" value="+380" placeholder="+380991234567" maxlength="17" /><div class="field-err" id="e-phone"></div></div>
-            <div><label class="field-label" for="f-addr">Адреса доставки</label><input class="input" id="f-addr" placeholder="вул. Личаківська, 25, кв. 7" maxlength="160" /><div class="field-err" id="e-addr"></div></div>
+            <div><label class="field-label" for="f-addr">Адреса доставки</label><input class="input" id="f-addr" value="${state.addr.replace(/"/g, '&quot;')}" placeholder="вул. Личаківська, 25, кв. 7" maxlength="160" /><div class="field-err" id="e-addr"></div></div>
             <div class="field-err" id="e-form"></div>
             <button class="btn btn-primary" type="submit" style="width:100%;padding:12px;" ${cooldownLeft > 0 ? 'disabled' : ''}>
               ${cooldownLeft > 0 ? `Зачекайте ${cooldownLeft} с` : `${ICONS.send}<span>Підтвердити через Telegram (${s.total} ₴)</span>`}
@@ -2514,6 +3008,8 @@
           $('e-phone').textContent = /^\+380\d{9}$/.test(phone) ? '' : 'Формат: +380XXXXXXXXX (9 цифр після +380).';
           $('e-addr').textContent = address.length < 5 ? 'Вкажіть вулицю, будинок і квартиру.' : '';
           if (name.length < 2 || !/^\+380\d{9}$/.test(phone) || address.length < 5) return;
+          state.addr = address;
+          saveAddr(address);
           const payload = Object.entries(state.cart).map(([id, qty]) => ({ id, qty }));
           setLastOrderAt(Date.now());
           state.cart = {};
@@ -2525,71 +3021,19 @@
       $('cart-overlay').classList.add('open');
     }
 
-    function openDemoDrawer() {
-      const pendingV = state.orders.filter((o) => o.venueStatus === 'pending').length;
-      const activeC = state.orders.filter((o) => o.status !== 'delivered').length;
-      const portals = [
-        { key: 'client', label: 'Клієнт', desc: 'Головна вітрина та меню', icon: ICONS.user, badge: 0 },
-        { key: 'venue', label: 'Заклад', desc: 'Приймання та статус кухні', icon: ICONS.store, badge: pendingV },
-        { key: 'courier', label: 'Кур’єр', desc: 'Доставка, гра та маршрут', icon: ICONS.bike, badge: activeC },
-      ];
-      $('demo-portals-list').innerHTML = portals.map((p) => {
-        const isActive = state.role === p.key || (p.key === 'client' && state.role === 'order');
-        return `
-          <div class="demo-item ${isActive ? 'active' : ''}">
-            <button class="demo-item-btn" data-role-switch="${p.key}" type="button">
-              <span class="stat-icon" style="${isActive ? 'background:var(--accent);color:var(--text-on-accent);' : ''}">${p.icon}</span>
-              <div>
-                <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;">
-                  <span>${p.label}</span>
-                  ${p.badge > 0 ? `<span class="badge badge-warn mono">${p.badge}</span>` : ''}
-                </div>
-                <div class="muted" style="font-size:12px;">${p.desc}</div>
-              </div>
-            </button>
-            ${ICONS.arrowRight}
-          </div>
-        `;
-      }).join('');
-      $('demo-portals-list').querySelectorAll('[data-role-switch]').forEach((b) => {
-        b.onclick = () => {
-          state.role = b.dataset.roleSwitch;
-          $('demo-overlay').classList.remove('open');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          render();
-        };
-      });
-
-      const activeOrd = state.orders.find((x) => x.id === state.activeOrderId) || state.orders[0];
-      const box = $('demo-status-box');
-      if (activeOrd) {
-        box.innerHTML = `
-          <div style="padding-top:12px;border-top:var(--border-w) solid var(--border-color);" class="stack-sm">
-            <div class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">Швидке перемикання статусу (№${activeOrd.num})</div>
-            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
-              ${STATUSES.map((s) => `<button class="btn btn-sm ${activeOrd.status === s.key ? 'btn-primary' : 'btn-ghost'}" data-demo-st="${s.key}" type="button">${s.short}</button>`).join('')}
-            </div>
-          </div>
-        `;
-        box.querySelectorAll('[data-demo-st]').forEach((b) => {
-          b.onclick = () => {
-            updateOrder(activeOrd.id, { status: b.dataset.demoSt });
-            openDemoDrawer();
-          };
-        });
-      } else {
-        box.innerHTML = '';
-      }
-
-      $('demo-overlay').classList.add('open');
+    function openAddrModal() {
+      $('addr-modal-input').value = state.addr;
+      $('addr-overlay').classList.add('open');
+      setTimeout(() => $('addr-modal-input').focus(), 60);
     }
 
     function render() {
       updateChrome();
-      if (state.role === 'venue') renderVenue();
+      if (state.role === 'partner') renderPartner();
       else if (state.role === 'courier') renderCourier();
       else if (state.role === 'order') renderOrder();
-      else renderClient();
+      else if (state.role === 'store') renderStore(state.storeId);
+      else renderHome();
     }
 
     function hideSplash() {
@@ -2598,7 +3042,7 @@
       try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch {}
     }
     try {
-      if (!sessionStorage.getItem(SPLASH_KEY)) {
+      if (state.role === 'client' && !sessionStorage.getItem(SPLASH_KEY)) {
         $('splash-screen').classList.remove('hidden');
         const splashTimer = setTimeout(hideSplash, 4500);
         $('btn-splash-go').onclick = () => { clearTimeout(splashTimer); hideSplash(); };
@@ -2606,7 +3050,22 @@
       }
     } catch {}
 
-    $('btn-home').onclick = () => { state.role = 'client'; render(); };
+    $('btn-home').onclick = (e) => { e.preventDefault(); navigate('#/'); };
+    $('btn-addr-pill').onclick = openAddrModal;
+    $('btn-close-addr').onclick = () => $('addr-overlay').classList.remove('open');
+    $('close-addr-x').onclick = () => $('addr-overlay').classList.remove('open');
+    $('btn-addr-cancel').onclick = () => $('addr-overlay').classList.remove('open');
+    $('addr-overlay').onclick = (e) => { if (e.target === $('addr-overlay')) $('addr-overlay').classList.remove('open'); };
+    $('f-addr-modal').onsubmit = (e) => {
+      e.preventDefault();
+      const val = $('addr-modal-input').value.trim();
+      if (val.length < 4) return;
+      state.addr = val;
+      saveAddr(val);
+      $('addr-overlay').classList.remove('open');
+      showToast('Адресу доставки оновлено');
+      render();
+    };
     $('theme-select').onchange = (e) => {
       state.theme = e.target.value;
       try { localStorage.setItem(THEME_KEY, state.theme); } catch {}
@@ -2637,10 +3096,6 @@
     $('btn-close-cart').onclick = () => $('cart-overlay').classList.remove('open');
     $('close-cart-x').onclick = () => $('cart-overlay').classList.remove('open');
     $('cart-overlay').onclick = (e) => { if (e.target === $('cart-overlay')) $('cart-overlay').classList.remove('open'); };
-    $('btn-open-demo').onclick = openDemoDrawer;
-    $('btn-close-demo').onclick = () => $('demo-overlay').classList.remove('open');
-    $('close-demo-x').onclick = () => $('demo-overlay').classList.remove('open');
-    $('demo-overlay').onclick = (e) => { if (e.target === $('demo-overlay')) $('demo-overlay').classList.remove('open'); };
 
     render();
   </script>
