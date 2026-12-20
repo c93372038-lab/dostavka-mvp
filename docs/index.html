@@ -838,8 +838,8 @@
     @media (min-width: 640px) { .sb-hand { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
     .sb-hand.locked { opacity: 0.48; pointer-events: none; }
     .sb-pick-btn {
-      padding: 10px; text-align: left;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      padding: 10px 8px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
       border-radius: var(--r-btn);
       border: var(--border-w) solid var(--border-color);
       background: var(--bg-surface-strong);
@@ -849,12 +849,47 @@
     }
     .sb-pick-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
     .sb-pick-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .sb-pick-btn.secondary { border-color: rgba(255, 77, 0, 0.42); }
     html[data-theme="1998"] .sb-pick-btn { border: 2px solid #000000; box-shadow: 2px 2px 0 #000000; }
-    html[data-theme="1998"] .sb-pick-btn.secondary { border-color: #000000; }
-    .sb-pow { font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 3px; background: var(--accent); color: var(--text-on-accent); }
-    .sb-pow.sec { background: var(--accent-2); color: #09090b; }
-    html[data-theme="1998"] .sb-pow { background: #000000; color: #fde047; }
+    .sb-art-lg { width: 58px; height: 58px; display: grid; place-items: center; }
+    .sb-art-sm { width: 42px; height: 42px; display: grid; place-items: center; }
+    .sb-top-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    @media (min-width: 640px) {
+      .sb-top-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .sb-pentagon-card {
+      width: 100%;
+      max-width: 248px;
+      padding: 10px;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .sb-pentagon-svg { width: 100%; max-width: 224px; height: auto; display: block; }
+    .sb-pentagon-legend {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .sb-dot-win { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: #16a34a; margin-right: 4px; }
+    .sb-dot-lose { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: #ef4444; margin-right: 4px; }
 
     /* Route Duel 5x6 city grid */
     .rd-board-wrap {
@@ -1206,12 +1241,35 @@
 
     const SB_TARGET = 3;
     const BATTLE_CARDS = [
-      { id: 'scooter_turbo', name: 'Самокат Турбо', power: 5, ability: 'Максимальна швидкість', icon: 'zap', sec: false },
-      { id: 'green_wave', name: 'Зелена хвиля', power: 3, ability: 'Перемагає «Затор у центрі»', icon: 'route', sec: false },
-      { id: 'rain', name: 'Злива', power: 2, ability: '−2 до сили карти суперника', icon: 'cloudRain', sec: true },
-      { id: 'generous_tip', name: 'Щедрі чайові', power: 2, ability: 'Виграє будь-яку нічию', icon: 'coins', sec: false },
-      { id: 'traffic_jam', name: 'Затор у центрі', power: 1, ability: 'Скасовує карту із силою ≥ 4', icon: 'octagonAlert', sec: true },
+      { id: 'scooter', name: 'Самокат', ability: 'Б’є: Двори, Затор' },
+      { id: 'courtyard', name: 'Двори', ability: 'Б’є: Затор, Авто' },
+      { id: 'traffic', name: 'Затор', ability: 'Б’є: Авто, Злива' },
+      { id: 'car', name: 'Авто', ability: 'Б’є: Злива, Самокат' },
+      { id: 'rain', name: 'Злива', ability: 'Б’є: Самокат, Двори' },
     ];
+    // Directed win map: each element beats the next 2 clockwise
+    const SB_BEATS = {
+      scooter: {
+        courtyard: 'Самокат швидший на зрізці крізь Двори',
+        traffic: 'Самокат об’їхав Затор',
+      },
+      courtyard: {
+        traffic: 'Двори оминають головну дорогу з Затором',
+        car: 'Двори — вузький прохід блокує Авто',
+      },
+      traffic: {
+        car: 'Затор зупинив Авто у корку',
+        rain: 'У Зливу Затор тільки сильніший',
+      },
+      car: {
+        rain: 'У салоні Авто сухо під час Зливи',
+        scooter: 'Авто швидше за Самокат на довгій трасі',
+      },
+      rain: {
+        scooter: 'Злива зробила асфальт слизьким для Самоката',
+        courtyard: 'Злива розмила стежки у Дворах',
+      },
+    };
     const getCard = (id) => BATTLE_CARDS.find((c) => c.id === id) || BATTLE_CARDS[0];
     const createBattleState = (mode = 'bot') => ({
       game: 'shift_battle', mode, round: 1,
@@ -1222,27 +1280,119 @@
     const pickBotCard = () => BATTLE_CARDS[Math.floor(Math.random() * BATTLE_CARDS.length)].id;
     function resolveRound(cId, kId, roundNum) {
       const c = getCard(cId), k = getCard(kId);
-      let cp = c.power, kp = k.power;
-      let clientCanceled = false, courierCanceled = false;
-      if (c.id === 'rain') kp = Math.max(0, kp - 2);
-      if (k.id === 'rain') cp = Math.max(0, cp - 2);
-      let winner = 'draw', reason = 'Однакова сила карт';
-      if (c.id === 'green_wave' && k.id === 'traffic_jam') { winner = 'client'; reason = '«Зелена хвиля» об’їхала «Затор у центрі»'; }
-      else if (k.id === 'green_wave' && c.id === 'traffic_jam') { winner = 'courier'; reason = '«Зелена хвиля» об’їхала «Затор у центрі»'; }
-      else if (c.id === 'traffic_jam' && k.power >= 4) { courierCanceled = true; kp = 0; winner = 'client'; reason = `«Затор у центрі» скасував «${k.name}»`; }
-      else if (k.id === 'traffic_jam' && c.power >= 4) { clientCanceled = true; cp = 0; winner = 'courier'; reason = `«Затор у центрі» скасував «${c.name}»`; }
-      else if (cp > kp) { winner = 'client'; reason = `Вища сила: ${cp} проти ${kp}`; }
-      else if (kp > cp) { winner = 'courier'; reason = `Вища сила: ${kp} проти ${cp}`; }
-      else if (c.id === 'generous_tip' && k.id !== 'generous_tip') { winner = 'client'; reason = '«Щедрі чайові» виграють нічию'; }
-      else if (k.id === 'generous_tip' && c.id !== 'generous_tip') { winner = 'courier'; reason = '«Щедрі чайові» виграють нічию'; }
-      return {
-        round: roundNum,
-        clientCardId: c.id, courierCardId: k.id,
-        clientRawPower: c.power, courierRawPower: k.power,
-        clientPower: cp, courierPower: kp,
-        clientCanceled, courierCanceled,
-        winner, reason,
-      };
+      let winner = 'draw', reason = `Однакові карти: «${c.name}»`;
+      if (SB_BEATS[c.id]?.[k.id]) {
+        winner = 'client';
+        reason = SB_BEATS[c.id][k.id];
+      } else if (SB_BEATS[k.id]?.[c.id]) {
+        winner = 'courier';
+        reason = SB_BEATS[k.id][c.id];
+      }
+      return { round: roundNum, clientCardId: c.id, courierCardId: k.id, winner, reason };
+    }
+
+    function battleCardSvg(id) {
+      const acc = 'var(--accent)';
+      const acc2 = 'var(--accent-2)';
+      const fg = 'currentColor';
+      if (id === 'scooter') {
+        return `<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" aria-hidden="true">
+          <circle cx="16" cy="46" r="7" stroke="${fg}" stroke-width="3" fill="${acc}" fill-opacity="0.18"/>
+          <circle cx="48" cy="46" r="7" stroke="${fg}" stroke-width="3" fill="${acc}" fill-opacity="0.18"/>
+          <path d="M23 46h18l4-24h6" stroke="${acc}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M40 22h11" stroke="${fg}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M10 34h12M14 28h10" stroke="${acc2}" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (id === 'courtyard') {
+        return `<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" aria-hidden="true">
+          <path d="M8 50V18a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v32" stroke="${fg}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M20 50V36a12 12 0 0 1 24 0v14" fill="${acc}" fill-opacity="0.2" stroke="${acc}" stroke-width="3"/>
+          <path d="M8 50h48" stroke="${fg}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M29 44l3-6 3 6" stroke="${fg}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="14" y="18" width="6" height="6" rx="1" fill="${fg}" fill-opacity="0.35"/>
+          <rect x="44" y="18" width="6" height="6" rx="1" fill="${fg}" fill-opacity="0.35"/>
+        </svg>`;
+      }
+      if (id === 'traffic') {
+        return `<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" aria-hidden="true">
+          <rect x="10" y="34" width="22" height="12" rx="3" fill="${acc2}" fill-opacity="0.25" stroke="${acc2}" stroke-width="2.6"/>
+          <path d="M14 34l3-6h8l3 6" stroke="${acc2}" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="15" cy="46" r="2.8" fill="${fg}"/>
+          <circle cx="27" cy="46" r="2.8" fill="${fg}"/>
+          <rect x="34" y="24" width="22" height="12" rx="3" fill="${acc2}" fill-opacity="0.25" stroke="${fg}" stroke-width="2.6"/>
+          <path d="M38 24l3-6h8l3 6" stroke="${fg}" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="39" cy="36" r="2.8" fill="${fg}"/>
+          <circle cx="51" cy="36" r="2.8" fill="${fg}"/>
+          <path d="M16 14h16M16 19h10" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (id === 'car') {
+        return `<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" aria-hidden="true">
+          <path d="M8 38l4-10c1-2.5 3.4-4 6-4h20c2.6 0 5 1.5 6 4l4 10h4a4 4 0 0 1 4 4v4H6v-6a2 2 0 0 1 2-2Z" fill="${acc}" fill-opacity="0.2" stroke="${fg}" stroke-width="2.8" stroke-linejoin="round"/>
+          <circle cx="18" cy="46" r="5.5" fill="var(--bg-surface-strong)" stroke="${fg}" stroke-width="3"/>
+          <circle cx="46" cy="46" r="5.5" fill="var(--bg-surface-strong)" stroke="${fg}" stroke-width="3"/>
+          <rect x="20" y="16" width="14" height="8" rx="2" fill="${acc}" stroke="${fg}" stroke-width="2"/>
+          <path d="M16 32h24" stroke="${acc}" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" aria-hidden="true">
+        <path d="M18 36a9 9 0 0 1-1-18 13 13 0 0 1 25-2 9.5 9.5 0 0 1 2 20H18Z" fill="${acc}" fill-opacity="0.2" stroke="${fg}" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M21 43l-3 9M32 43l-3 9M43 43l-3 9" stroke="${acc}" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function renderPentagonSvg(focusId, uid) {
+      const cx = 112, cy = 100, rad = 70;
+      const nodes = BATTLE_CARDS.map((card, i) => {
+        const ang = (-Math.PI / 2) + (i * 2 * Math.PI / 5);
+        return { ...card, idx: i, x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad };
+      });
+      const edges = [];
+      for (let i = 0; i < 5; i++) {
+        for (const step of [1, 2]) {
+          const from = nodes[i];
+          const to = nodes[(i + step) % 5];
+          const dx = to.x - from.x, dy = to.y - from.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const pad = 21;
+          const x1 = from.x + (dx / len) * pad;
+          const y1 = from.y + (dy / len) * pad;
+          const x2 = to.x - (dx / len) * pad;
+          const y2 = to.y - (dy / len) * pad;
+          const isWinEdge = focusId && from.id === focusId;
+          const isLoseEdge = focusId && to.id === focusId;
+          const col = isWinEdge ? '#16a34a' : isLoseEdge ? '#ef4444' : 'currentColor';
+          const op = isWinEdge || isLoseEdge ? '0.96' : focusId ? '0.16' : '0.32';
+          const sw = isWinEdge || isLoseEdge ? '2.6' : '1.4';
+          const marker = isWinEdge ? `url(#sb-aw-${uid})` : isLoseEdge ? `url(#sb-al-${uid})` : `url(#sb-an-${uid})`;
+          edges.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-opacity="${op}" stroke-width="${sw}" marker-end="${marker}" />`);
+        }
+      }
+      const nodeEls = nodes.map((n) => {
+        const isFocus = focusId === n.id;
+        const isBeaten = focusId && Boolean(SB_BEATS[focusId]?.[n.id]);
+        const isThreat = focusId && Boolean(SB_BEATS[n.id]?.[focusId]);
+        const stroke = isFocus ? 'var(--accent)' : isBeaten ? '#16a34a' : isThreat ? '#ef4444' : 'var(--border-strong)';
+        const fill = isFocus ? 'var(--accent-soft)' : 'var(--bg-surface-strong)';
+        return `
+          <g data-sbnode="${n.id}" style="cursor:pointer;">
+            <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="19" fill="${fill}" stroke="${stroke}" stroke-width="${isFocus || isBeaten || isThreat ? '2.6' : '1.6'}" />
+            <text x="${n.x.toFixed(1)}" y="${(n.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="800" fill="var(--text-primary)" font-family="inherit">${n.name}</text>
+          </g>
+        `;
+      });
+      return `
+        <svg class="sb-pentagon-svg" viewBox="0 0 224 200" fill="none" role="img" aria-label="Схема циклу 5 елементів: Битва змін">
+          <defs>
+            <marker id="sb-an-${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="currentColor" fill-opacity="0.45"/></marker>
+            <marker id="sb-aw-${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#16a34a"/></marker>
+            <marker id="sb-al-${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#ef4444"/></marker>
+          </defs>
+          ${edges.join('')}
+          ${nodeEls.join('')}
+        </svg>
+      `;
     }
 
     // Route Duel (5x6 city grid with BFS path validation + smart bot AI)
@@ -1529,12 +1679,16 @@
       render();
     }
 
-    function renderFlipCard(card, revealed, label, modInfo, isWin, dealSide) {
-      const hasMod = Boolean(revealed && modInfo && (modInfo.canceled || (modInfo.eff !== undefined && modInfo.raw !== undefined && modInfo.eff < modInfo.raw)));
+    function renderFlipCard(card, revealed, label, resultRole, dealSide) {
+      const isWin = Boolean(revealed && resultRole === 'win');
+      const isLose = Boolean(revealed && resultRole === 'lose');
       const dealClass = revealed && dealSide ? (dealSide === 'left' ? 'is-dealing-left' : 'is-dealing-right') : '';
-      const powHtml = hasMod
-        ? `<span class="sb-pow-change"><s class="sb-pow-old">${modInfo.raw}</s><span class="sb-pow-arrow">→</span><span class="sb-pow debuff">${modInfo.eff}</span></span>`
-        : `<span class="sb-pow ${card?.sec ? 'sec' : ''}">${modInfo?.eff !== undefined ? modInfo.eff : (card?.power ?? '')}</span>`;
+      const borderCol = isWin ? '#16a34a' : isLose ? '#ef4444' : 'var(--border-color)';
+      const badgeHtml = isWin
+        ? '<span class="badge badge-success" style="font-size:10px;padding:1px 6px;">ПЕРЕМОГА</span>'
+        : isLose
+        ? '<span class="sb-cancel-tag">ПРОГРАШ</span>'
+        : '';
       return `
         <div class="sb-flip-scene ${dealClass}">
           <div class="sb-flip-card ${revealed ? 'is-flipped' : ''}">
@@ -1543,15 +1697,14 @@
               <span style="font-size:11px;font-weight:700;text-transform:uppercase;">${label}</span>
               <span style="font-size:10px;color:var(--text-muted);">${card ? 'Обрано' : 'Очікування'}</span>
             </div>
-            <div class="sb-card-face sb-card-front ${isWin ? 'sb-card-win' : ''}" style="border-color:${isWin ? 'var(--accent)' : hasMod ? 'var(--danger)' : card?.sec ? 'var(--accent-2)' : 'var(--border-color)'};">
+            <div class="sb-card-face sb-card-front ${isWin ? 'sb-card-win' : ''}" style="border-color:${borderCol};">
               <div class="row-between" style="width:100%;">
                 <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">${label}</span>
-                ${powHtml}
+                ${badgeHtml}
               </div>
-              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                <span style="color:${hasMod ? 'var(--danger)' : card?.sec ? 'var(--accent-2)' : 'var(--accent)'};">${card ? ICONS[card.icon] : ICONS.eyeOff}</span>
-                <b style="font-size:12px;line-height:1.2;">${card?.name || ''}</b>
-                ${modInfo?.canceled ? '<span class="sb-cancel-tag">СКАСОВАНО</span>' : ''}
+              <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                <div class="sb-art-lg">${card ? battleCardSvg(card.id) : ICONS.eyeOff}</div>
+                <b style="font-size:13.5px;line-height:1.15;">${card?.name || ''}</b>
               </div>
               <span style="font-size:10px;color:var(--text-secondary);line-height:1.2;">${card?.ability || ''}</span>
             </div>
@@ -1699,7 +1852,9 @@
               <b style="font-family:var(--font-display);font-size:14.5px;">${view === 'battle' ? 'Битва змін' : 'Дуель маршрутів'}</b>
             </div>
 
-            ${view === 'battle' ? `
+            ${view === 'battle' ? (() => {
+              const focusId = state.sbFocus || myPick || (b.revealed && b.lastRound ? b.lastRound.clientCardId : null);
+              return `
               <div class="stack-md">
                 <div class="row-between flex-wrap">
                   <div style="display:flex;gap:6px;" class="mono">
@@ -1715,39 +1870,55 @@
                 </div>
 
                 ${showRules ? `
-                  <ul class="rules-list">
-                    <li><b>Черга ходу:</b> обидва гравці одночасно обирають одну карту всліпу, після чого карти роздаються і відкриваються.</li>
-                    <li><b>Ефекти карт:</b> «Зелена хвиля» б’є «Затор у центрі», «Затор» скасовує карти із силою ≥ 4, «Злива» знімає 2 сили, «Щедрі чайові» виграють нічию.</li>
-                    <li><b>Перемога:</b> перший, хто виграє 3 раунди, отримує бонус (безкоштовний соус або -10 грн).</li>
-                  </ul>
+                  <div class="stack-sm" style="padding:12px;border-radius:var(--r-btn);border:var(--border-w) solid var(--border-color);background:var(--bg-surface-strong);">
+                    <ul class="rules-list" style="border:none;padding:0 0 0 18px;background:transparent;">
+                      <li><b>Цикл 5 елементів:</b> кожна карта б’є 2 наступні за годинниковою стрілкою і програє 2 іншим.</li>
+                      <li><b>Одночасний хід:</b> обидва гравці обирають карту всліпу, потім карти роздаються з колоди і відкриваються.</li>
+                      <li><b>Перемога:</b> перший, хто виграє 3 раунди, отримує бонус (безкоштовний соус або -10 грн).</li>
+                    </ul>
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                      ${renderPentagonSvg(focusId, 'rules')}
+                      <div class="sb-pentagon-legend">
+                        <span><span class="sb-dot-win"></span>Перемагає</span>
+                        <span><span class="sb-dot-lose"></span>Програє</span>
+                      </div>
+                    </div>
+                  </div>
                 ` : ''}
 
-                <div class="sb-arena-wrap">
-                  <div class="sb-deck-row" aria-hidden="true">
-                    <div class="sb-deck-stack">
-                      <div class="sb-deck-layer"></div>
-                      <div class="sb-deck-layer"></div>
-                      <div class="sb-deck-layer">${ICONS.layers}</div>
+                <div class="sb-top-row">
+                  <div class="sb-arena-wrap" style="flex:1;">
+                    <div class="sb-deck-row" aria-hidden="true">
+                      <div class="sb-deck-stack">
+                        <div class="sb-deck-layer"></div>
+                        <div class="sb-deck-layer"></div>
+                        <div class="sb-deck-layer">${ICONS.layers}</div>
+                      </div>
+                      <span>Колода (5 карт)</span>
                     </div>
-                    <span>Колода (5 карт)</span>
+                    <div class="sb-arena">
+                      ${renderFlipCard(
+                        cCard,
+                        b.revealed && Boolean(cCard),
+                        'Клієнт',
+                        b.revealed && b.lastRound ? (b.lastRound.winner === 'client' ? 'win' : b.lastRound.winner === 'courier' ? 'lose' : 'draw') : null,
+                        'left'
+                      )}
+                      ${renderFlipCard(
+                        kCard,
+                        b.revealed && Boolean(kCard),
+                        'Кур’єр',
+                        b.revealed && b.lastRound ? (b.lastRound.winner === 'courier' ? 'win' : b.lastRound.winner === 'client' ? 'lose' : 'draw') : null,
+                        'right'
+                      )}
+                    </div>
                   </div>
-                  <div class="sb-arena">
-                    ${renderFlipCard(
-                      cCard,
-                      b.revealed && Boolean(cCard),
-                      'Клієнт',
-                      b.revealed && b.lastRound ? { raw: b.lastRound.clientRawPower ?? cCard?.power, eff: b.lastRound.clientPower, canceled: Boolean(b.lastRound.clientCanceled) } : undefined,
-                      b.revealed && b.lastRound?.winner === 'client',
-                      'left'
-                    )}
-                    ${renderFlipCard(
-                      kCard,
-                      b.revealed && Boolean(kCard),
-                      'Кур’єр',
-                      b.revealed && b.lastRound ? { raw: b.lastRound.courierRawPower ?? kCard?.power, eff: b.lastRound.courierPower, canceled: Boolean(b.lastRound.courierCanceled) } : undefined,
-                      b.revealed && b.lastRound?.winner === 'courier',
-                      'right'
-                    )}
+                  <div class="sb-pentagon-card">
+                    ${renderPentagonSvg(focusId, 'main')}
+                    <div class="sb-pentagon-legend">
+                      <span><span class="sb-dot-win"></span>Б’є (2)</span>
+                      <span><span class="sb-dot-lose"></span>Програє (2)</span>
+                    </div>
                   </div>
                 </div>
 
@@ -1756,7 +1927,7 @@
                     <div class="row-between flex-wrap" style="width:100%;">
                       <div>
                         <b>${b.lastRound.winner === 'client' ? 'Раунд за клієнтом' : b.lastRound.winner === 'courier' ? 'Раунд за кур’єром' : 'Нічия у раунді'}</b>
-                        <div class="muted" style="font-size:12px;">${b.lastRound.reason}</div>
+                        <div class="muted" style="font-size:12.5px;font-weight:600;color:var(--text-primary);">${b.lastRound.reason}</div>
                       </div>
                       ${!b.matchWinner && unlocked ? `<button class="btn btn-primary btn-sm" data-sbnext="${order.id}" type="button">Наступний раунд</button>` : ''}
                     </div>
@@ -1775,28 +1946,25 @@
                 ${!b.matchWinner ? `
                   <div class="stack-sm">
                     <div class="row-between" style="font-size:12px;color:var(--text-secondary);">
-                      <span>${myPick && !b.revealed ? (oppPick ? 'Розкриваємо карти...' : 'Очікуємо хід суперника у порталі «' + (oppRole === 'courier' ? 'Кур’єр' : 'Клієнт') + '».') : 'Оберіть карту всліпу:'}</span>
+                      <span>${myPick && !b.revealed ? (oppPick ? 'Розкриваємо карти...' : 'Очікуємо хід суперника у порталі «' + (oppRole === 'courier' ? 'Кур’єр' : 'Клієнт') + '».') : 'Наведіть на карту для підказки або оберіть всліпу:'}</span>
                       ${unlocked && b.round > 1 ? `<button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11px;" data-sbreset="${order.id}" type="button">${ICONS.refresh}<span>Скинути</span></button>` : ''}
                     </div>
                     <div class="sb-hand ${(!unlocked || b.revealed) ? 'locked' : ''}">
                       ${BATTLE_CARDS.map((card) => {
                         const sel = myPick === card.id;
                         return `
-                          <button class="sb-pick-btn ${card.sec ? 'secondary' : ''} ${sel ? 'selected' : ''}" data-sbpick="${card.id}" data-oid="${order.id}" data-role="${playerRole}" ${(!unlocked || myPick || b.revealed) ? 'disabled' : ''} type="button">
-                            <div class="row-between" style="width:100%;">
-                              <span style="color:${card.sec ? 'var(--accent-2)' : 'var(--accent)'};">${ICONS[card.icon]}</span>
-                              <span class="sb-pow ${card.sec ? 'sec' : ''}">${card.power}</span>
-                            </div>
-                            <b style="font-size:12px;line-height:1.2;">${card.name}</b>
-                            <span style="font-size:10.5px;color:var(--text-secondary);line-height:1.25;">${card.ability}</span>
+                          <button class="sb-pick-btn ${sel ? 'selected' : ''}" data-sbpick="${card.id}" data-sbhover="${card.id}" data-oid="${order.id}" data-role="${playerRole}" ${(!unlocked || myPick || b.revealed) ? 'disabled' : ''} type="button">
+                            <div class="sb-art-sm">${battleCardSvg(card.id)}</div>
+                            <b style="font-size:12.5px;line-height:1.15;">${card.name}</b>
+                            <span style="font-size:10px;color:var(--text-secondary);line-height:1.2;">${card.ability}</span>
                           </button>
                         `;
                       }).join('')}
                     </div>
                   </div>
                 ` : ''}
-              </div>
-            ` : `
+              </div>`;
+            })() : `
               <div class="stack-md">
                 <div class="row-between flex-wrap">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;" class="mono">
@@ -1873,6 +2041,42 @@
           updateOrder(o.id, { gameState: { ...prev, round: prev.round + 1, picks: { client: null, courier: null }, revealed: false } });
         };
       });
+      const refreshPentagons = (focusId) => {
+        state.sbFocus = focusId || null;
+        const mainWrap = app.querySelector('.sb-pentagon-card');
+        if (mainWrap) {
+          const oldSvg = mainWrap.querySelector('.sb-pentagon-svg');
+          if (oldSvg) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = renderPentagonSvg(state.sbFocus, 'main');
+            const nextSvg = tmp.firstElementChild;
+            if (nextSvg) oldSvg.replaceWith(nextSvg);
+          }
+        }
+        const rulesSvg = app.querySelectorAll('.sb-pentagon-svg')[1];
+        if (rulesSvg) {
+          const tmp = document.createElement('div');
+          tmp.innerHTML = renderPentagonSvg(state.sbFocus, 'rules');
+          const nextSvg = tmp.firstElementChild;
+          if (nextSvg) rulesSvg.replaceWith(nextSvg);
+        }
+        bindPentagonNodes();
+      };
+      const bindPentagonNodes = () => {
+        app.querySelectorAll('[data-sbnode]').forEach((g) => {
+          g.onclick = () => refreshPentagons(state.sbFocus === g.dataset.sbnode ? null : g.dataset.sbnode);
+        });
+      };
+      bindPentagonNodes();
+      app.querySelectorAll('[data-sbhover]').forEach((b) => {
+        b.addEventListener('pointerenter', () => refreshPentagons(b.dataset.sbhover));
+        b.addEventListener('focus', () => refreshPentagons(b.dataset.sbhover));
+      });
+      const sbHand = app.querySelector('.sb-hand');
+      if (sbHand) {
+        sbHand.addEventListener('pointerleave', () => refreshPentagons(null));
+      }
+
       app.querySelectorAll('[data-sbpick]').forEach((b) => {
         b.onclick = () => {
           const o = state.orders.find((x) => x.id === b.dataset.oid);
@@ -1880,6 +2084,7 @@
           if (!o || o.status !== 'courier_waiting') return;
           const prev = o.gameState || createBattleState('bot');
           if (prev.revealed || prev.matchWinner || prev.picks?.[role]) return;
+          state.sbFocus = b.dataset.sbpick;
           const nextPicks = { ...(prev.picks || { client: null, courier: null }), [role]: b.dataset.sbpick };
           if (prev.mode === 'bot' && role === 'client') nextPicks.courier = pickBotCard();
           if (nextPicks.client && nextPicks.courier) {
