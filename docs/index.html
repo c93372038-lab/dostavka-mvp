@@ -1,22 +1,101 @@
 <!doctype html>
-<html lang="uk" data-theme="2099">
+<html lang="uk" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Своя Доставка — Їжа за чесними цінами без комісії</title>
-  <meta name="description" content="Локальна доставка їжі без 30% комісії. Чесні ціни закладів, трекер замовлення та гра «Битва змін» з кур'єром під час очікування." />
+  <title>ChillGo — Без поспіху і без 30% комісії</title>
+  <meta name="description" content="ChillGo — локальна доставка їжі без 30% комісії. Чесні ціни закладів, трекер замовлення та гра «Битва змін» під час очікування." />
   <script>
     (function () {
       try {
-        var s = localStorage.getItem('sd_theme');
-        if (s === '1998' || s === '2099') document.documentElement.setAttribute('data-theme', s);
+        var s = localStorage.getItem('chillgo_theme') || localStorage.getItem('sd_theme');
+        if (s === 'light' || s === 'dark' || s === '1998' || s === '2099') document.documentElement.setAttribute('data-theme', s);
         else if (s === 'retro') document.documentElement.setAttribute('data-theme', '1998');
-        else document.documentElement.setAttribute('data-theme', '2099');
+        else if (s === 'future') document.documentElement.setAttribute('data-theme', '2099');
+        else document.documentElement.setAttribute('data-theme', 'light');
       } catch (e) {}
     })();
   </script>
   <style>
     :root,
+    html[data-theme="light"] {
+      --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+
+      --bg-canvas: #ffffff;
+      --bg-surface: #f5f5f7;
+      --bg-surface-strong: #ffffff;
+      --bg-surface-hover: #ececef;
+      --bg-header: rgba(255, 255, 255, 0.94);
+
+      --text-primary: #111111;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --text-on-accent: #ffffff;
+
+      --border-color: rgba(17, 17, 17, 0.12);
+      --border-strong: #0d9488;
+      --border-w: 1px;
+      --r-card: 14px;
+      --r-btn: 10px;
+      --r-pill: 9999px;
+
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.1);
+      --accent-2: #ea580c;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #b91c1c;
+
+      --shadow-card: 0 2px 10px rgba(17, 17, 17, 0.05);
+      --shadow-btn: 0 2px 8px rgba(13, 148, 136, 0.18);
+      --blur: blur(10px);
+      --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --dur: 200ms;
+    }
+
+    html[data-theme="dark"] {
+      --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+
+      --bg-canvas: #111113;
+      --bg-surface: #18181b;
+      --bg-surface-strong: #1e1e22;
+      --bg-surface-hover: #25252b;
+      --bg-header: rgba(17, 17, 19, 0.94);
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #8a8a93;
+      --text-on-accent: #091312;
+
+      --border-color: rgba(255, 255, 255, 0.12);
+      --border-strong: #2dd4bf;
+      --border-w: 1px;
+      --r-card: 14px;
+      --r-btn: 10px;
+      --r-pill: 9999px;
+
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.12);
+      --accent-2: #f97316;
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.25);
+      --shadow-btn: none;
+      --blur: none;
+      --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --dur: 200ms;
+    }
+
     html[data-theme="2099"] {
       --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -362,18 +441,21 @@
     }
     .venue-meta { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 680px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 960px) { .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
     .dish { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
     .dish-photo-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
+      max-height: 220px;
       background: #141418;
       overflow: hidden;
       border-bottom: 1px solid var(--border-color);
     }
+    html[data-theme="light"] .dish-photo-wrap { background: #e8e8ec; }
     html[data-theme="1998"] .dish-photo-wrap {
       background: #e6e3d5;
       border-bottom: 2px solid #000000;
@@ -391,10 +473,103 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(to top, rgba(9, 9, 11, 0.62) 0%, transparent 55%);
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.58) 0%, transparent 55%);
     }
+    html[data-theme="light"] .dish-vignette,
+    html[data-theme="dark"] .dish-vignette,
     html[data-theme="1998"] .dish-vignette { display: none; }
-    .dish-tag-pos { position: absolute; top: 10px; left: 10px; z-index: 2; }
+    .dish-tag-pos {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      background: rgba(17, 17, 17, 0.90) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      padding: 3px 9px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      border-radius: 9999px !important;
+      letter-spacing: 0.02em;
+    }
+    html[data-theme="2099"] .dish-tag-pos {
+      color: #b8ff00 !important;
+      border-color: rgba(184, 255, 0, 0.45) !important;
+    }
+    html[data-theme="1998"] .dish-tag-pos {
+      border-radius: 2px !important;
+      background: #111111 !important;
+      color: #fde047 !important;
+      border: 1px solid #000000 !important;
+    }
+    .savings-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 700;
+      font-size: 12px;
+      border: 1px solid transparent;
+    }
+    html[data-theme="1998"] .savings-pill {
+      border: 1px solid #15803d;
+      border-radius: 2px;
+    }
+    .theme-select {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .theme-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    html[data-theme="1998"] .theme-select { box-shadow: 2px 2px 0 #000; }
+
+    /* Once-per-session Splash Screen */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg-canvas);
+      transition: opacity 260ms ease, visibility 260ms ease;
+    }
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-inner {
+      max-width: 380px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .splash-mascot {
+      width: 84px;
+      height: 84px;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      background: var(--accent-soft);
+      border: var(--border-w) solid var(--accent);
+      color: var(--accent);
+    }
+    html[data-theme="1998"] .splash-mascot { border-radius: 4px; box-shadow: 4px 4px 0 #000; border-color: #000; }
     .dish-fallback {
       width: 100%;
       height: 100%;
@@ -665,18 +840,44 @@
   </style>
 </head>
 <body>
+  <div class="splash-screen hidden" id="splash-screen" role="dialog" aria-modal="true" aria-label="Вітання ChillGo">
+    <div class="splash-inner">
+      <div class="splash-mascot" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="14" y="16" width="36" height="28" rx="9" />
+          <path d="M24 16v-3a8 8 0 0 1 16 0v3" />
+          <circle cx="26" cy="29" r="2.2" fill="currentColor" stroke="none" />
+          <circle cx="38" cy="29" r="2.2" fill="currentColor" stroke="none" />
+          <path d="M26 36c2 2.4 10 2.4 12 0" />
+          <path d="M18 50h12M38 50h8" />
+        </svg>
+      </div>
+      <div>
+        <h1 style="margin:0;font-family:var(--font-display);font-size:32px;font-weight:900;letter-spacing:-0.03em;">ChillGo</h1>
+        <p class="muted" style="margin:8px 0 0;font-size:15px;">Без поспіху і без 30% комісії</p>
+      </div>
+      <button class="btn btn-primary" id="btn-splash-go" type="button" style="width:100%;padding:14px 20px;font-size:15px;">Давай замовляти</button>
+      <button class="btn btn-ghost btn-sm" id="btn-splash-skip" type="button" style="border:none;background:transparent;">Пропустити</button>
+    </div>
+  </div>
+
   <header>
-    <div class="winbar"><span>SVOYA_DOSTAVKA.EXE</span><span>[BETA]</span></div>
+    <div class="winbar"><span>CHILLGO.EXE</span><span>[BETA]</span></div>
     <div class="container nav">
       <button class="brand" id="btn-home" type="button">
         <div class="logo" id="logo-icon"></div>
         <div>
-          <div class="brand-title">Своя Доставка</div>
-          <div class="brand-sub">0% комісії, чесні ціни</div>
+          <div class="brand-title">ChillGo</div>
+          <div class="brand-sub">Без поспіху і без 30% комісії</div>
         </div>
       </button>
       <div class="nav-actions">
-        <button class="btn btn-ghost btn-sm" id="btn-theme" type="button"></button>
+        <select id="theme-select" class="theme-select" aria-label="Тема оформлення">
+          <option value="light">Світла</option>
+          <option value="dark">Темна</option>
+          <option value="1998">1998</option>
+          <option value="2099">2099</option>
+        </select>
         <button class="btn btn-primary btn-sm" id="btn-cart" type="button"></button>
       </div>
     </div>
@@ -686,7 +887,7 @@
   <main id="app"></main>
 
   <footer>
-    <span>Своя Доставка — локальна доставка їжі без комісії</span>
+    <span>ChillGo — локальна доставка їжі без комісії</span>
     <button class="demo-trigger" id="btn-open-demo" type="button"></button>
   </footer>
 
@@ -706,6 +907,22 @@
     </aside>
   </div>
 
+  <div class="overlay" id="venue-confirm-overlay" role="dialog" aria-modal="true" aria-label="Новий заклад">
+    <div class="card modal-card">
+      <div class="winbar"><span>CART_RESET.EXE</span><span>[CONFIRM]</span></div>
+      <div style="padding:18px;" class="stack-md">
+        <div>
+          <h2 style="margin:0 0 6px;font-size:16.5px;font-family:var(--font-display);">Очистити кошик і замовити з нового закладу?</h2>
+          <p class="muted" style="font-size:13px;" id="venue-confirm-desc">В одному замовленні можна обрати страви лише з одного закладу.</p>
+        </div>
+        <div class="row-between" style="gap:10px;">
+          <button class="btn btn-ghost" id="btn-venue-cancel" type="button" style="flex:1;">Скасувати</button>
+          <button class="btn btn-primary" id="btn-venue-confirm" type="button" style="flex:1;">Очистити і додати</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="overlay" id="demo-overlay" role="dialog" aria-modal="true" aria-label="Demo портали">
     <div class="card modal-card">
       <div class="winbar"><span>DEMO_PORTALS.EXE</span><span id="close-demo-x" style="cursor:pointer;">[X]</span></div>
@@ -721,6 +938,7 @@
           <button class="btn btn-ghost btn-icon" id="btn-close-demo" type="button" aria-label="Закрити"></button>
         </div>
         <div class="stack-sm" id="demo-portals-list"></div>
+        <div id="demo-status-box"></div>
       </div>
     </div>
   </div>
@@ -782,8 +1000,9 @@
     const COOLDOWN_MS = 60000;
     const ORDERS_KEY = 'sd_orders_v4';
     const LAST_ORDER_KEY = 'sd_last_order_v4';
-    const THEME_KEY = 'sd_theme';
-    const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('svoya_dostavka_sync_v4') : null;
+    const THEME_KEY = 'chillgo_theme';
+    const SPLASH_KEY = 'chillgo_splash_seen';
+    const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('chillgo_sync_v4') : null;
 
     const VENUES = [
       { id: 'pizza', name: 'Неаполь на районі', category: 'Піца', eta: '25–35 хв', rating: '4.9', addr: 'вул. Франка, 18', tagline: 'Печемо на камені при 420°C', accent: '#ff4d00', art: 'pizza' },
@@ -813,10 +1032,10 @@
     ];
 
     const STATUSES = [
-      { key: 'new', short: 'Нове', icon: 'clock', title: 'Замовлення прийнято', desc: 'Заклад отримав замовлення і починає готувати.' },
-      { key: 'courier_waiting', short: 'У закладі', icon: 'store', title: 'Кур’єр у закладі', desc: 'Кур’єр чекає на видачу, ігровий хаб відкрито.' },
-      { key: 'on_the_way', short: 'У дорозі', icon: 'bike', title: 'Забрав, їду до вас', desc: 'Кур’єр вирушив у дорогу! Безпека понад усе.' },
-      { key: 'delivered', short: 'Готово', icon: 'check', title: 'Доставлено', desc: 'Смачного! 100% оплати за доставку отримав кур’єр.' },
+      { key: 'new', short: 'Нове', icon: 'clock', title: 'Замовлення прийнято', desc: "Заклад готує. Ігри відкриються, щойно кур'єр прибуде на видачу." },
+      { key: 'courier_waiting', short: 'У закладі', icon: 'store', title: "Кур'єр у закладі", desc: "Кур'єр чекає видачу. Можна зіграти, поки страви готуються." },
+      { key: 'on_the_way', short: 'У дорозі', icon: 'bike', title: 'Забрав, їду до вас', desc: "Замовлення готове, кур'єр забрав його і вирушив до вас. Ігри вимкнено заради безпеки на дорозі." },
+      { key: 'delivered', short: 'Готово', icon: 'check', title: 'Доставлено', desc: 'Замовлення доставлено.' },
     ];
 
     const SB_TARGET = 3;
@@ -855,9 +1074,9 @@
     function loadTheme() {
       try {
         const v = localStorage.getItem(THEME_KEY);
-        if (v === '1998' || v === 'retro') return '1998';
-        return '2099';
-      } catch { return '2099'; }
+        if (v === 'light' || v === 'dark' || v === '1998' || v === '2099') return v;
+        return 'light';
+      } catch { return 'light'; }
     }
     function loadOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch { return []; } }
     function saveOrders(list) {
@@ -878,6 +1097,7 @@
       cart: {},
       orders: loadOrders(),
       autoCourier: true,
+      pendingAddId: null,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -911,18 +1131,46 @@
       return { count, sub, saved: Math.max(0, agg - sub), total: count ? sub + DELIVERY_FEE : 0 };
     }
 
+    function getCartVenueId() {
+      for (const [id, q] of Object.entries(state.cart)) {
+        if (q > 0) {
+          const m = MENU.find((x) => x.id === id);
+          if (m) return m.v;
+        }
+      }
+      return null;
+    }
+
+    function requestAddToCart(dishId) {
+      const dish = MENU.find((x) => x.id === dishId);
+      if (!dish) return;
+      const currentVenueId = getCartVenueId();
+      if (currentVenueId && currentVenueId !== dish.v) {
+        state.pendingAddId = dishId;
+        const oldVenue = VENUES.find((v) => v.id === currentVenueId);
+        const newVenue = VENUES.find((v) => v.id === dish.v);
+        $('venue-confirm-desc').textContent = `У кошику страви з «${oldVenue?.name || 'попереднього закладу'}». Очистити його і додати з «${newVenue?.name || 'нового закладу'}»?`;
+        $('venue-confirm-overlay').classList.add('open');
+        return;
+      }
+      state.cart[dishId] = Math.min(50, (state.cart[dishId] || 0) + 1);
+      render();
+    }
+
     function updateChrome() {
       const is1998 = state.theme === '1998';
-      $('btn-theme').innerHTML = is1998
-        ? `${ICONS.sun}<span>1998</span>`
-        : `${ICONS.monitor}<span>2099</span>`;
+      const is2099 = state.theme === '2099';
+      const sel = $('theme-select');
+      if (sel && sel.value !== state.theme) sel.value = state.theme;
       const s = cartStats();
-      $('btn-cart').innerHTML = `${ICONS.bag}<span>Кошик</span><span class="mono" style="padding:1px 6px;border-radius:3px;background:${is1998 ? '#fde047' : '#09090b'};color:${is1998 ? '#000' : '#b8ff00'};font-size:11px;">${s.count}</span>`;
+      const badgeBg = is1998 ? '#fde047' : is2099 ? '#09090b' : 'rgba(255,255,255,0.2)';
+      const badgeFg = is1998 ? '#000' : is2099 ? '#b8ff00' : '#ffffff';
+      $('btn-cart').innerHTML = `${ICONS.bag}<span>Кошик</span><span class="mono" style="padding:1px 6px;border-radius:3px;background:${badgeBg};color:${badgeFg};font-size:11px;">${s.count}</span>`;
 
       const fb = $('floating-cart');
       if (state.role === 'client' && s.count > 0) {
         fb.classList.add('show');
-        fb.innerHTML = `<span style="display:flex;align-items:center;gap:8px;">${ICONS.bag}<span>Кошик (${s.count})</span></span><span class="mono">${s.total} ₴</span>`;
+        fb.innerHTML = `<span style="display:flex;align-items:center;gap:8px;">${ICONS.bag}<span>Кошик (${s.count})</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;"><span class="mono" style="font-weight:800;">${s.sub} ₴</span><span style="font-size:10px;font-weight:600;opacity:0.88;">+ ${DELIVERY_FEE} ₴ доставка</span></span>`;
       } else {
         fb.classList.remove('show');
       }
@@ -992,17 +1240,21 @@
     }
 
     function routeMapSvg() {
-      const is1998 = document.documentElement.getAttribute('data-theme') === '1998';
-      const road = is1998 ? '#111111' : 'rgba(255,255,255,0.22)';
-      const route = is1998 ? '#0050b3' : '#b8ff00';
+      const th = document.documentElement.getAttribute('data-theme');
+      const is1998 = th === '1998';
+      const isLight = th === 'light';
+      const isDark = th === 'dark';
+      const road = is1998 ? '#111111' : isLight ? 'rgba(17,17,17,0.22)' : 'rgba(255,255,255,0.22)';
+      const route = is1998 ? '#0050b3' : isLight ? '#0d9488' : isDark ? '#2dd4bf' : '#b8ff00';
       const block = is1998 ? '#c2410c' : '#ff4d00';
+      const bg = is1998 ? '#e6e3d5' : isLight ? '#f5f5f7' : isDark ? '#18181b' : '#0c0c0f';
       return `
         <svg viewBox="0 0 180 86" style="width:100%;height:88px;display:block;" fill="none" aria-hidden="true">
-          <rect x="0" y="0" width="180" height="86" rx="4" fill="${is1998 ? '#e6e3d5' : '#0c0c0f'}" />
+          <rect x="0" y="0" width="180" height="86" rx="4" fill="${bg}" />
           <path d="M16 66H164M16 42H164M16 18H164M50 10V76M96 10V76M140 10V76" stroke="${road}" stroke-width="1.2" stroke-dasharray="3 4" />
           <path d="M24 66L50 66L50 42L96 42L96 18L154 18" stroke="${route}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
           <circle cx="24" cy="66" r="5" fill="${route}" />
-          <circle cx="154" cy="18" r="5" fill="${route}" stroke="${is1998 ? '#000' : '#09090b'}" stroke-width="2" />
+          <circle cx="154" cy="18" r="5" fill="${route}" stroke="${bg}" stroke-width="2" />
           <circle cx="96" cy="42" r="5.5" fill="${block}" />
           <path d="M93.5 39.5L98.5 44.5M98.5 39.5L93.5 44.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
         </svg>
@@ -1020,13 +1272,13 @@
       const kCard = b.picks?.courier ? getCard(b.picks.courier) : null;
 
       if (order.status === 'new') {
-        return `<section class="card" style="padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-secondary);">${ICONS.lock}<span>Ігри розблокуються, щойно кур’єр прибуде в заклад.</span></section>`;
+        return `<section class="card" style="padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-secondary);">${ICONS.lock}<span>Заклад готує. Ігри відкриються, щойно кур'єр прибуде на видачу</span></section>`;
       }
       if (order.status === 'on_the_way') {
-        return `<section class="card banner-warn" style="padding:14px 16px;display:flex;align-items:center;gap:12px;">${ICONS.shieldAlert}<div><b>Кур'єр вирушив у дорогу! Безпека понад усе</b><div class="muted" style="font-size:12px;">Ігри автоматично заблоковано, щоб кур’єр не відволікався за кермом.</div></div></section>`;
+        return `<section class="card banner-warn" style="padding:14px 16px;display:flex;align-items:center;gap:12px;">${ICONS.shieldAlert}<div><b>Замовлення готове, кур'єр забрав його і вирушив до вас. Ігри вимкнено заради безпеки на дорозі</b></div></section>`;
       }
       if (order.status === 'delivered') {
-        return `<section class="card banner-ok" style="padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;">${ICONS.check}<span>Замовлення доставлено. Дякуємо за підтримку чесної доставки без комісії.</span></section>`;
+        return `<section class="card banner-ok" style="padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;">${ICONS.check}<span>Замовлення доставлено</span></section>`;
       }
 
       if (view === 'invite') {
@@ -1036,7 +1288,7 @@
             <div style="padding:14px 16px;" class="row-between flex-wrap">
               <div style="display:flex;align-items:center;gap:10px;">
                 <span class="stat-icon">${ICONS.gamepad}</span>
-                <b style="font-size:14px;">Кур'єр чекає замовлення у закладі</b>
+                <b style="font-size:14px;">Кур'єр чекає видачу. Можна зіграти, поки страви готуються</b>
               </div>
               <button class="btn btn-primary btn-sm" data-gview="picker" type="button">Спробувати гру</button>
             </div>
@@ -1351,7 +1603,7 @@
         'courier_waiting'
       );
       app.querySelectorAll('[data-vf]').forEach((b) => b.onclick = () => { state.venueFilter = b.dataset.vf; render(); });
-      app.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => { state.cart[b.dataset.add] = Math.min(50, (state.cart[b.dataset.add] || 0) + 1); render(); });
+      app.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => requestAddToCart(b.dataset.add));
       app.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => { if ((state.cart[b.dataset.dec] || 0) <= 1) delete state.cart[b.dataset.dec]; else state.cart[b.dataset.dec]--; render(); });
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         app.querySelectorAll('.dish').forEach((card) => {
@@ -1407,15 +1659,6 @@
 
         ${renderGameHub(o, 'client')}
 
-        <section class="card" style="border-style:dashed;">
-          <div style="padding:14px 18px;" class="stack-sm">
-            <div class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">Швидке перемикання статусу</div>
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
-              ${STATUSES.map((s) => `<button class="btn btn-sm ${o.status === s.key ? 'btn-primary' : 'btn-ghost'}" data-st="${s.key}" type="button">${s.short}</button>`).join('')}
-            </div>
-          </div>
-        </section>
-
         <section class="card">
           <div class="winbar"><span>RECEIPT.TXT</span><span>${o.total} UAH</span></div>
           <div style="padding:18px;" class="stack-sm">
@@ -1435,14 +1678,13 @@
                 </div>`;
             }).join('')}
             <div class="row-between" style="border-top:var(--border-w) solid var(--border-color);padding-top:8px;font-size:13.5px;"><span>Доставка (100% кур’єру)</span><span class="mono">${o.fee} ₴</span></div>
-            <div class="row-between" style="color:var(--success);font-weight:700;font-size:13.5px;"><span>Економія без комісії</span><span class="mono">−${o.saved} ₴</span></div>
             <div class="row-between" style="font-weight:800;font-size:16px;"><span>Разом</span><span class="mono">${o.total} ₴</span></div>
+            ${o.saved > 0 ? `<div style="padding-top:4px;"><span class="savings-pill">${ICONS.percent}<span>Ви економите ${o.saved} ₴</span></span></div>` : ''}
           </div>
         </section>
       `;
 
       $('back-menu').onclick = () => { state.role = 'client'; render(); };
-      app.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => updateOrder(o.id, { status: b.dataset.st }));
       bindGameHub();
     }
 
@@ -1585,8 +1827,8 @@
           <div class="card" style="padding:12px;font-size:13px;">
             <div class="row-between"><span>Страви</span><span class="mono">${s.sub} ₴</span></div>
             <div class="row-between" style="margin-top:4px;"><span>Доставка (100% кур’єру)</span><span class="mono">${DELIVERY_FEE} ₴</span></div>
-            <div class="row-between" style="margin-top:4px;color:var(--success);font-weight:700;"><span>Економія без комісії</span><span class="mono">−${s.saved} ₴</span></div>
             <div class="row-between" style="margin-top:8px;padding-top:8px;border-top:var(--border-w) solid var(--border-color);font-weight:800;font-size:15px;"><span>До сплати</span><span class="mono">${s.total} ₴</span></div>
+            ${s.saved > 0 ? `<div style="margin-top:8px;"><span class="savings-pill">${ICONS.percent}<span>Ви економите ${s.saved} ₴</span></span></div>` : ''}
           </div>
           <form id="f-order" class="stack-sm" novalidate>
             <div class="sr-only"><input id="hp-field" type="text" tabindex="-1" autocomplete="off" /></div>
@@ -1656,6 +1898,28 @@
           render();
         };
       });
+
+      const activeOrd = state.orders.find((x) => x.id === state.activeOrderId) || state.orders[0];
+      const box = $('demo-status-box');
+      if (activeOrd) {
+        box.innerHTML = `
+          <div style="padding-top:12px;border-top:var(--border-w) solid var(--border-color);" class="stack-sm">
+            <div class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">Швидке перемикання статусу (№${activeOrd.num})</div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+              ${STATUSES.map((s) => `<button class="btn btn-sm ${activeOrd.status === s.key ? 'btn-primary' : 'btn-ghost'}" data-demo-st="${s.key}" type="button">${s.short}</button>`).join('')}
+            </div>
+          </div>
+        `;
+        box.querySelectorAll('[data-demo-st]').forEach((b) => {
+          b.onclick = () => {
+            updateOrder(activeOrd.id, { status: b.dataset.demoSt });
+            openDemoDrawer();
+          };
+        });
+      } else {
+        box.innerHTML = '';
+      }
+
       $('demo-overlay').classList.add('open');
     }
 
@@ -1667,12 +1931,45 @@
       else renderClient();
     }
 
+    function hideSplash() {
+      const sp = $('splash-screen');
+      if (sp) sp.classList.add('hidden');
+      try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch {}
+    }
+    try {
+      if (!sessionStorage.getItem(SPLASH_KEY)) {
+        $('splash-screen').classList.remove('hidden');
+        const splashTimer = setTimeout(hideSplash, 4500);
+        $('btn-splash-go').onclick = () => { clearTimeout(splashTimer); hideSplash(); };
+        $('btn-splash-skip').onclick = () => { clearTimeout(splashTimer); hideSplash(); };
+      }
+    } catch {}
+
     $('btn-home').onclick = () => { state.role = 'client'; render(); };
-    $('btn-theme').onclick = () => {
-      state.theme = state.theme === '1998' ? '2099' : '1998';
+    $('theme-select').onchange = (e) => {
+      state.theme = e.target.value;
       try { localStorage.setItem(THEME_KEY, state.theme); } catch {}
       document.documentElement.setAttribute('data-theme', state.theme);
       render();
+    };
+    $('btn-venue-cancel').onclick = () => {
+      state.pendingAddId = null;
+      $('venue-confirm-overlay').classList.remove('open');
+    };
+    $('btn-venue-confirm').onclick = () => {
+      if (state.pendingAddId) {
+        state.cart = { [state.pendingAddId]: 1 };
+        state.pendingAddId = null;
+      }
+      $('venue-confirm-overlay').classList.remove('open');
+      showToast('Кошик оновлено для нового закладу');
+      render();
+    };
+    $('venue-confirm-overlay').onclick = (e) => {
+      if (e.target === $('venue-confirm-overlay')) {
+        state.pendingAddId = null;
+        $('venue-confirm-overlay').classList.remove('open');
+      }
     };
     $('btn-cart').onclick = openCart;
     $('floating-cart').onclick = openCart;
@@ -1715,7 +2012,10 @@
 
       const draw = () => {
         const w = container.clientWidth || 300, h = container.clientHeight || 190;
-        const is1998 = document.documentElement.getAttribute('data-theme') === '1998';
+        const th = document.documentElement.getAttribute('data-theme');
+        const is1998 = th === '1998';
+        const isLight = th === 'light';
+        const isDark = th === 'dark';
         ctx.clearRect(0, 0, w, h);
         const proj = verts.map(([x, y, z]) => {
           const x1 = x * Math.cos(ry) + z * Math.sin(ry);
@@ -1726,6 +2026,10 @@
           return [w / 2 + x1 * s, h / 2 - y1 * s, z2];
         });
         if (!is1998) {
+          const topCol = isLight ? '#0d9488' : isDark ? '#2dd4bf' : '#b8ff00';
+          const sideCol = isLight ? '#111111' : isDark ? '#3f3f46' : '#ff4d00';
+          const baseCol = isLight ? '#e4e4e7' : isDark ? '#18181b' : '#17171c';
+          const strokeCol = isLight ? 'rgba(13,148,136,0.65)' : isDark ? 'rgba(45,212,191,0.55)' : 'rgba(184,255,0,0.55)';
           faces
             .map((f, i) => ({ f, i, z: f.reduce((a, idx) => a + proj[idx][2], 0) / 4 }))
             .sort((a, b) => b.z - a.z)
@@ -1733,9 +2037,9 @@
               ctx.beginPath();
               f.forEach((idx, k) => (k ? ctx.lineTo(proj[idx][0], proj[idx][1]) : ctx.moveTo(proj[idx][0], proj[idx][1])));
               ctx.closePath();
-              ctx.fillStyle = i === 3 ? '#b8ff00' : i === 5 ? '#ff4d00' : '#17171c';
+              ctx.fillStyle = i === 3 ? topCol : i === 5 ? sideCol : baseCol;
               ctx.fill();
-              ctx.strokeStyle = 'rgba(184,255,0,0.55)';
+              ctx.strokeStyle = strokeCol;
               ctx.lineWidth = 1.1;
               ctx.stroke();
             });
@@ -1884,13 +2188,25 @@
       scene.add(scanPlane);
 
       const syncTheme = () => {
-        const is1998 = document.documentElement.getAttribute('data-theme') === '1998';
-        if (is1998) {
+        const th = document.documentElement.getAttribute('data-theme');
+        if (th === '1998') {
           coreMat.color.setHex(0xe6e3d5); coreMat.opacity = 0.62;
           primaryEdgeMat.color.setHex(0x0050b3); secondaryEdgeMat.color.setHex(0x111111);
           speedMat.color.setHex(0x0050b3); speedMat.opacity = 0.45;
           scanPlane.visible = false;
           if (Array.isArray(grid.material)) { grid.material[0].color.setHex(0x0050b3); grid.material[1].color.setHex(0x888678); }
+        } else if (th === 'light') {
+          coreMat.color.setHex(0xf4f4f5); coreMat.opacity = 0.85;
+          primaryEdgeMat.color.setHex(0x0d9488); secondaryEdgeMat.color.setHex(0x18181b);
+          speedMat.color.setHex(0x0d9488); speedMat.opacity = 0.25;
+          scanPlane.visible = false;
+          if (Array.isArray(grid.material)) { grid.material[0].color.setHex(0x0d9488); grid.material[1].color.setHex(0xd4d4d8); }
+        } else if (th === 'dark') {
+          coreMat.color.setHex(0x18181b); coreMat.opacity = 0.86;
+          primaryEdgeMat.color.setHex(0x2dd4bf); secondaryEdgeMat.color.setHex(0x52525b);
+          speedMat.color.setHex(0x52525b); speedMat.opacity = 0.28;
+          scanPlane.visible = false;
+          if (Array.isArray(grid.material)) { grid.material[0].color.setHex(0x2dd4bf); grid.material[1].color.setHex(0x27272a); }
         } else {
           coreMat.color.setHex(0x0d0d12); coreMat.opacity = 0.78;
           primaryEdgeMat.color.setHex(0xb8ff00); secondaryEdgeMat.color.setHex(0xff4d00);
