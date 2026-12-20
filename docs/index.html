@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Своя Доставка — Їжа за чесними цінами без комісії</title>
-  <meta name="description" content="Локальна доставка їжі без 30% комісії. Чесні ціни закладів, трекер замовлення та хрестики-нолики з кур'єром під час очікування." />
+  <meta name="description" content="Локальна доставка їжі без 30% комісії. Чесні ціни закладів, трекер замовлення та гра «Битва змін» з кур'єром під час очікування." />
   <script>
     (function () {
       try {
@@ -516,27 +516,51 @@
     .banner-warn { background: var(--warning-soft); border-color: var(--warning); }
     .banner-ok { background: var(--success-soft); border-color: var(--success); }
 
-    /* TicTacToe */
-    .ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; max-width: 264px; margin: 14px auto 4px; }
-    .ttt-board.locked { opacity: 0.42; filter: grayscale(1); pointer-events: none; }
-    .ttt-cell {
-      aspect-ratio: 1 / 1;
-      display: grid; place-items: center;
-      font-family: var(--font-display);
-      font-size: 32px; font-weight: 900;
-      cursor: pointer;
+    /* Shift Battle 3D card flip reveal (GPU-only) */
+    .sb-arena { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 340px; margin: 4px auto; }
+    .sb-flip-scene { perspective: 760px; height: 152px; }
+    .sb-flip-card {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 420ms var(--ease-snappy);
+    }
+    .sb-flip-card.is-flipped { transform: rotateY(180deg); }
+    .sb-card-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      box-shadow: var(--shadow-card);
+      padding: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      text-align: center;
+    }
+    .sb-card-back { justify-content: center; gap: 6px; color: var(--text-muted); }
+    .sb-card-front { transform: rotateY(180deg); }
+    html[data-theme="1998"] .sb-card-face { border: 2px solid #000000; box-shadow: 3px 3px 0 #000000; }
+    html[data-theme="2099"] .sb-card-win { background: var(--accent-soft); border-color: var(--accent); }
+    .sb-hand { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .sb-hand { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .sb-hand.locked { opacity: 0.48; pointer-events: none; }
+    .sb-pick-btn {
+      padding: 10px; text-align: left;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
       border-radius: var(--r-btn);
       border: var(--border-w) solid var(--border-color);
       background: var(--bg-surface-strong);
       color: var(--text-primary);
-      transition: transform 150ms var(--ease-snappy), border-color 150ms ease;
+      cursor: pointer; font-family: inherit;
+      transition: transform var(--dur) var(--ease-snappy), border-color var(--dur) ease;
     }
-    .ttt-cell:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-surface-hover); }
-    .ttt-cell.win { background: var(--accent-soft); border-color: var(--accent); }
-    html[data-theme="1998"] .ttt-cell { box-shadow: 2px 2px 0 #000; }
-    html[data-theme="1998"] .ttt-cell.win { background: #fde047; }
-    .mark-x { color: var(--accent); }
-    .mark-o { color: var(--accent-2); }
+    .sb-pick-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+    .sb-pick-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .sb-pick-btn.secondary { border-color: rgba(255, 77, 0, 0.42); }
+    html[data-theme="1998"] .sb-pick-btn { border: 2px solid #000000; box-shadow: 2px 2px 0 #000000; }
+    html[data-theme="1998"] .sb-pick-btn.secondary { border-color: #000000; }
+    .sb-pow { font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 3px; background: var(--accent); color: var(--text-on-accent); }
+    .sb-pow.sec { background: var(--accent-2); color: #09090b; }
+    html[data-theme="1998"] .sb-pow { background: #000000; color: #fde047; }
 
     .demo-item {
       padding: 12px;
@@ -703,6 +727,17 @@
       lock: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
       receipt: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>',
       utensils: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+      zap: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      route: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>',
+      cloudRain: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>',
+      coins: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>',
+      octagonAlert: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
+      award: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+      bot: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>',
+      users: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      eyeOff: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>',
+      swords: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/></svg>',
+      map: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>',
     };
 
     function foodArt(type, accent) {
@@ -751,11 +786,43 @@
 
     const STATUSES = [
       { key: 'new', short: 'Нове', icon: 'clock', title: 'Замовлення прийнято', desc: 'Заклад отримав замовлення і починає готувати.' },
-      { key: 'courier_waiting', short: 'У закладі', icon: 'store', title: 'Кур’єр у закладі', desc: 'Кур’єр чекає на видачу, хрестики-нолики відкрито.' },
+      { key: 'courier_waiting', short: 'У закладі', icon: 'store', title: 'Кур’єр у закладі', desc: 'Кур’єр чекає на видачу, ігровий хаб відкрито.' },
       { key: 'on_the_way', short: 'У дорозі', icon: 'bike', title: 'Забрав, їду до вас', desc: 'Кур’єр вирушив у дорогу! Безпека понад усе.' },
       { key: 'delivered', short: 'Готово', icon: 'check', title: 'Доставлено', desc: 'Смачного! 100% оплати за доставку отримав кур’єр.' },
     ];
-    const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    const SB_TARGET = 3;
+    const BATTLE_CARDS = [
+      { id: 'scooter_turbo', name: 'Самокат Турбо', power: 5, ability: 'Максимальна швидкість', icon: 'zap', sec: false },
+      { id: 'green_wave', name: 'Зелена хвиля', power: 3, ability: 'Перемагає «Затор у центрі»', icon: 'route', sec: false },
+      { id: 'rain', name: 'Злива', power: 2, ability: '−2 до сили карти суперника', icon: 'cloudRain', sec: true },
+      { id: 'generous_tip', name: 'Щедрі чайові', power: 2, ability: 'Виграє будь-яку нічию', icon: 'coins', sec: false },
+      { id: 'traffic_jam', name: 'Затор у центрі', power: 1, ability: 'Скасовує карту із силою ≥ 4', icon: 'octagonAlert', sec: true },
+    ];
+    const getCard = (id) => BATTLE_CARDS.find((c) => c.id === id) || BATTLE_CARDS[0];
+    const createBattleState = (mode = 'bot') => ({
+      game: 'shift_battle', mode, round: 1,
+      scores: { client: 0, courier: 0 },
+      picks: { client: null, courier: null },
+      revealed: false, lastRound: null, matchWinner: null, history: [],
+    });
+    const pickBotCard = () => BATTLE_CARDS[Math.floor(Math.random() * BATTLE_CARDS.length)].id;
+    function resolveRound(cId, kId, roundNum) {
+      const c = getCard(cId), k = getCard(kId);
+      let cp = c.power, kp = k.power;
+      if (c.id === 'rain') kp = Math.max(0, kp - 2);
+      if (k.id === 'rain') cp = Math.max(0, cp - 2);
+      let winner = 'draw', reason = 'Однакова сила карт';
+      if (c.id === 'green_wave' && k.id === 'traffic_jam') { winner = 'client'; reason = '«Зелена хвиля» об’їхала «Затор у центрі»'; }
+      else if (k.id === 'green_wave' && c.id === 'traffic_jam') { winner = 'courier'; reason = '«Зелена хвиля» об’їхала «Затор у центрі»'; }
+      else if (c.id === 'traffic_jam' && k.power >= 4) { winner = 'client'; reason = `«Затор у центрі» скасував «${k.name}»`; }
+      else if (k.id === 'traffic_jam' && c.power >= 4) { winner = 'courier'; reason = `«Затор у центрі» скасував «${c.name}»`; }
+      else if (cp > kp) { winner = 'client'; reason = `Вища сила: ${cp} проти ${kp}`; }
+      else if (kp > cp) { winner = 'courier'; reason = `Вища сила: ${kp} проти ${cp}`; }
+      else if (c.id === 'generous_tip' && k.id !== 'generous_tip') { winner = 'client'; reason = '«Щедрі чайові» виграють нічию'; }
+      else if (k.id === 'generous_tip' && c.id !== 'generous_tip') { winner = 'courier'; reason = '«Щедрі чайові» виграють нічию'; }
+      return { round: roundNum, clientCardId: c.id, courierCardId: k.id, clientPower: cp, courierPower: kp, winner, reason };
+    }
 
     function loadTheme() {
       try {
@@ -771,20 +838,6 @@
     }
     function getLastOrderAt() { try { return Number(localStorage.getItem(LAST_ORDER_KEY) || 0); } catch { return 0; } }
     function setLastOrderAt(ts) { try { localStorage.setItem(LAST_ORDER_KEY, String(ts)); } catch {} }
-
-    function checkWin(b) {
-      for (const [a, c, d] of WINS) if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line: [a, c, d] };
-      if (b.every(Boolean)) return { winner: 'draw', line: [] };
-      return { winner: null, line: [] };
-    }
-    function aiMove(b) {
-      const empty = b.map((v, i) => v ? -1 : i).filter((i) => i !== -1);
-      if (!empty.length) return -1;
-      for (const i of empty) { const t = [...b]; t[i] = 'O'; if (checkWin(t).winner === 'O') return i; }
-      for (const i of empty) { const t = [...b]; t[i] = 'X'; if (checkWin(t).winner === 'X') return i; }
-      if (empty.includes(4)) return 4;
-      return empty[Math.floor(Math.random() * empty.length)];
-    }
     function mapsDir(origin, dest) {
       return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin + ', Львів, Україна')}&destination=${encodeURIComponent(dest + ', Львів, Україна')}&travelmode=driving`;
     }
@@ -875,7 +928,7 @@
         venueAddr: primaryVenue.addr,
         customer, items, sub, fee: DELIVERY_FEE, total: sub + DELIVERY_FEE,
         saved: Math.max(0, agg - sub),
-        board: Array(9).fill(null), turn: 'X', scores: { X: 0, O: 0 },
+        gameState: createBattleState('bot'),
       };
       state.orders.unshift(order);
       state.activeOrderId = id;
@@ -885,89 +938,186 @@
       render();
     }
 
-    function renderTicTacToe(order, playerRole) {
+    function renderFlipCard(card, revealed, label, effPow, isWin) {
+      return `
+        <div class="sb-flip-scene">
+          <div class="sb-flip-card ${revealed ? 'is-flipped' : ''}">
+            <div class="sb-card-face sb-card-back">
+              ${ICONS.eyeOff}
+              <span style="font-size:11px;font-weight:700;text-transform:uppercase;">${label}</span>
+              <span style="font-size:10px;color:var(--text-muted);">${card ? 'Обрано' : 'Очікування'}</span>
+            </div>
+            <div class="sb-card-face sb-card-front ${isWin ? 'sb-card-win' : ''}" style="border-color:${isWin ? 'var(--accent)' : card?.sec ? 'var(--accent-2)' : 'var(--border-color)'};">
+              <div class="row-between" style="width:100%;">
+                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">${label}</span>
+                <span class="sb-pow ${card?.sec ? 'sec' : ''}">${effPow !== undefined ? effPow : (card?.power ?? '')}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <span style="color:${card?.sec ? 'var(--accent-2)' : 'var(--accent)'};">${card ? ICONS[card.icon] : ICONS.eyeOff}</span>
+                <b style="font-size:12px;line-height:1.2;">${card?.name || ''}</b>
+              </div>
+              <span style="font-size:10px;color:var(--text-secondary);line-height:1.2;">${card?.ability || ''}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGameHub(order, playerRole) {
       const unlocked = order.status === 'courier_waiting';
-      const res = checkWin(order.board);
-      const statusText = res.winner === 'X' ? 'Перемога клієнта (X)'
-        : res.winner === 'O' ? 'Перемога кур’єра (O)'
-        : res.winner === 'draw' ? 'Нічия'
-        : order.turn === playerRole ? `Ваш хід (${playerRole})`
-        : order.turn === 'O' ? 'Хід кур’єра (O)' : 'Хід клієнта (X)';
+      const tab = state.gameTab || 'battle';
+      const b = order.gameState || createBattleState('bot');
+      const oppRole = playerRole === 'client' ? 'courier' : 'client';
+      const myPick = b.picks?.[playerRole] || null;
+      const oppPick = b.picks?.[oppRole] || null;
+      const cCard = b.picks?.client ? getCard(b.picks.client) : null;
+      const kCard = b.picks?.courier ? getCard(b.picks.courier) : null;
 
       let banner = '';
       if (order.status === 'on_the_way') {
-        banner = `<div class="banner banner-warn">${ICONS.shieldAlert}<div><b>Кур'єр вирушив у дорогу! Безпека понад усе</b><div class="muted" style="font-size:12px;">Дошку автоматично заблоковано, щоб кур’єр не відволікався за кермом.</div></div></div>`;
+        banner = `<div class="banner banner-warn">${ICONS.shieldAlert}<div><b>Кур'єр вирушив у дорогу! Безпека понад усе</b><div class="muted" style="font-size:12px;">Ігри автоматично заблоковано, щоб кур’єр не відволікався за кермом.</div></div></div>`;
       } else if (order.status === 'new') {
-        banner = `<div class="banner">${ICONS.lock}<div>Гра розблокується, щойно кур’єр прибуде в заклад.</div></div>`;
+        banner = `<div class="banner">${ICONS.lock}<div>Ігри розблокуються, щойно кур’єр прибуде в заклад.</div></div>`;
       } else if (order.status === 'delivered') {
         banner = `<div class="banner banner-ok">${ICONS.check}<div><b>Замовлення доставлено.</b> Дякуємо за підтримку чесної доставки.</div></div>`;
       }
 
       return `
         <section class="card">
-          <div class="winbar"><span>TIC_TAC_TOE.EXE</span><span>${unlocked ? '[ACTIVE]' : '[LOCKED]'}</span></div>
+          <div class="winbar"><span>GAME_HUB.EXE</span><span>${unlocked ? '[ACTIVE]' : '[LOCKED]'}</span></div>
           <div style="padding:18px;" class="stack-md">
             <div class="row-between flex-wrap">
               <div style="display:flex;align-items:center;gap:10px;">
                 <span class="stat-icon">${unlocked ? ICONS.gamepad : ICONS.lock}</span>
                 <div>
-                  <h3 style="margin:0;font-family:var(--font-display);font-size:15.5px;">Хрестики-нолики з кур’єром</h3>
-                  <div class="muted" style="font-size:12px;">${unlocked ? statusText : 'Активно лише поки кур’єр чекає в закладі'}</div>
+                  <h3 style="margin:0;font-family:var(--font-display);font-size:15.5px;">Ігровий хаб очікування</h3>
+                  <div class="muted" style="font-size:12px;">${unlocked ? 'Кур’єр у закладі, ігри відкрито' : 'Активно лише поки кур’єр чекає в закладі'}</div>
                 </div>
               </div>
-              <div style="display:flex;gap:6px;align-items:center;" class="mono">
-                <span class="badge">X: ${order.scores.X}</span>
-                <span class="badge">O: ${order.scores.O}</span>
-                ${unlocked ? `<button class="btn btn-ghost btn-sm" data-ttt-reset="${order.id}" type="button">${ICONS.refresh}<span>Ще раз</span></button>` : ''}
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm ${tab === 'battle' ? 'btn-primary' : 'btn-ghost'}" data-gtab="battle" type="button">${ICONS.swords}<span>Битва змін</span></button>
+                <button class="btn btn-sm ${tab === 'routes' ? 'btn-primary' : 'btn-ghost'}" data-gtab="routes" type="button">${ICONS.map}<span>Дуель маршрутів</span></button>
               </div>
             </div>
+
             ${banner}
-            <div class="ttt-board ${unlocked ? '' : 'locked'}">
-              ${order.board.map((c, i) => `
-                <button class="ttt-cell ${res.line.includes(i) ? 'win' : ''}" data-oid="${order.id}" data-cell="${i}" data-role="${playerRole}" ${(!unlocked || c || res.winner || (playerRole === 'X' && state.autoCourier && order.turn !== 'X') || (playerRole === 'O' && order.turn !== 'O')) ? 'disabled' : ''}>
-                  ${c === 'X' ? '<span class="mark-x">X</span>' : c === 'O' ? '<span class="mark-o">O</span>' : ''}
-                </button>
-              `).join('')}
-            </div>
+
+            ${tab === 'battle' ? `
+              <div class="stack-md">
+                <div class="row-between flex-wrap">
+                  <div style="display:flex;gap:6px;" class="mono">
+                    <span class="badge">Ви: ${b.scores.client}/${SB_TARGET}</span>
+                    <span class="badge">Кур’єр: ${b.scores.courier}/${SB_TARGET}</span>
+                    <span class="badge">Раунд ${b.round}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm ${b.mode === 'bot' ? 'btn-primary' : 'btn-ghost'}" data-sbmode="bot" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.bot}<span>Бот-кур’єр</span></button>
+                    <button class="btn btn-sm ${b.mode === 'pvp' ? 'btn-primary' : 'btn-ghost'}" data-sbmode="pvp" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.users}<span>1 на 1 (Демо)</span></button>
+                  </div>
+                </div>
+
+                <div class="sb-arena">
+                  ${renderFlipCard(cCard, b.revealed && Boolean(cCard), 'Клієнт', b.revealed ? b.lastRound?.clientPower : undefined, b.revealed && b.lastRound?.winner === 'client')}
+                  ${renderFlipCard(kCard, b.revealed && Boolean(kCard), 'Кур’єр', b.revealed ? b.lastRound?.courierPower : undefined, b.revealed && b.lastRound?.winner === 'courier')}
+                </div>
+
+                ${b.revealed && b.lastRound ? `
+                  <div class="banner" style="flex-direction:column;gap:8px;border-color:${b.lastRound.winner === 'courier' ? 'var(--accent-2)' : 'var(--accent)'};background:${b.lastRound.winner === 'draw' ? 'var(--bg-surface-strong)' : 'var(--accent-soft)'};">
+                    <div class="row-between flex-wrap" style="width:100%;">
+                      <div>
+                        <b>${b.lastRound.winner === 'client' ? 'Раунд за клієнтом' : b.lastRound.winner === 'courier' ? 'Раунд за кур’єром' : 'Нічия у раунді'}</b>
+                        <div class="muted" style="font-size:12px;">${b.lastRound.reason}</div>
+                      </div>
+                      ${!b.matchWinner && unlocked ? `<button class="btn btn-primary btn-sm" data-sbnext="${order.id}" type="button">Наступний раунд</button>` : ''}
+                    </div>
+                    ${b.matchWinner ? `
+                      <div class="row-between flex-wrap" style="width:100%;padding-top:8px;border-top:var(--border-w) solid var(--border-color);">
+                        <span style="display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;">
+                          ${ICONS.award}
+                          <span>${b.matchWinner === 'client' ? 'Перемога! ' : 'Переміг кур’єр. '}Бонус: безкоштовний соус або -10 грн</span>
+                        </span>
+                        <button class="btn btn-ghost btn-sm" data-sbreset="${order.id}" type="button">${ICONS.refresh}<span>Нова гра</span></button>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+
+                ${!b.matchWinner ? `
+                  <div class="stack-sm">
+                    <div class="row-between" style="font-size:12px;color:var(--text-secondary);">
+                      <span>${myPick && !b.revealed ? (oppPick ? 'Розкриваємо карти...' : 'Очікуємо хід суперника у порталі «' + (oppRole === 'courier' ? 'Кур’єр' : 'Клієнт') + '».') : 'Оберіть карту всліпу:'}</span>
+                      ${unlocked && b.round > 1 ? `<button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11px;" data-sbreset="${order.id}" type="button">${ICONS.refresh}<span>Скинути</span></button>` : ''}
+                    </div>
+                    <div class="sb-hand ${(!unlocked || b.revealed) ? 'locked' : ''}">
+                      ${BATTLE_CARDS.map((card) => {
+                        const sel = myPick === card.id;
+                        return `
+                          <button class="sb-pick-btn ${card.sec ? 'secondary' : ''} ${sel ? 'selected' : ''}" data-sbpick="${card.id}" data-oid="${order.id}" data-role="${playerRole}" ${(!unlocked || myPick || b.revealed) ? 'disabled' : ''} type="button">
+                            <div class="row-between" style="width:100%;">
+                              <span style="color:${card.sec ? 'var(--accent-2)' : 'var(--accent)'};">${ICONS[card.icon]}</span>
+                              <span class="sb-pow ${card.sec ? 'sec' : ''}">${card.power}</span>
+                            </div>
+                            <b style="font-size:12px;line-height:1.2;">${card.name}</b>
+                            <span style="font-size:10.5px;color:var(--text-secondary);line-height:1.25;">${card.ability}</span>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="empty-state" style="padding:28px 16px;border-radius:var(--r-btn);border:var(--border-w) solid var(--border-color);background:var(--bg-surface-strong);">
+                ${ICONS.map}
+                <b style="font-size:14px;">Дуель маршрутів — незабаром</b>
+                <p class="muted" style="font-size:12.5px;max-width:340px;">Наступна мінігра: змагання за найшвидший міський маршрут з об’їздом заторів.</p>
+              </div>
+            `}
           </div>
         </section>
       `;
     }
 
-    function bindTicTacToe() {
-      app.querySelectorAll('[data-ttt-reset]').forEach((b) => {
-        b.onclick = () => updateOrder(b.dataset.tttReset, { board: Array(9).fill(null), turn: 'X' });
+    function bindGameHub() {
+      app.querySelectorAll('[data-gtab]').forEach((b) => {
+        b.onclick = () => { state.gameTab = b.dataset.gtab; render(); };
       });
-      app.querySelectorAll('[data-cell]').forEach((b) => {
+      app.querySelectorAll('[data-sbmode]').forEach((b) => {
+        b.onclick = () => updateOrder(b.dataset.oid, { gameState: createBattleState(b.dataset.sbmode) });
+      });
+      app.querySelectorAll('[data-sbreset]').forEach((b) => {
         b.onclick = () => {
-          const id = b.dataset.oid;
-          const idx = Number(b.dataset.cell);
+          const o = state.orders.find((x) => x.id === b.dataset.sbreset);
+          if (!o) return;
+          updateOrder(o.id, { gameState: createBattleState(o.gameState?.mode || 'bot') });
+        };
+      });
+      app.querySelectorAll('[data-sbnext]').forEach((b) => {
+        b.onclick = () => {
+          const o = state.orders.find((x) => x.id === b.dataset.sbnext);
+          if (!o || o.gameState?.matchWinner) return;
+          const prev = o.gameState || createBattleState('bot');
+          updateOrder(o.id, { gameState: { ...prev, round: prev.round + 1, picks: { client: null, courier: null }, revealed: false } });
+        };
+      });
+      app.querySelectorAll('[data-sbpick]').forEach((b) => {
+        b.onclick = () => {
+          const o = state.orders.find((x) => x.id === b.dataset.oid);
           const role = b.dataset.role;
-          const o = state.orders.find((x) => x.id === id);
-          if (!o || o.status !== 'courier_waiting' || o.board[idx] || checkWin(o.board).winner) return;
-          if (state.autoCourier && role === 'X' && o.turn !== 'X') return;
-          if (!state.autoCourier && o.turn !== role) return;
-          const nb = [...o.board];
-          nb[idx] = role;
-          const scores = { ...o.scores };
-          const r = checkWin(nb);
-          if (r.winner === 'X') scores.X++;
-          else if (r.winner === 'O') scores.O++;
-          const nextTurn = r.winner ? role : (role === 'X' ? 'O' : 'X');
-          updateOrder(id, { board: nb, turn: nextTurn, scores });
-
-          if (role === 'X' && state.autoCourier && !r.winner && nextTurn === 'O') {
-            setTimeout(() => {
-              const cur = state.orders.find((x) => x.id === id);
-              if (!cur || cur.status !== 'courier_waiting' || cur.turn !== 'O' || checkWin(cur.board).winner) return;
-              const mv = aiMove(cur.board);
-              if (mv === -1) return;
-              const nb2 = [...cur.board];
-              nb2[mv] = 'O';
-              const sc2 = { ...cur.scores };
-              if (checkWin(nb2).winner === 'O') sc2.O++;
-              updateOrder(id, { board: nb2, turn: 'X', scores: sc2 });
-            }, 520);
+          if (!o || o.status !== 'courier_waiting') return;
+          const prev = o.gameState || createBattleState('bot');
+          if (prev.revealed || prev.matchWinner || prev.picks?.[role]) return;
+          const nextPicks = { ...(prev.picks || { client: null, courier: null }), [role]: b.dataset.sbpick };
+          if (prev.mode === 'bot' && role === 'client') nextPicks.courier = pickBotCard();
+          if (nextPicks.client && nextPicks.courier) {
+            const res = resolveRound(nextPicks.client, nextPicks.courier, prev.round);
+            const scores = { ...prev.scores };
+            if (res.winner === 'client') scores.client += 1;
+            else if (res.winner === 'courier') scores.courier += 1;
+            const matchWinner = scores.client >= SB_TARGET ? 'client' : scores.courier >= SB_TARGET ? 'courier' : null;
+            updateOrder(o.id, { gameState: { ...prev, picks: nextPicks, revealed: true, lastRound: res, scores, matchWinner, history: [res, ...(prev.history || [])].slice(0, 6) } });
+          } else {
+            updateOrder(o.id, { gameState: { ...prev, picks: nextPicks, revealed: false } });
           }
         };
       });
@@ -983,7 +1133,7 @@
               <div class="stack-md">
                 <div>
                   <h1>Їжа за чесними цінами. Без 30% комісії.</h1>
-                  <p class="hero-lead">Заклад отримує повну ціну страви, кур’єр забирає всі ${DELIVERY_FEE} ₴ за доставку, а під час очікування можна зіграти у хрестики-нолики.</p>
+                  <p class="hero-lead">Заклад отримує повну ціну страви, кур’єр забирає всі ${DELIVERY_FEE} ₴ за доставку, а під час очікування можна зіграти у «Битву змін».</p>
                 </div>
                 <div class="hero-actions">
                   <a href="#menu" class="btn btn-primary">Обрати страви</a>
@@ -1138,7 +1288,7 @@
           </div>
         </section>
 
-        ${renderTicTacToe(o, 'X')}
+        ${renderGameHub(o, 'client')}
 
         <section class="card" style="border-style:dashed;">
           <div style="padding:14px 18px;" class="stack-sm">
@@ -1176,7 +1326,7 @@
 
       $('back-menu').onclick = () => { state.role = 'client'; render(); };
       app.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => updateOrder(o.id, { status: b.dataset.st }));
-      bindTicTacToe();
+      bindGameHub();
     }
 
     function renderVenue() {
@@ -1273,7 +1423,7 @@
                 </div>
               </div>
             </article>
-            ${o.status === 'courier_waiting' ? renderTicTacToe(o, 'O') : ''}
+            ${o.status === 'courier_waiting' ? renderGameHub(o, 'courier') : ''}
           </div>
         `).join('')}
       `;
@@ -1282,7 +1432,7 @@
       app.querySelectorAll('[data-cw]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cw, { status: 'courier_waiting', courierStatus: 'courier_waiting' }, 'Гру розблоковано'));
       app.querySelectorAll('[data-co]').forEach((b) => b.onclick = () => updateOrder(b.dataset.co, { status: 'on_the_way', courierStatus: 'on_the_way' }, 'Гру заблоковано заради безпеки'));
       app.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cd, { status: 'delivered', courierStatus: 'delivered' }, 'Замовлення доставлено'));
-      bindTicTacToe();
+      bindGameHub();
     }
 
     function openCart() {
