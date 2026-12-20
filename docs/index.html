@@ -30,11 +30,18 @@
       --bg-header: rgba(255, 255, 255, 0.94);
 
       --text-primary: #111111;
-      --text-secondary: #4b5563;
-      --text-muted: #6b7280;
+      --text-secondary: #3f3f46;
+      --text-muted: #52525b;
       --text-on-accent: #ffffff;
 
-      --border-color: rgba(17, 17, 17, 0.12);
+      --mc-stroke: #111111;
+      --mc-fur: #f3f4f6;
+      --mc-hoodie: #0d9488;
+      --mc-helmet: #18181b;
+      --mc-visor: #99f6e4;
+      --mc-bag: #ea580c;
+
+      --border-color: rgba(17, 17, 17, 0.14);
       --border-strong: #0d9488;
       --border-w: 1px;
       --r-card: 14px;
@@ -42,11 +49,11 @@
       --r-pill: 9999px;
 
       --accent: #0d9488;
-      --accent-soft: rgba(13, 148, 136, 0.1);
-      --accent-2: #ea580c;
+      --accent-soft: rgba(13, 148, 136, 0.11);
+      --accent-2: #c2410c;
       --success: #15803d;
       --success-soft: #dcfce7;
-      --warning: #b45309;
+      --warning: #92400e;
       --warning-soft: #fef3c7;
       --danger: #b91c1c;
 
@@ -70,10 +77,17 @@
 
       --text-primary: #f4f4f5;
       --text-secondary: #a1a1aa;
-      --text-muted: #8a8a93;
+      --text-muted: #9b9ba4;
       --text-on-accent: #091312;
 
-      --border-color: rgba(255, 255, 255, 0.12);
+      --mc-stroke: #f4f4f5;
+      --mc-fur: #27272a;
+      --mc-hoodie: #0f766e;
+      --mc-helmet: #3f3f46;
+      --mc-visor: #2dd4bf;
+      --mc-bag: #f97316;
+
+      --border-color: rgba(255, 255, 255, 0.14);
       --border-strong: #2dd4bf;
       --border-w: 1px;
       --r-card: 14px;
@@ -109,10 +123,17 @@
 
       --text-primary: #fafafa;
       --text-secondary: #b4b4bc;
-      --text-muted: #8a8a94;
+      --text-muted: #9898a3;
       --text-on-accent: #09090b;
 
-      --border-color: rgba(255, 255, 255, 0.12);
+      --mc-stroke: #b8ff00;
+      --mc-fur: #17171c;
+      --mc-hoodie: #222229;
+      --mc-helmet: #09090b;
+      --mc-visor: #b8ff00;
+      --mc-bag: #ff4d00;
+
+      --border-color: rgba(255, 255, 255, 0.14);
       --border-strong: #b8ff00;
       --border-w: 1px;
       --r-card: 6px;
@@ -124,9 +145,9 @@
       --accent-2: #ff4d00;
       --success: #b8ff00;
       --success-soft: rgba(184, 255, 0, 0.12);
-      --warning: #ff4d00;
-      --warning-soft: rgba(255, 77, 0, 0.14);
-      --danger: #ff4d00;
+      --warning: #ff7733;
+      --warning-soft: rgba(255, 77, 0, 0.16);
+      --danger: #ff6b3d;
 
       --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04);
       --shadow-btn: none;
@@ -150,6 +171,13 @@
       --text-secondary: #2e2e28;
       --text-muted: #4b4a40;
       --text-on-accent: #ffffff;
+
+      --mc-stroke: #000000;
+      --mc-fur: #ffffff;
+      --mc-hoodie: #0050b3;
+      --mc-helmet: #fde047;
+      --mc-visor: #bfdbfe;
+      --mc-bag: #c2410c;
 
       --border-color: #000000;
       --border-strong: #000000;
@@ -559,17 +587,108 @@
       align-items: center;
       gap: 18px;
     }
+    @keyframes cgBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes cgLoadBar {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
     .splash-mascot {
-      width: 84px;
-      height: 84px;
+      width: 132px;
+      height: 132px;
       display: grid;
       place-items: center;
-      border-radius: 24px;
-      background: var(--accent-soft);
-      border: var(--border-w) solid var(--accent);
-      color: var(--accent);
+      animation: cgBob 1.3s ease-in-out infinite;
     }
-    html[data-theme="1998"] .splash-mascot { border-radius: 4px; box-shadow: 4px 4px 0 #000; border-color: #000; }
+    .splash-progress {
+      width: 100%;
+      max-width: 220px;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--border-color);
+      overflow: hidden;
+    }
+    .splash-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    .splash-screen:not(.hidden) .splash-progress-fill {
+      animation: cgLoadBar 1.4s linear forwards;
+    }
+    html[data-theme="1998"] .splash-progress {
+      border-radius: 0;
+      border: 1px solid #000000;
+      height: 8px;
+      background: #ffffff;
+    }
+
+    /* Operational dashboard styles for #/partner and #/courier */
+    .ops-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .ops-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .ops-kpi {
+      padding: 12px 14px;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ops-kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .ops-kpi-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+    .ops-items {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+    .ops-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .ops-item-row:last-child { border-bottom: none; }
+    .ops-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      color: var(--text-primary);
+    }
     .dish-fallback {
       width: 100%;
       height: 100%;
@@ -1293,24 +1412,50 @@
   </style>
 </head>
 <body>
-  <div class="splash-screen hidden" id="splash-screen" role="dialog" aria-modal="true" aria-label="Вітання ChillGo">
+  <div class="splash-screen hidden" id="splash-screen" role="dialog" aria-modal="true" aria-label="Завантаження ChillGo">
     <div class="splash-inner">
       <div class="splash-mascot" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="14" y="16" width="36" height="28" rx="9" />
-          <path d="M24 16v-3a8 8 0 0 1 16 0v3" />
-          <circle cx="26" cy="29" r="2.2" fill="currentColor" stroke="none" />
-          <circle cx="38" cy="29" r="2.2" fill="currentColor" stroke="none" />
-          <path d="M26 36c2 2.4 10 2.4 12 0" />
-          <path d="M18 50h12M38 50h8" />
+        <svg viewBox="0 0 120 120" width="128" height="128" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Open-face scooter helmet ears cutout & dome -->
+          <path d="M36 46L30 24L47 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+          <path d="M84 46L90 24L73 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+          <path d="M29 52C29 33 43 22 60 22C77 22 91 33 91 52L87 56H33L29 52Z" fill="var(--mc-helmet)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+          <!-- Raised visor reflection -->
+          <path d="M37 40C43 34 77 34 83 40L80 48C72 44 48 44 40 48L37 40Z" fill="var(--mc-visor)" fill-opacity="0.88" stroke="var(--mc-stroke)" stroke-width="2.2" />
+          <!-- Laid-back cat face -->
+          <ellipse cx="60" cy="59" rx="22" ry="17" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.6" />
+          <!-- Half-closed chill eyes -->
+          <path d="M47 57Q51 54 55 57" stroke="var(--mc-stroke)" stroke-width="2.6" />
+          <path d="M65 57Q69 54 73 57" stroke="var(--mc-stroke)" stroke-width="2.6" />
+          <!-- Whiskers -->
+          <path d="M34 60L42 61M35 65L42 64M86 60L78 61M85 65L78 64" stroke="var(--mc-stroke)" stroke-width="2" />
+          <!-- Nose & relaxed smile -->
+          <path d="M58 62H62L60 65L58 62Z" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="1.4" />
+          <path d="M55 68Q60 72 65 68" stroke="var(--mc-stroke)" stroke-width="2" />
+          <!-- Hoodie body & collar -->
+          <path d="M34 98C34 80 45 73 60 73C75 73 86 80 86 98V104H34V98Z" fill="var(--mc-hoodie)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+          <path d="M48 74C52 80 68 80 72 74" stroke="var(--mc-stroke)" stroke-width="2.4" />
+          <path d="M54 80V88M66 80V88" stroke="var(--mc-visor)" stroke-width="2.2" />
+          <!-- Warm delivery bag held in front -->
+          <rect x="40" y="84" width="40" height="24" rx="5" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="2.6" />
+          <path d="M50 84V79C50 76 70 76 70 79V84" stroke="var(--mc-stroke)" stroke-width="2.4" />
+          <path d="M53 96H67" stroke="#ffffff" stroke-width="2.4" />
+          <!-- Subtle warm steam curls -->
+          <path d="M54 74C53 71 55 70 54 67" stroke="var(--mc-bag)" stroke-width="1.8" opacity="0.65" />
+          <path d="M66 74C65 71 67 70 66 67" stroke="var(--mc-bag)" stroke-width="1.8" opacity="0.65" />
+          <!-- Cat paws gripping bag -->
+          <circle cx="41" cy="95" r="5" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.2" />
+          <circle cx="79" cy="95" r="5" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.2" />
         </svg>
       </div>
       <div>
-        <h1 style="margin:0;font-family:var(--font-display);font-size:32px;font-weight:900;letter-spacing:-0.03em;">ChillGo</h1>
-        <p class="muted" style="margin:8px 0 0;font-size:15px;">Без поспіху і без 30% комісії</p>
+        <h1 style="margin:0;font-family:var(--font-display);font-size:30px;font-weight:900;letter-spacing:-0.03em;">ChillGo</h1>
+        <p class="muted" style="margin:6px 0 0;font-size:14px;">Без поспіху і без 30% комісії</p>
       </div>
-      <button class="btn btn-primary" id="btn-splash-go" type="button" style="width:100%;padding:14px 20px;font-size:15px;">Давай замовляти</button>
-      <button class="btn btn-ghost btn-sm" id="btn-splash-skip" type="button" style="border:none;background:transparent;">Пропустити</button>
+      <div class="splash-progress" role="progressbar" aria-label="Завантаження">
+        <div class="splash-progress-fill"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btn-splash-skip" type="button" style="border:none;background:transparent;color:var(--text-muted);">Пропустити</button>
     </div>
   </div>
 
@@ -1976,6 +2121,7 @@
       const order = {
         id,
         num: Math.floor(1000 + Math.random() * 9000),
+        createdAt: Date.now(),
         status: initialStatus,
         venueStatus: initialStatus === 'courier_waiting' ? 'accepted' : 'pending',
         courierStatus: initialStatus === 'courier_waiting' ? 'courier_waiting' : 'unassigned',
@@ -2837,8 +2983,23 @@
       bindGameHub();
     }
 
+    function orderTs(o) {
+      if (o.createdAt) return Number(o.createdAt);
+      const parsed = Number(String(o.id || '').split('_')[1]);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : Date.now();
+    }
+    function formatElapsed(ts) {
+      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
     function renderPartner() {
       const pendingCount = state.orders.filter((o) => o.venueStatus === 'pending').length;
+      const prepCount = state.orders.filter((o) => o.venueStatus === 'accepted' || o.venueStatus === 'preparing').length;
+      const readyCount = state.orders.filter((o) => o.venueStatus === 'ready').length;
+      const queueSum = state.orders.filter((o) => o.status !== 'delivered').reduce((a, o) => a + (o.sub || 0), 0);
       const vLabels = { pending: 'Нове', accepted: 'Прийнято', preparing: 'Готується', ready: 'Готово до видачі' };
       app.innerHTML = `
         <div class="row-between flex-wrap">
@@ -2847,11 +3008,19 @@
         </div>
         <section class="card">
           <div class="winbar"><span>PARTNER_KITCHEN.EXE</span><span>[#/partner]</span></div>
-          <div style="padding:18px;display:flex;align-items:center;gap:12px;">
-            <span class="stat-icon">${ICONS.store}</span>
-            <div>
-              <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Кабінет партнера</h1>
-              <p class="muted">Приймання замовлень, приготування та видача кур’єру</p>
+          <div style="padding:18px;" class="stack-md">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="stat-icon">${ICONS.store}</span>
+              <div>
+                <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Кабінет партнера</h1>
+                <p class="muted">Операційна черга кухні: приймання, приготування та видача кур’єру</p>
+              </div>
+            </div>
+            <div class="ops-kpi-grid">
+              <div class="ops-kpi"><span class="ops-kpi-label">Нові</span><span class="ops-kpi-val">${pendingCount}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">В роботі</span><span class="ops-kpi-val">${prepCount}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">Готові</span><span class="ops-kpi-val">${readyCount}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">Сума черги</span><span class="ops-kpi-val">${queueSum} ₴</span></div>
             </div>
           </div>
         </section>
@@ -2861,7 +3030,9 @@
             <b>Поки немає активних замовлень</b>
             <p class="muted">Оформіть замовлення на вітрині клієнта (#/).</p>
           </section>
-        ` : state.orders.map((o) => `
+        ` : state.orders.map((o) => {
+          const ts = orderTs(o);
+          return `
           <article class="card">
             <div class="winbar"><span>ORDER_#${o.num}</span><span>${(o.venueStatus || 'pending').toUpperCase()}</span></div>
             <div style="padding:16px;" class="stack-sm">
@@ -2870,12 +3041,15 @@
                   <div style="font-weight:800;font-size:15px;">Замовлення №${o.num} — ${o.venueName}</div>
                   <div class="muted" style="font-size:12.5px;">${o.customer.name}, ${o.customer.phone}</div>
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="ops-timer" data-timer-start="${ts}">${ICONS.clock}<span>${formatElapsed(ts)}</span></span>
                   <span class="badge ${o.venueStatus === 'ready' ? 'badge-success' : o.venueStatus === 'pending' ? 'badge-warn' : 'badge-accent'}">${vLabels[o.venueStatus] || 'Нове'}</span>
                   <b class="mono" style="font-size:16px;">${o.sub} ₴</b>
                 </div>
               </div>
-              <div style="font-size:13px;">${o.items.map((it) => `${it.name} × ${it.qty}`).join(', ')}</div>
+              <div class="ops-items">
+                ${o.items.map((it) => `<div class="ops-item-row"><span>${it.name} × ${it.qty}</span><b class="mono">${it.line} ₴</b></div>`).join('')}
+              </div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
                 <button class="btn btn-sm ${o.venueStatus === 'pending' ? 'btn-primary' : 'btn-ghost'}" data-va="${o.id}" ${o.venueStatus !== 'pending' ? 'disabled' : ''} type="button">Прийняти замовлення</button>
                 <button class="btn btn-sm ${o.venueStatus === 'accepted' ? 'btn-primary' : 'btn-ghost'}" data-vp="${o.id}" ${o.venueStatus !== 'accepted' ? 'disabled' : ''} type="button">${ICONS.flame}<span>Готується</span></button>
@@ -2883,8 +3057,8 @@
                 <a class="btn btn-ghost btn-sm" href="${mapsDir(o.venueAddr, o.customer.address)}" target="_blank" rel="noopener">${ICONS.nav}<span>Карта</span></a>
               </div>
             </div>
-          </article>
-        `).join('')}
+          </article>`;
+        }).join('')}
       `;
       $('v-back').onclick = () => navigate('#/');
       app.querySelectorAll('[data-va]').forEach((b) => b.onclick = () => updateOrder(b.dataset.va, { venueStatus: 'accepted' }, 'Замовлення прийнято закладом'));
@@ -2894,6 +3068,10 @@
 
     function renderCourier() {
       const active = state.orders.filter((o) => o.status !== 'delivered');
+      const waitingCount = active.filter((o) => o.status === 'courier_waiting').length;
+      const transitCount = active.filter((o) => o.status === 'on_the_way').length;
+      const doneCount = state.orders.filter((o) => o.status === 'delivered').length;
+      const earned = doneCount * DELIVERY_FEE;
       app.innerHTML = `
         <div class="row-between flex-wrap">
           <button class="btn btn-ghost btn-sm" id="c-back" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
@@ -2901,11 +3079,19 @@
         </div>
         <section class="card">
           <div class="winbar"><span>COURIER_APP.EXE</span><span>[#/courier]</span></div>
-          <div style="padding:18px;display:flex;align-items:center;gap:12px;">
-            <span class="stat-icon">${ICONS.bike}</span>
-            <div>
-              <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Кабінет кур’єра</h1>
-              <p class="muted">100% оплати за доставку йде кур’єру</p>
+          <div style="padding:18px;" class="stack-md">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="stat-icon">${ICONS.bike}</span>
+              <div>
+                <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Кабінет кур’єра</h1>
+                <p class="muted">Операційна панель доставки: 100% оплати за доставку йде кур’єру</p>
+              </div>
+            </div>
+            <div class="ops-kpi-grid">
+              <div class="ops-kpi"><span class="ops-kpi-label">В черзі</span><span class="ops-kpi-val">${active.length - waitingCount - transitCount}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">В закладі</span><span class="ops-kpi-val">${waitingCount}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">У дорозі</span><span class="ops-kpi-val">${transitCount}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">Заробіток</span><span class="ops-kpi-val">${earned} ₴</span></div>
             </div>
           </div>
         </section>
@@ -2915,7 +3101,9 @@
             <b>Вільних доставок поки немає</b>
             <p class="muted">Оформіть замовлення на вітрині клієнта (#/).</p>
           </section>
-        ` : active.map((o) => `
+        ` : active.map((o) => {
+          const ts = orderTs(o);
+          return `
           <div class="stack-sm">
             <article class="card">
               <div class="winbar"><span>DELIVERY_#${o.num}</span><span>+${DELIVERY_FEE} UAH</span></div>
@@ -2926,7 +3114,13 @@
                     <div class="muted" style="font-size:12.5px;margin-top:4px;display:flex;align-items:center;gap:6px;">${ICONS.pin}<span><b>Забрати:</b> ${o.venueName} (${o.venueAddr})</span></div>
                     <div class="muted" style="font-size:12.5px;margin-top:3px;display:flex;align-items:center;gap:6px;">${ICONS.nav}<span><b>Доставити:</b> ${o.customer.address}</span></div>
                   </div>
-                  <b class="mono" style="color:var(--success);font-size:16px;">+${DELIVERY_FEE} ₴</b>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="ops-timer" data-timer-start="${ts}">${ICONS.clock}<span>${formatElapsed(ts)}</span></span>
+                    <b class="mono" style="color:var(--success);font-size:16px;">+${DELIVERY_FEE} ₴</b>
+                  </div>
+                </div>
+                <div class="ops-items">
+                  ${o.items.map((it) => `<div class="ops-item-row"><span>${it.name} × ${it.qty}</span><span class="muted mono">${it.line} ₴</span></div>`).join('')}
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
                   ${o.courierStatus === 'unassigned' ? `<button class="btn btn-primary btn-sm" data-ct="${o.id}" type="button">Прийняти доставку</button>` : ''}
@@ -2938,8 +3132,8 @@
               </div>
             </article>
             ${o.status === 'courier_waiting' ? renderGameHub(o, 'courier') : ''}
-          </div>
-        `).join('')}
+          </div>`;
+        }).join('')}
       `;
       $('c-back').onclick = () => navigate('#/');
       app.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => updateOrder(b.dataset.ct, { courierStatus: 'assigned' }, 'Доставку прийнято'));
@@ -3044,11 +3238,17 @@
     try {
       if (state.role === 'client' && !sessionStorage.getItem(SPLASH_KEY)) {
         $('splash-screen').classList.remove('hidden');
-        const splashTimer = setTimeout(hideSplash, 4500);
-        $('btn-splash-go').onclick = () => { clearTimeout(splashTimer); hideSplash(); };
+        const splashTimer = setTimeout(hideSplash, 1400);
         $('btn-splash-skip').onclick = () => { clearTimeout(splashTimer); hideSplash(); };
       }
     } catch {}
+
+    setInterval(() => {
+      document.querySelectorAll('[data-timer-start]').forEach((el) => {
+        const span = el.querySelector('span');
+        if (span) span.textContent = formatElapsed(Number(el.dataset.timerStart));
+      });
+    }, 1000);
 
     $('btn-home').onclick = (e) => { e.preventDefault(); navigate('#/'); };
     $('btn-addr-pill').onclick = openAddrModal;
