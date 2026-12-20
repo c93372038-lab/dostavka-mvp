@@ -691,14 +691,54 @@
     .banner-warn { background: var(--warning-soft); border-color: var(--warning); }
     .banner-ok { background: var(--success-soft); border-color: var(--success); }
 
-    /* Shift Battle 3D card flip reveal (GPU-only, explicit anti-collapse sizing) */
+    /* Shift Battle 3D card flip reveal + deal animation (GPU-only, anti-collapse) */
+    .sb-arena-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .sb-deck-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .sb-deck-stack {
+      position: relative;
+      width: 34px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .sb-deck-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 5px;
+      border: var(--border-w) solid var(--border-strong);
+      background: var(--bg-surface-strong);
+      box-shadow: var(--shadow-card);
+    }
+    .sb-deck-layer:nth-child(1) { transform: translate(-4px, -2px) rotate(-6deg); opacity: 0.55; }
+    .sb-deck-layer:nth-child(2) { transform: translate(-2px, -1px) rotate(-2deg); opacity: 0.78; }
+    .sb-deck-layer:nth-child(3) {
+      display: grid;
+      place-items: center;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
     .sb-arena {
       display: flex;
       justify-content: center;
       align-items: stretch;
       gap: 16px;
       width: 100%;
-      margin: 6px auto;
+      margin: 2px auto;
     }
     .sb-flip-scene {
       perspective: 760px;
@@ -707,12 +747,30 @@
       aspect-ratio: 3 / 4;
       flex-shrink: 0;
     }
+    @keyframes sbDealLeft {
+      0% { opacity: 0; transform: translate(32px, -46px) scale(0.72) rotate(-8deg); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+    }
+    @keyframes sbDealRight {
+      0% { opacity: 0; transform: translate(-32px, -46px) scale(0.72) rotate(8deg); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+    }
+    .sb-flip-scene.is-dealing-left { animation: sbDealLeft 300ms var(--ease-snappy) both; }
+    .sb-flip-scene.is-dealing-right { animation: sbDealRight 300ms var(--ease-snappy) both; }
     .sb-flip-card {
       position: relative; width: 100%; height: 100%;
       transform-style: preserve-3d;
-      transition: transform 420ms var(--ease-snappy);
+      transition: transform 420ms var(--ease-snappy) 180ms;
     }
     .sb-flip-card.is-flipped { transform: rotateY(180deg); }
+    @keyframes sbFlipReveal {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(180deg); }
+    }
+    .sb-flip-scene.is-dealing-left .sb-flip-card.is-flipped,
+    .sb-flip-scene.is-dealing-right .sb-flip-card.is-flipped {
+      animation: sbFlipReveal 420ms var(--ease-snappy) 240ms both;
+    }
     .sb-card-face {
       position: absolute; inset: 0;
       backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -724,6 +782,40 @@
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       text-align: center;
       overflow: hidden;
+    }
+    @keyframes sbDebuffPulse {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.18); }
+    }
+    .sb-pow-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sb-pow-old {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      font-weight: 700;
+    }
+    .sb-pow-arrow { color: var(--text-muted); font-size: 10px; }
+    .sb-pow.debuff {
+      background: var(--danger);
+      color: #ffffff;
+      animation: sbDebuffPulse 480ms ease-in-out 560ms 2;
+    }
+    .sb-cancel-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      letter-spacing: 0.04em;
     }
     .game-picker-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 520px) { .game-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -763,6 +855,80 @@
     .sb-pow { font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 3px; background: var(--accent); color: var(--text-on-accent); }
     .sb-pow.sec { background: var(--accent-2); color: #09090b; }
     html[data-theme="1998"] .sb-pow { background: #000000; color: #fde047; }
+
+    /* Route Duel 5x6 city grid */
+    .rd-board-wrap {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .rd-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      max-width: 340px;
+      padding: 10px;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+    }
+    html[data-theme="1998"] .rd-grid {
+      background: #e6e3d5;
+      border: 2px solid #000000;
+      box-shadow: 3px 3px 0 #000000;
+    }
+    .rd-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      transition: transform 140ms var(--ease-snappy), border-color 140ms ease, background 140ms ease;
+    }
+    html[data-theme="1998"] .rd-cell { border-radius: 2px; border: 1.5px solid #000000; background: #ffffff; }
+    .rd-cell:hover:not(:disabled) { border-color: var(--accent); transform: scale(1.04); }
+    .rd-cell:disabled { cursor: default; }
+    .rd-cell.rd-valid-move {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rd-cell.rd-valid-block:hover:not(:disabled) {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.14);
+    }
+    .rd-cell.rd-target {
+      border-color: #f97316;
+      background: rgba(249, 115, 22, 0.14);
+    }
+    .rd-cell.rd-blocked {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: #ef4444;
+    }
+    html[data-theme="1998"] .rd-cell.rd-blocked { background: #fecaca; border-color: #000000; }
+    .rd-cell.rd-client {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rd-cell.rd-courier {
+      border-color: var(--accent-2);
+      background: rgba(255, 77, 0, 0.14);
+    }
+    .rd-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 14px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .rd-legend-item { display: inline-flex; align-items: center; gap: 5px; }
 
     .demo-item {
       padding: 12px;
@@ -1057,18 +1223,166 @@
     function resolveRound(cId, kId, roundNum) {
       const c = getCard(cId), k = getCard(kId);
       let cp = c.power, kp = k.power;
+      let clientCanceled = false, courierCanceled = false;
       if (c.id === 'rain') kp = Math.max(0, kp - 2);
       if (k.id === 'rain') cp = Math.max(0, cp - 2);
       let winner = 'draw', reason = 'Однакова сила карт';
       if (c.id === 'green_wave' && k.id === 'traffic_jam') { winner = 'client'; reason = '«Зелена хвиля» об’їхала «Затор у центрі»'; }
       else if (k.id === 'green_wave' && c.id === 'traffic_jam') { winner = 'courier'; reason = '«Зелена хвиля» об’їхала «Затор у центрі»'; }
-      else if (c.id === 'traffic_jam' && k.power >= 4) { winner = 'client'; reason = `«Затор у центрі» скасував «${k.name}»`; }
-      else if (k.id === 'traffic_jam' && c.power >= 4) { winner = 'courier'; reason = `«Затор у центрі» скасував «${c.name}»`; }
+      else if (c.id === 'traffic_jam' && k.power >= 4) { courierCanceled = true; kp = 0; winner = 'client'; reason = `«Затор у центрі» скасував «${k.name}»`; }
+      else if (k.id === 'traffic_jam' && c.power >= 4) { clientCanceled = true; cp = 0; winner = 'courier'; reason = `«Затор у центрі» скасував «${c.name}»`; }
       else if (cp > kp) { winner = 'client'; reason = `Вища сила: ${cp} проти ${kp}`; }
       else if (kp > cp) { winner = 'courier'; reason = `Вища сила: ${kp} проти ${cp}`; }
       else if (c.id === 'generous_tip' && k.id !== 'generous_tip') { winner = 'client'; reason = '«Щедрі чайові» виграють нічию'; }
       else if (k.id === 'generous_tip' && c.id !== 'generous_tip') { winner = 'courier'; reason = '«Щедрі чайові» виграють нічию'; }
-      return { round: roundNum, clientCardId: c.id, courierCardId: k.id, clientPower: cp, courierPower: kp, winner, reason };
+      return {
+        round: roundNum,
+        clientCardId: c.id, courierCardId: k.id,
+        clientRawPower: c.power, courierRawPower: k.power,
+        clientPower: cp, courierPower: kp,
+        clientCanceled, courierCanceled,
+        winner, reason,
+      };
+    }
+
+    // Route Duel (5x6 city grid with BFS path validation + smart bot AI)
+    const RD_COLS = 5;
+    const RD_ROWS = 6;
+    const RD_TARGET = { x: 2, y: 2 };
+    const RD_MAX_BLOCKS = 3;
+    const rdKey = (x, y) => `${x},${y}`;
+    const createRouteState = (mode = 'bot') => ({
+      game: 'route_duel',
+      mode,
+      turn: 'client',
+      action: 'move',
+      clientPos: { x: 2, y: 5 },
+      courierPos: { x: 2, y: 0 },
+      blocked: [],
+      blocksLeft: { client: RD_MAX_BLOCKS, courier: RD_MAX_BLOCKS },
+      winner: null,
+      moves: 0,
+      notice: '',
+    });
+
+    function rdNeighbors(p) {
+      return [
+        { x: p.x + 1, y: p.y },
+        { x: p.x - 1, y: p.y },
+        { x: p.x, y: p.y + 1 },
+        { x: p.x, y: p.y - 1 },
+      ].filter((n) => n.x >= 0 && n.x < RD_COLS && n.y >= 0 && n.y < RD_ROWS);
+    }
+
+    function rdShortestPath(start, target, blockedArr) {
+      const blocked = new Set(blockedArr);
+      const q = [[start]];
+      const seen = new Set([rdKey(start.x, start.y)]);
+      while (q.length) {
+        const path = q.shift();
+        const cur = path[path.length - 1];
+        if (cur.x === target.x && cur.y === target.y) return path;
+        for (const n of rdNeighbors(cur)) {
+          const k = rdKey(n.x, n.y);
+          if (seen.has(k) || blocked.has(k)) continue;
+          seen.add(k);
+          q.push([...path, n]);
+        }
+      }
+      return null;
+    }
+
+    function rdCanPlaceBlock(r, x, y) {
+      if (x === RD_TARGET.x && y === RD_TARGET.y) return false;
+      if (x === r.clientPos.x && y === r.clientPos.y) return false;
+      if (x === r.courierPos.x && y === r.courierPos.y) return false;
+      const k = rdKey(x, y);
+      if (r.blocked.includes(k)) return false;
+      const nextBlocked = [...r.blocked, k];
+      return Boolean(rdShortestPath(r.clientPos, RD_TARGET, nextBlocked)) &&
+        Boolean(rdShortestPath(r.courierPos, RD_TARGET, nextBlocked));
+    }
+
+    function rdApplyMove(r, role, x, y) {
+      const pos = role === 'client' ? r.clientPos : r.courierPos;
+      const other = role === 'client' ? r.courierPos : r.clientPos;
+      if (Math.abs(pos.x - x) + Math.abs(pos.y - y) !== 1) return null;
+      if (r.blocked.includes(rdKey(x, y))) return null;
+      const isTarget = x === RD_TARGET.x && y === RD_TARGET.y;
+      if (!isTarget && other.x === x && other.y === y) return null;
+      const next = {
+        ...r,
+        [role === 'client' ? 'clientPos' : 'courierPos']: { x, y },
+        turn: role === 'client' ? 'courier' : 'client',
+        moves: (r.moves || 0) + 1,
+        winner: isTarget ? role : null,
+        notice: isTarget ? (role === 'client' ? 'Ви першим дісталися гарячого замовлення!' : "Кур'єр першим дістався замовлення!") : '',
+      };
+      return next;
+    }
+
+    function rdApplyBlock(r, role, x, y) {
+      if ((r.blocksLeft?.[role] || 0) <= 0) return { error: 'У вас більше немає перешкод.' };
+      if (x === RD_TARGET.x && y === RD_TARGET.y) return { error: 'Не можна блокувати саме замовлення.' };
+      if ((x === r.clientPos.x && y === r.clientPos.y) || (x === r.courierPos.x && y === r.courierPos.y)) {
+        return { error: 'Клітинка зайнята гравцем.' };
+      }
+      const k = rdKey(x, y);
+      if (r.blocked.includes(k)) return { error: 'Тут уже стоїть перешкода.' };
+      if (!rdCanPlaceBlock(r, x, y)) {
+        return { error: 'Неможливо повністю перекрити шлях до замовлення.' };
+      }
+      return {
+        state: {
+          ...r,
+          blocked: [...r.blocked, k],
+          blocksLeft: { ...r.blocksLeft, [role]: r.blocksLeft[role] - 1 },
+          turn: role === 'client' ? 'courier' : 'client',
+          moves: (r.moves || 0) + 1,
+          notice: role === 'client' ? 'Ви поставили перешкоду на маршруті.' : "Бот-кур'єр поставив перешкоду!",
+        },
+      };
+    }
+
+    function rdBotStep(r) {
+      if (r.winner || r.turn !== 'courier') return r;
+      const myPath = rdShortestPath(r.courierPos, RD_TARGET, r.blocked);
+      const oppPath = rdShortestPath(r.clientPos, RD_TARGET, r.blocked);
+      const myDist = myPath ? myPath.length - 1 : 99;
+      const oppDist = oppPath ? oppPath.length - 1 : 99;
+
+      // 1. Instant winning move
+      if (myDist === 1 && myPath[1]) {
+        const winMove = rdApplyMove(r, 'courier', myPath[1].x, myPath[1].y);
+        if (winMove) return winMove;
+      }
+
+      // 2. Smart blocking if client is close or ahead
+      if (r.blocksLeft.courier > 0 && oppPath && oppPath.length > 2 && oppDist <= myDist) {
+        const cand = oppPath[1];
+        if (rdCanPlaceBlock(r, cand.x, cand.y)) {
+          const nextBlocked = [...r.blocked, rdKey(cand.x, cand.y)];
+          const newOppDist = (rdShortestPath(r.clientPos, RD_TARGET, nextBlocked)?.length || 100) - 1;
+          const newMyDist = (rdShortestPath(r.courierPos, RD_TARGET, nextBlocked)?.length || 100) - 1;
+          if (newOppDist > oppDist && newMyDist <= myDist + 1) {
+            const br = rdApplyBlock(r, 'courier', cand.x, cand.y);
+            if (br.state) return br.state;
+          }
+        }
+      }
+
+      // 3. Move along BFS shortest path
+      if (myPath && myPath[1]) {
+        const mv = rdApplyMove(r, 'courier', myPath[1].x, myPath[1].y);
+        if (mv) return mv;
+      }
+
+      // 4. Fallback orthogonal move
+      for (const n of rdNeighbors(r.courierPos)) {
+        const mv = rdApplyMove(r, 'courier', n.x, n.y);
+        if (mv) return mv;
+      }
+      return { ...r, turn: 'client' };
     }
 
     function loadTheme() {
@@ -1205,6 +1519,7 @@
         customer, items, sub, fee: DELIVERY_FEE, total: sub + DELIVERY_FEE,
         saved: Math.max(0, agg - sub),
         gameState: createBattleState('bot'),
+        routeState: createRouteState('bot'),
       };
       state.orders.unshift(order);
       state.activeOrderId = id;
@@ -1214,23 +1529,29 @@
       render();
     }
 
-    function renderFlipCard(card, revealed, label, effPow, isWin) {
+    function renderFlipCard(card, revealed, label, modInfo, isWin, dealSide) {
+      const hasMod = Boolean(revealed && modInfo && (modInfo.canceled || (modInfo.eff !== undefined && modInfo.raw !== undefined && modInfo.eff < modInfo.raw)));
+      const dealClass = revealed && dealSide ? (dealSide === 'left' ? 'is-dealing-left' : 'is-dealing-right') : '';
+      const powHtml = hasMod
+        ? `<span class="sb-pow-change"><s class="sb-pow-old">${modInfo.raw}</s><span class="sb-pow-arrow">→</span><span class="sb-pow debuff">${modInfo.eff}</span></span>`
+        : `<span class="sb-pow ${card?.sec ? 'sec' : ''}">${modInfo?.eff !== undefined ? modInfo.eff : (card?.power ?? '')}</span>`;
       return `
-        <div class="sb-flip-scene">
+        <div class="sb-flip-scene ${dealClass}">
           <div class="sb-flip-card ${revealed ? 'is-flipped' : ''}">
             <div class="sb-card-face sb-card-back">
               ${ICONS.eyeOff}
               <span style="font-size:11px;font-weight:700;text-transform:uppercase;">${label}</span>
               <span style="font-size:10px;color:var(--text-muted);">${card ? 'Обрано' : 'Очікування'}</span>
             </div>
-            <div class="sb-card-face sb-card-front ${isWin ? 'sb-card-win' : ''}" style="border-color:${isWin ? 'var(--accent)' : card?.sec ? 'var(--accent-2)' : 'var(--border-color)'};">
+            <div class="sb-card-face sb-card-front ${isWin ? 'sb-card-win' : ''}" style="border-color:${isWin ? 'var(--accent)' : hasMod ? 'var(--danger)' : card?.sec ? 'var(--accent-2)' : 'var(--border-color)'};">
               <div class="row-between" style="width:100%;">
                 <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">${label}</span>
-                <span class="sb-pow ${card?.sec ? 'sec' : ''}">${effPow !== undefined ? effPow : (card?.power ?? '')}</span>
+                ${powHtml}
               </div>
               <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                <span style="color:${card?.sec ? 'var(--accent-2)' : 'var(--accent)'};">${card ? ICONS[card.icon] : ICONS.eyeOff}</span>
+                <span style="color:${hasMod ? 'var(--danger)' : card?.sec ? 'var(--accent-2)' : 'var(--accent)'};">${card ? ICONS[card.icon] : ICONS.eyeOff}</span>
                 <b style="font-size:12px;line-height:1.2;">${card?.name || ''}</b>
+                ${modInfo?.canceled ? '<span class="sb-cancel-tag">СКАСОВАНО</span>' : ''}
               </div>
               <span style="font-size:10px;color:var(--text-secondary);line-height:1.2;">${card?.ability || ''}</span>
             </div>
@@ -1239,32 +1560,67 @@
       `;
     }
 
-    function routeMapSvg() {
-      const th = document.documentElement.getAttribute('data-theme');
-      const is1998 = th === '1998';
-      const isLight = th === 'light';
-      const isDark = th === 'dark';
-      const road = is1998 ? '#111111' : isLight ? 'rgba(17,17,17,0.22)' : 'rgba(255,255,255,0.22)';
-      const route = is1998 ? '#0050b3' : isLight ? '#0d9488' : isDark ? '#2dd4bf' : '#b8ff00';
-      const block = is1998 ? '#c2410c' : '#ff4d00';
-      const bg = is1998 ? '#e6e3d5' : isLight ? '#f5f5f7' : isDark ? '#18181b' : '#0c0c0f';
-      return `
-        <svg viewBox="0 0 180 86" style="width:100%;height:88px;display:block;" fill="none" aria-hidden="true">
-          <rect x="0" y="0" width="180" height="86" rx="4" fill="${bg}" />
-          <path d="M16 66H164M16 42H164M16 18H164M50 10V76M96 10V76M140 10V76" stroke="${road}" stroke-width="1.2" stroke-dasharray="3 4" />
-          <path d="M24 66L50 66L50 42L96 42L96 18L154 18" stroke="${route}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="24" cy="66" r="5" fill="${route}" />
-          <circle cx="154" cy="18" r="5" fill="${route}" stroke="${bg}" stroke-width="2" />
-          <circle cx="96" cy="42" r="5.5" fill="${block}" />
-          <path d="M93.5 39.5L98.5 44.5M98.5 39.5L93.5 44.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
-      `;
+    function rdSvg(kind) {
+      if (kind === 'target') {
+        return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f97316" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-label="Гаряче замовлення"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M12 12c1.2 1.2 2 2.2 2 3.3a2 2 0 1 1-4 0c0-1.1.8-2.1 2-3.3Z" fill="#f97316" stroke="none"/></svg>';
+      }
+      if (kind === 'block') {
+        return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Перешкода"><rect x="3" y="6" width="18" height="9" rx="2" fill="rgba(239,68,68,0.18)"/><path d="M8 6l-2 9M16 6l-2 9M6 19v-4M18 19v-4"/></svg>';
+      }
+      if (kind === 'client') {
+        return '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Клієнт"><circle cx="12" cy="8" r="3.6" fill="var(--accent)" fill-opacity="0.22"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
+      }
+      if (kind === 'courier') {
+        return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--accent-2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-label="Кур’єр"><circle cx="6.5" cy="16.5" r="2.8"/><circle cx="17.5" cy="16.5" r="2.8"/><path d="M9.3 16.5h4.2l1.8-6.5h-4M14.5 10l2-2h2"/></svg>';
+      }
+      return '';
+    }
+
+    function renderRouteBoard(order, playerRole, unlocked) {
+      const r = order.routeState || createRouteState('bot');
+      const isMyTurn = unlocked && !r.winner && r.turn === playerRole;
+      const myPos = playerRole === 'client' ? r.clientPos : r.courierPos;
+      const otherPos = playerRole === 'client' ? r.courierPos : r.clientPos;
+      const blockedSet = new Set(r.blocked || []);
+      const curAction = r.action || 'move';
+      const cells = [];
+
+      for (let y = 0; y < RD_ROWS; y++) {
+        for (let x = 0; x < RD_COLS; x++) {
+          const isTarget = x === RD_TARGET.x && y === RD_TARGET.y;
+          const isClient = x === r.clientPos.x && y === r.clientPos.y;
+          const isCourier = x === r.courierPos.x && y === r.courierPos.y;
+          const isBlocked = blockedSet.has(rdKey(x, y));
+          const isAdj = Math.abs(myPos.x - x) + Math.abs(myPos.y - y) === 1;
+          const canMove = isMyTurn && curAction === 'move' && isAdj && !isBlocked && (isTarget || !(otherPos.x === x && otherPos.y === y));
+          const canBlock = isMyTurn && curAction === 'block' && (r.blocksLeft?.[playerRole] || 0) > 0 && !isTarget && !isClient && !isCourier && !isBlocked;
+          const cls = ['rd-cell'];
+          if (isTarget) cls.push('rd-target');
+          if (isBlocked) cls.push('rd-blocked');
+          if (isClient) cls.push('rd-client');
+          if (isCourier) cls.push('rd-courier');
+          if (canMove) cls.push('rd-valid-move');
+          if (canBlock) cls.push('rd-valid-block');
+
+          let inner = '';
+          if (isClient && isCourier) inner = rdSvg('target');
+          else if (isClient) inner = rdSvg('client');
+          else if (isCourier) inner = rdSvg('courier');
+          else if (isTarget) inner = rdSvg('target');
+          else if (isBlocked) inner = rdSvg('block');
+          else if (canMove) inner = '<span style="width:7px;height:7px;border-radius:9999px;background:var(--accent);opacity:0.7;"></span>';
+
+          cells.push(`<button type="button" class="${cls.join(' ')}" data-rdcell="${x},${y}" data-oid="${order.id}" data-role="${playerRole}" ${(canMove || canBlock) ? '' : 'disabled'} aria-label="Клітинка ${x + 1}, ${y + 1}">${inner}</button>`);
+        }
+      }
+      return `<div class="rd-board-wrap"><div class="rd-grid" role="grid" aria-label="Дуель маршрутів 5 на 6">${cells.join('')}</div></div>`;
     }
 
     function renderGameHub(order, playerRole) {
       const unlocked = order.status === 'courier_waiting';
       const view = state.gameView || 'invite'; // 'invite' | 'picker' | 'battle' | 'routes'
       const b = order.gameState || createBattleState('bot');
+      const r = order.routeState || createRouteState('bot');
       const oppRole = playerRole === 'client' ? 'courier' : 'client';
       const myPick = b.picks?.[playerRole] || null;
       const oppPick = b.picks?.[oppRole] || null;
@@ -1319,11 +1675,11 @@
                 <button class="card card-interactive" data-gview="routes" type="button" style="padding:15px;text-align:left;cursor:pointer;font-family:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;">
                   <div class="row-between" style="width:100%;">
                     <span class="stat-icon" style="color:var(--accent-2);">${ICONS.map}</span>
-                    <span class="badge">Скоро</span>
+                    <span class="badge badge-success">5×6</span>
                   </div>
                   <div>
                     <div style="font-weight:800;font-size:14.5px;">Дуель маршрутів</div>
-                    <div class="muted" style="font-size:12px;margin-top:2px;">Побудуй найшвидший міський маршрут</div>
+                    <div class="muted" style="font-size:12px;margin-top:2px;">Дістанься замовлення та блокуй шлях</div>
                   </div>
                 </button>
               </div>
@@ -1360,15 +1716,39 @@
 
                 ${showRules ? `
                   <ul class="rules-list">
-                    <li><b>Черга ходу:</b> обидва гравці одночасно обирають одну карту всліпу, після чого карти відкриваються.</li>
+                    <li><b>Черга ходу:</b> обидва гравці одночасно обирають одну карту всліпу, після чого карти роздаються і відкриваються.</li>
                     <li><b>Ефекти карт:</b> «Зелена хвиля» б’є «Затор у центрі», «Затор» скасовує карти із силою ≥ 4, «Злива» знімає 2 сили, «Щедрі чайові» виграють нічию.</li>
                     <li><b>Перемога:</b> перший, хто виграє 3 раунди, отримує бонус (безкоштовний соус або -10 грн).</li>
                   </ul>
                 ` : ''}
 
-                <div class="sb-arena">
-                  ${renderFlipCard(cCard, b.revealed && Boolean(cCard), 'Клієнт', b.revealed ? b.lastRound?.clientPower : undefined, b.revealed && b.lastRound?.winner === 'client')}
-                  ${renderFlipCard(kCard, b.revealed && Boolean(kCard), 'Кур’єр', b.revealed ? b.lastRound?.courierPower : undefined, b.revealed && b.lastRound?.winner === 'courier')}
+                <div class="sb-arena-wrap">
+                  <div class="sb-deck-row" aria-hidden="true">
+                    <div class="sb-deck-stack">
+                      <div class="sb-deck-layer"></div>
+                      <div class="sb-deck-layer"></div>
+                      <div class="sb-deck-layer">${ICONS.layers}</div>
+                    </div>
+                    <span>Колода (5 карт)</span>
+                  </div>
+                  <div class="sb-arena">
+                    ${renderFlipCard(
+                      cCard,
+                      b.revealed && Boolean(cCard),
+                      'Клієнт',
+                      b.revealed && b.lastRound ? { raw: b.lastRound.clientRawPower ?? cCard?.power, eff: b.lastRound.clientPower, canceled: Boolean(b.lastRound.clientCanceled) } : undefined,
+                      b.revealed && b.lastRound?.winner === 'client',
+                      'left'
+                    )}
+                    ${renderFlipCard(
+                      kCard,
+                      b.revealed && Boolean(kCard),
+                      'Кур’єр',
+                      b.revealed && b.lastRound ? { raw: b.lastRound.courierRawPower ?? kCard?.power, eff: b.lastRound.courierPower, canceled: Boolean(b.lastRound.courierCanceled) } : undefined,
+                      b.revealed && b.lastRound?.winner === 'courier',
+                      'right'
+                    )}
+                  </div>
                 </div>
 
                 ${b.revealed && b.lastRound ? `
@@ -1417,21 +1797,45 @@
                 ` : ''}
               </div>
             ` : `
-              <div class="stack-sm">
-                <div class="row-between">
-                  <span class="badge">Незабаром</span>
-                  <button class="btn btn-sm ${showRules ? 'btn-primary' : 'btn-ghost'}" data-toggle-rules="routes" type="button">${ICONS.help}<span>Правила</span></button>
+              <div class="stack-md">
+                <div class="row-between flex-wrap">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;" class="mono">
+                    <span class="badge">Клієнт: ${r.blocksLeft.client} бл.</span>
+                    <span class="badge">Кур’єр: ${r.blocksLeft.courier} бл.</span>
+                    <span class="badge">${r.winner ? 'Фінал' : (r.turn === playerRole ? 'Ваш хід' : 'Хід суперника')}</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <button class="btn btn-sm ${showRules ? 'btn-primary' : 'btn-ghost'}" data-toggle-rules="routes" type="button">${ICONS.help}<span>Правила</span></button>
+                    <button class="btn btn-sm ${r.mode === 'bot' ? 'btn-primary' : 'btn-ghost'}" data-rdmode="bot" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.bot}<span>Бот-кур’єр</span></button>
+                    <button class="btn btn-sm ${r.mode === 'pvp' ? 'btn-primary' : 'btn-ghost'}" data-rdmode="pvp" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.users}<span>1 на 1 (Демо)</span></button>
+                  </div>
                 </div>
+
                 ${showRules ? `
                   <ul class="rules-list">
-                    <li><b>Черга ходу:</b> гравці по черзі обирають сегменти вулиць від закладу до адреси.</li>
-                    <li><b>Блоки маршруту:</b> на мапі з’являються перекриття та затори, які потрібно об’їжджати.</li>
-                    <li><b>Перемога:</b> перемагає той, хто першим з’єднає старт і фініш із меншим часом шляху.</li>
+                    <li><b>Мета:</b> першим дістатися гарячого замовлення в центрі поля 5×6.</li>
+                    <li><b>Дія на хід:</b> оберіть «Рух» (1 клітинка по вертикалі/горизонталі) або «Перешкода» (до 3 блоків на гравця).</li>
+                    <li><b>Чесний маршрут:</b> перешкода не може повністю перекрити шлях до замовлення (перевіряється алгоритмом BFS).</li>
                   </ul>
                 ` : ''}
-                <div style="padding:12px;border-radius:var(--r-btn);border:var(--border-w) solid var(--border-color);background:var(--bg-surface-strong);" class="stack-sm">
-                  ${routeMapSvg()}
-                  <p class="muted" style="font-size:12.5px;text-align:center;">Наступне оновлення: інтерактивна дуель міських маршрутів з векторною мапою.</p>
+
+                <div class="row-between flex-wrap" style="gap:8px;">
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm ${(r.action || 'move') === 'move' ? 'btn-primary' : 'btn-ghost'}" data-rdact="move" data-oid="${order.id}" ${(!unlocked || r.winner) ? 'disabled' : ''} type="button">${ICONS.nav}<span>Рух</span></button>
+                    <button class="btn btn-sm ${r.action === 'block' ? 'btn-primary' : 'btn-ghost'}" data-rdact="block" data-oid="${order.id}" ${(!unlocked || r.winner || (r.blocksLeft?.[playerRole] || 0) <= 0) ? 'disabled' : ''} type="button">${ICONS.octagonAlert}<span>Перешкода (${r.blocksLeft?.[playerRole] || 0})</span></button>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" data-rdreset="${order.id}" type="button">${ICONS.refresh}<span>Нова партія</span></button>
+                </div>
+
+                ${r.notice ? `<div class="muted" style="font-size:12px;text-align:center;font-weight:600;color:${r.winner ? 'var(--success)' : 'var(--text-secondary)'};">${r.notice}</div>` : ''}
+
+                ${renderRouteBoard(order, playerRole, unlocked)}
+
+                <div class="rd-legend">
+                  <span class="rd-legend-item">${rdSvg('client')}<span>Клієнт</span></span>
+                  <span class="rd-legend-item">${rdSvg('courier')}<span>Кур’єр</span></span>
+                  <span class="rd-legend-item">${rdSvg('target')}<span>Замовлення</span></span>
+                  <span class="rd-legend-item">${rdSvg('block')}<span>Перешкода</span></span>
                 </div>
               </div>
             `}
@@ -1487,6 +1891,58 @@
             updateOrder(o.id, { gameState: { ...prev, picks: nextPicks, revealed: true, lastRound: res, scores, matchWinner, history: [res, ...(prev.history || [])].slice(0, 6) } });
           } else {
             updateOrder(o.id, { gameState: { ...prev, picks: nextPicks, revealed: false } });
+          }
+        };
+      });
+
+      // Route Duel bindings
+      app.querySelectorAll('[data-rdmode]').forEach((b) => {
+        b.onclick = () => updateOrder(b.dataset.oid, { routeState: createRouteState(b.dataset.rdmode) });
+      });
+      app.querySelectorAll('[data-rdreset]').forEach((b) => {
+        b.onclick = () => {
+          const o = state.orders.find((x) => x.id === b.dataset.rdreset);
+          if (!o) return;
+          updateOrder(o.id, { routeState: createRouteState(o.routeState?.mode || 'bot') });
+        };
+      });
+      app.querySelectorAll('[data-rdact]').forEach((b) => {
+        b.onclick = () => {
+          const o = state.orders.find((x) => x.id === b.dataset.oid);
+          if (!o || o.status !== 'courier_waiting') return;
+          const prev = o.routeState || createRouteState('bot');
+          updateOrder(o.id, { routeState: { ...prev, action: b.dataset.rdact, notice: '' } });
+        };
+      });
+      app.querySelectorAll('[data-rdcell]').forEach((b) => {
+        b.onclick = () => {
+          const o = state.orders.find((x) => x.id === b.dataset.oid);
+          const role = b.dataset.role;
+          if (!o || o.status !== 'courier_waiting') return;
+          const prev = o.routeState || createRouteState('bot');
+          if (prev.winner || prev.turn !== role) return;
+          const [x, y] = b.dataset.rdcell.split(',').map(Number);
+          let nextState = null;
+          if ((prev.action || 'move') === 'move') {
+            nextState = rdApplyMove(prev, role, x, y);
+            if (!nextState) return;
+          } else {
+            const br = rdApplyBlock(prev, role, x, y);
+            if (br.error) {
+              updateOrder(o.id, { routeState: { ...prev, notice: br.error } });
+              return;
+            }
+            nextState = { ...br.state, action: 'move' };
+          }
+          updateOrder(o.id, { routeState: nextState });
+          if (nextState.mode === 'bot' && !nextState.winner && nextState.turn === 'courier') {
+            setTimeout(() => {
+              const latest = state.orders.find((x) => x.id === o.id);
+              if (!latest || latest.status !== 'courier_waiting') return;
+              const lr = latest.routeState;
+              if (!lr || lr.winner || lr.turn !== 'courier') return;
+              updateOrder(o.id, { routeState: rdBotStep(lr) });
+            }, 260);
           }
         };
       });
