@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="uk" data-theme="future">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Своя Доставка — 3 зв’язані портали (Бета)</title>
+  <style>
+    :root, [data-theme="future"] {
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      --bg-canvas: #070b14;
+      --bg-surface: rgba(14, 21, 38, 0.8);
+      --bg-surface-strong: rgba(19, 29, 54, 0.95);
+      --bg-header: rgba(7, 11, 20, 0.9);
+      --text-primary: #eef4ff;
+      --text-secondary: #9fb0d0;
+      --text-muted: #6f82a8;
+      --text-on-accent: #050914;
+      --border-color: rgba(34, 211, 238, 0.28);
+      --border-strong: rgba(34, 211, 238, 0.65);
+      --border-w: 1px;
+      --r-card: 18px;
+      --r-btn: 12px;
+      --r-pill: 9999px;
+      --accent: #22d3ee;
+      --accent-2: #a855f7;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f43f5e;
+      --shadow-card: 0 12px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+      --shadow-btn: 0 0 18px rgba(34,211,238,0.28);
+      --blur: blur(12px);
+    }
+    [data-theme="retro"] {
+      --font-display: ui-monospace, 'Courier New', monospace;
+      --font-body: ui-monospace, 'Courier New', monospace;
+      --font-mono: ui-monospace, 'Courier New', monospace;
+      --bg-canvas: #dcd9c9;
+      --bg-surface: #eceae0;
+      --bg-surface-strong: #f8f7f1;
+      --bg-header: #c9c6b4;
+      --text-primary: #111111;
+      --text-secondary: #33332d;
+      --text-muted: #5a594e;
+      --text-on-accent: #ffffff;
+      --border-color: #111111;
+      --border-strong: #000000;
+      --border-w: 2px;
+      --r-card: 4px;
+      --r-btn: 3px;
+      --r-pill: 4px;
+      --accent: #0050b3;
+      --accent-2: #d9460f;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --shadow-card: 4px 4px 0px #000000;
+      --shadow-btn: 3px 3px 0px #000000;
+      --blur: none;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg-canvas); color: var(--text-primary); font-family: var(--font-body); line-height: 1.45; }
+    [data-theme="retro"] body { background-image: linear-gradient(to right, rgba(0,0,0,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.07) 1px, transparent 1px); background-size: 20px 20px; }
+
+    .aurora { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    [data-theme="future"] .aurora { display: block; }
+    .orb { position: absolute; border-radius: 999px; filter: blur(80px); opacity: 0.34; }
+    .orb1 { width: 420px; height: 420px; top: -120px; left: -80px; background: radial-gradient(circle, rgba(34,211,238,0.6), transparent 70%); }
+    .orb2 { width: 460px; height: 460px; bottom: -140px; right: -90px; background: radial-gradient(circle, rgba(168,85,247,0.55), transparent 70%); }
+
+    .winbar { display: none; align-items: center; justify-content: space-between; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; padding: 4px 10px; font-size: 11px; font-weight: 700; border-bottom: 2px solid #000; }
+    [data-theme="retro"] .winbar { display: flex; }
+
+    header { position: sticky; top: 0; z-index: 30; background: var(--bg-header); border-bottom: var(--border-w) solid var(--border-color); backdrop-filter: var(--blur); }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; background: none; border: none; color: inherit; cursor: pointer; padding: 0; text-align: left; }
+    .logo { width: 36px; height: 36px; display: grid; place-items: center; font-size: 19px; border-radius: var(--r-btn); border: var(--border-w) solid var(--border-strong); background: linear-gradient(135deg, #22d3ee, #a855f7); color: #050914; }
+    [data-theme="retro"] .logo { background: #0050b3; color: #fff; box-shadow: 2px 2px 0 #000; }
+    .brand-title { font-family: var(--font-display); font-weight: 800; font-size: 15px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--text-secondary); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer; border-radius: var(--r-btn); border: var(--border-w) solid var(--border-strong); font-family: inherit; text-decoration: none; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #22d3ee, #38bdf8 55%, #a855f7); color: #050914; box-shadow: var(--shadow-btn); border-color: rgba(255,255,255,0.25); }
+    [data-theme="retro"] .btn-primary { background: #0050b3; color: #fff; border: 2px solid #000; box-shadow: 2px 2px 0 #000; }
+    .btn-ghost { background: var(--bg-surface-strong); color: var(--text-primary); border-color: var(--border-color); }
+    [data-theme="retro"] .btn-ghost { box-shadow: 2px 2px 0 #000; }
+
+    .card { background: var(--bg-surface); border: var(--border-w) solid var(--border-color); border-radius: var(--r-card); box-shadow: var(--shadow-card); backdrop-filter: var(--blur); overflow: hidden; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: var(--r-pill); border: var(--border-w) solid var(--border-color); background: var(--bg-surface-strong); font-size: 11px; font-weight: 700; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-secondary); margin: 0; font-size: 13px; }
+
+    .role-bar { max-width: 980px; margin: 12px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 10; }
+    .role-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    main { position: relative; z-index: 1; padding: 16px 16px 96px; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+
+    .dish { padding: 13px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .dish-top { display: flex; gap: 10px; align-items: flex-start; }
+    .dish-ico { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; font-size: 24px; border-radius: var(--r-btn); border: var(--border-w) solid var(--border-color); background: var(--bg-surface-strong); }
+    .dish h3 { margin: 2px 0 3px; font-size: 14.5px; }
+    .dish p { margin: 0; font-size: 12px; color: var(--text-secondary); }
+    .dish-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: var(--border-w) solid var(--border-color); }
+    .saving { font-size: 11px; color: var(--success); font-weight: 700; display: block; }
+    .old-price { text-decoration: line-through; color: var(--text-muted); font-size: 12px; margin-left: 5px; }
+
+    .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .overlay.open { display: flex; }
+    .overlay.right { justify-content: flex-end; align-items: stretch; padding: 0; }
+    .drawer { width: 100%; max-width: 410px; height: 100%; background: var(--bg-canvas); border-left: var(--border-w) solid var(--border-strong); display: flex; flex-direction: column; }
+    .modal { width: 100%; max-width: 390px; }
+    .drawer-head { padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: var(--border-w) solid var(--border-color); background: var(--bg-header); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .input { width: 100%; padding: 8px 10px; border-radius: var(--r-btn); border: var(--border-w) solid var(--border-color); background: var(--bg-surface-strong); color: var(--text-primary); font-family: inherit; font-size: 13px; }
+    [data-theme="retro"] .input { background: #fff; color: #000; }
+    .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 3px; }
+    .err { font-size: 11.5px; color: var(--danger); margin-top: 2px; }
+
+    .banner { padding: 10px 12px; border-radius: var(--r-btn); border: var(--border-w) solid var(--border-color); font-size: 12.5px; }
+    .banner-warn { background: rgba(251,191,36,0.14); border-color: var(--warning); }
+    [data-theme="retro"] .banner-warn { background: #fef08a; border-color: #000; color: #000; }
+    .banner-ok { background: rgba(52,211,153,0.14); border-color: var(--success); }
+    [data-theme="retro"] .banner-ok { background: #bbf7d0; border-color: #000; color: #000; }
+
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .step { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; font-size: 11px; color: var(--text-muted); font-weight: 700; }
+    .dot { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r-pill); border: var(--border-w) solid var(--border-color); background: var(--bg-surface-strong); }
+    .step.done .dot { background: var(--success); color: #050914; }
+    .step.active .dot { background: var(--accent); color: var(--text-on-accent); box-shadow: var(--shadow-btn); }
+    .step.done, .step.active { color: var(--text-primary); }
+
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 260px; margin: 12px auto 4px; }
+    .board.locked { opacity: 0.4; filter: grayscale(1); pointer-events: none; }
+    .cell { aspect-ratio: 1/1; display: grid; place-items: center; font-size: 32px; font-weight: 900; font-family: var(--font-display); cursor: pointer; border-radius: var(--r-btn); border: var(--border-w) solid var(--border-color); background: var(--bg-surface-strong); color: var(--text-primary); }
+    .cell.win { background: rgba(34,211,238,0.22); border-color: var(--accent); }
+    .cell .x { color: var(--accent); }
+    .cell .o { color: var(--accent-2); }
+
+    .toast { position: fixed; top: 72px; right: 16px; z-index: 60; padding: 10px 14px; border-radius: var(--r-btn); border: var(--border-w) solid var(--accent); background: var(--bg-surface-strong); box-shadow: var(--shadow-card); font-size: 12.5px; font-weight: 700; display: none; }
+    .toast.show { display: block; }
+    footer { text-align: center; font-size: 11.5px; color: var(--text-muted); padding: 10px 16px 28px; position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <div class="aurora"><div class="orb orb1"></div><div class="orb orb2"></div></div>
+
+  <header>
+    <div class="winbar"><span>C:\SVOYA_DOSTAVKA\3_PORTALS_LIVE.EXE</span><span>[SYNC ON]</span></div>
+    <div class="container nav">
+      <button class="brand" id="btn-brand" type="button">
+        <div class="logo">🛵</div>
+        <div>
+          <div class="brand-title">Своя Доставка</div>
+          <div class="brand-sub">3 зв’язані портали · 0% комісії</div>
+        </div>
+      </button>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-ghost" id="btn-theme" type="button">2099 → 1998</button>
+        <button class="btn btn-primary" id="btn-cart" type="button">Кошик <span class="badge mono" id="cart-count" style="padding:0 6px;">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="role-bar" aria-label="Три силки">
+    <div class="role-group">
+      <button class="btn btn-primary" id="nav-client" type="button">👤 Клієнт</button>
+      <button class="btn btn-ghost" id="nav-venue" type="button">🏪 Заклад <span class="badge mono" id="badge-venue" style="display:none;">0</span></button>
+      <button class="btn btn-ghost" id="nav-courier" type="button">🛵 Кур’єр <span class="badge mono" id="badge-courier" style="display:none;">0</span></button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="btn btn-ghost" id="btn-auth" type="button">🛡️ Верифікація клієнта</button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <main id="app"></main>
+  <footer>Своя Доставка · Спільний стан (Клієнт ↔ Заклад ↔ Кур’єр) · Реальні маршрути Google Maps</footer>
+
+  <!-- Cart Drawer -->
+  <div class="overlay right" id="cart-overlay">
+    <aside class="drawer">
+      <div class="winbar"><span>CHECKOUT.EXE</span><span id="close-cart-x" style="cursor:pointer;">[×]</span></div>
+      <div class="drawer-head">
+        <div><b>Ваше замовлення</b><div class="muted" style="font-size:11.5px;">Після оформлення воно миттєво прилетить у «Заклад» і «Кур’єр»</div></div>
+        <button class="btn btn-ghost" id="btn-close-cart" type="button">×</button>
+      </div>
+      <div class="drawer-body" id="cart-body"></div>
+    </aside>
+  </div>
+
+  <!-- Client Verification Modal (ONLY for Client) -->
+  <div class="overlay" id="auth-overlay">
+    <div class="card modal">
+      <div class="winbar"><span>CLIENT_SMS_VERIFY.EXE</span><span id="close-auth-x" style="cursor:pointer;">[×]</span></div>
+      <div style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <h2 style="margin:0;font-size:17px;font-family:var(--font-display);">🛡️ Верифікація клієнта</h2>
+            <p class="muted" style="font-size:12px;">Як у Bolt Food / Mister Am — підтвердіть телефон через SMS-код.</p>
+          </div>
+          <button class="btn btn-ghost" id="btn-close-auth" type="button">×</button>
+        </div>
+        <div id="auth-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DELIVERY_FEE = 55;
+    const ORDERS_KEY = 'sd_beta_orders_v2';
+    const CLIENT_KEY = 'sd_beta_client_v2';
+    const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('svoya_dostavka_beta_v2') : null;
+
+    const VENUES = [
+      { id: 'pizza', name: 'Неаполь на районі', emoji: '🍕', eta: '25–35 хв', addr: 'вул. Франка, 18' },
+      { id: 'sushi', name: 'Нічний Токіо', emoji: '🍣', eta: '30–40 хв', addr: 'просп. Свободи, 42' },
+      { id: 'grill', name: 'Гриль 24', emoji: '🌯', eta: '15–25 хв', addr: 'вул. Городоцька, 105' },
+    ];
+    const MENU = [
+      { id: 'pz-1', v: 'pizza', name: 'Маргарита з буратою', desc: 'Томати, базилік, бурата.', price: 215, agg: 280, e: '🍕' },
+      { id: 'pz-2', v: 'pizza', name: 'Пепероні Double', desc: 'Подвійна пепероні, чилі-мед.', price: 245, agg: 320, e: '🍕' },
+      { id: 'pz-3', v: 'pizza', name: 'Чотири сири', desc: 'Горгонзола, пармезан, брі.', price: 260, agg: 339, e: '🧀' },
+      { id: 'pz-4', v: 'pizza', name: 'Курка Барбекю', desc: 'Копчена курка, BBQ.', price: 235, agg: 305, e: '🍗' },
+      { id: 'pz-5', v: 'pizza', name: 'Часникові булочки', desc: '4 шт з сирним соусом.', price: 95, agg: 125, e: '🥖' },
+      { id: 'su-1', v: 'sushi', name: 'Філадельфія Класик', desc: 'Лосось, крем-сир, огірок.', price: 255, agg: 335, e: '🍣' },
+      { id: 'su-2', v: 'sushi', name: 'Каліфорнія з креветкою', desc: 'Креветка, авокадо, тобіко.', price: 230, agg: 299, e: '🍤' },
+      { id: 'su-3', v: 'sushi', name: 'Дракон Зелений', desc: 'Вугор, авокадо, кунжут.', price: 285, agg: 370, e: '🐉' },
+      { id: 'su-4', v: 'sushi', name: 'Запечений з тунцем', desc: 'Спайсі тунець, унагі.', price: 240, agg: 312, e: '🔥' },
+      { id: 'su-5', v: 'sushi', name: 'Місо-суп з тофу', desc: 'Бульйон даші, тофу.', price: 85, agg: 112, e: '🥣' },
+      { id: 'gr-1', v: 'grill', name: 'Шаурма XXL Курка', desc: 'Курка з вертела, овочі.', price: 155, agg: 205, e: '🌯' },
+      { id: 'gr-2', v: 'grill', name: 'Сирна з телятиною', desc: 'Телятина гриль, чедер.', price: 185, agg: 240, e: '🧀' },
+      { id: 'gr-3', v: 'grill', name: 'Фахітас Гостра', desc: 'Перець гриль, шрірача.', price: 165, agg: 215, e: '🌶️' },
+      { id: 'gr-4', v: 'grill', name: 'Фалафель у лаваші', desc: 'Нут, хумус, тахіні.', price: 140, agg: 185, e: '🥙' },
+      { id: 'gr-5', v: 'grill', name: 'Айран домашній', desc: 'Охолоджений з кропом.', price: 45, agg: 60, e: '🥛' },
+    ];
+    const STATUSES = [
+      { key: 'new', short: 'Нове', icon: '🕒', title: 'Замовлення прийнято' },
+      { key: 'waiting_at_venue', short: 'У закладі', icon: '🏪', title: 'Кур’єр у закладі — гра відкрита!' },
+      { key: 'on_the_way', short: 'У дорозі', icon: '🛵', title: 'Забрав, їду до вас' },
+      { key: 'delivered', short: 'Готово', icon: '🎉', title: 'Доставлено' },
+    ];
+    const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    function loadOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch { return []; } }
+    function saveOrders(list) {
+      try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list)); } catch {}
+      if (ch) ch.postMessage({ type: 'orders', at: Date.now() });
+    }
+    function loadClient() { try { return JSON.parse(localStorage.getItem(CLIENT_KEY) || 'null'); } catch { return null; } }
+    function saveClient(c) {
+      try { localStorage.setItem(CLIENT_KEY, JSON.stringify(c)); } catch {}
+      if (ch) ch.postMessage({ type: 'client', at: Date.now() });
+    }
+
+    function mapsDir(origin, dest) {
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin + ', Львів, Україна')}&destination=${encodeURIComponent(dest + ', Львів, Україна')}&travelmode=driving`;
+    }
+    function checkWin(b) {
+      for (const [a, c, d] of WINS) if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line: [a, c, d] };
+      if (b.every(Boolean)) return { winner: 'draw', line: [] };
+      return { winner: null, line: [] };
+    }
+
+    let state = {
+      theme: 'future',
+      role: 'client', // 'client' | 'venue' | 'courier'
+      activeOrderId: null,
+      cart: {},
+      orders: loadOrders(),
+      client: loadClient(),
+      authStep: 'phone',
+      demoCode: '1234',
+      pendingName: '',
+      pendingPhone: '',
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const app = $('app');
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    if (ch) {
+      ch.addEventListener('message', () => {
+        state.orders = loadOrders();
+        state.client = loadClient();
+        render();
+      });
+    }
+    window.addEventListener('storage', () => {
+      state.orders = loadOrders();
+      state.client = loadClient();
+      render();
+    });
+
+    function updateNav() {
+      const pendingV = state.orders.filter((o) => o.venueStatus === 'pending').length;
+      const activeC = state.orders.filter((o) => o.status !== 'delivered').length;
+      $('nav-client').className = `btn ${state.role === 'client' ? 'btn-primary' : 'btn-ghost'}`;
+      $('nav-venue').className = `btn ${state.role === 'venue' ? 'btn-primary' : 'btn-ghost'}`;
+      $('nav-courier').className = `btn ${state.role === 'courier' ? 'btn-primary' : 'btn-ghost'}`;
+      $('badge-venue').style.display = pendingV ? 'inline-flex' : 'none';
+      $('badge-venue').textContent = pendingV;
+      $('badge-courier').style.display = activeC ? 'inline-flex' : 'none';
+      $('badge-courier').textContent = activeC;
+      $('btn-auth').innerHTML = state.client ? `🛡️ ${state.client.name} ✓` : '🛡️ Верифікація клієнта';
+      const count = Object.values(state.cart).reduce((a, b) => a + b, 0);
+      $('cart-count').textContent = count;
+    }
+
+    function updateOrder(id, patch, toastMsg) {
+      state.orders = state.orders.map((o) => (o.id === id ? { ...o, ...patch } : o));
+      saveOrders(state.orders);
+      if (toastMsg) showToast(toastMsg);
+      render();
+    }
+
+    function renderBoard(order, playerRole) {
+      const unlocked = order.status === 'waiting_at_venue';
+      const res = checkWin(order.board);
+      const label = res.winner === 'X' ? 'Перемога клієнта (X)!'
+        : res.winner === 'O' ? 'Перемога кур’єра (O)!'
+        : res.winner === 'draw' ? 'Нічия!'
+        : order.turn === playerRole ? `Ваш хід (${playerRole})`
+        : `Хід ${order.turn === 'X' ? 'клієнта (X)' : 'кур’єра (O)'}...`;
+
+      return `
+        <div style="margin-top:10px;padding:12px;border-radius:var(--r-btn);border:var(--border-w) solid var(--border-color);background:var(--bg-surface-strong);">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+            <b>🎮 Хрестики-нолики · ${label}</b>
+            ${unlocked ? `<button class="btn btn-ghost" data-ttt-reset="${order.id}" type="button" style="padding:3px 8px;font-size:11px;">↻ Ще раз</button>` : ''}
+          </div>
+          ${order.status === 'on_the_way' ? `<div class="banner banner-warn" style="margin-top:8px;"><b>🛡️ Кур'єр вирушив у дорогу! Безпека понад усе</b></div>` : ''}
+          <div class="board ${unlocked ? '' : 'locked'}">
+            ${order.board.map((c, i) => `
+              <button class="cell ${res.line.includes(i) ? 'win' : ''}" data-oid="${order.id}" data-cell="${i}" data-role="${playerRole}" ${(!unlocked || c || res.winner || order.turn !== playerRole) ? 'disabled' : ''}>
+                ${c === 'X' ? '<span class="x">X</span>' : c === 'O' ? '<span class="o">O</span>' : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindBoardEvents() {
+      app.querySelectorAll('[data-ttt-reset]').forEach((b) => {
+        b.onclick = () => updateOrder(b.dataset.tttReset, { board: Array(9).fill(null), turn: 'X' });
+      });
+      app.querySelectorAll('[data-cell]').forEach((b) => {
+        b.onclick = () => {
+          const id = b.dataset.oid;
+          const idx = Number(b.dataset.cell);
+          const role = b.dataset.role;
+          const order = state.orders.find((o) => o.id === id);
+          if (!order || order.status !== 'waiting_at_venue' || order.board[idx] || order.turn !== role || checkWin(order.board).winner) return;
+          const nb = [...order.board];
+          nb[idx] = role;
+          updateOrder(id, { board: nb, turn: role === 'X' ? 'O' : 'X' });
+        };
+      });
+    }
+
+    function renderClient() {
+      const latest = state.orders.find((o) => o.id === state.activeOrderId) || state.orders[0];
+      app.innerHTML = `
+        <section class="card">
+          <div class="winbar"><span>CLIENT_PORTAL.EXE</span><span>${state.client ? '[VERIFIED]' : '[GUEST]'}</span></div>
+          <div style="padding:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <h1 style="margin:0 0 6px;font-family:var(--font-display);font-size:24px;">Їжа без 30% комісії + живі статуси</h1>
+              <p class="muted">${state.client ? `Вітаємо, <b>${state.client.name}</b> (${state.client.phone}) — номер підтверджено.` : 'Оберіть страви й підтвердіть номер телефону (SMS-код), щоб оформити замовлення.'}</p>
+            </div>
+            ${!state.client ? `<button class="btn btn-primary" id="hero-verify" type="button">🛡️ Пройти верифікацію</button>` : ''}
+          </div>
+        </section>
+
+        ${latest ? `
+          <section class="card">
+            <div class="winbar"><span>ACTIVE_ORDER_#${latest.num}.EXE</span><span>${latest.status.toUpperCase()}</span></div>
+            <div style="padding:16px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <b>Активне замовлення №${latest.num}</b>
+                  <div class="muted" style="font-size:12px;">Заклад: <b>${latest.venueStatus}</b> · Кур’єр: <b>${latest.courierStatus}</b></div>
+                </div>
+                <a class="btn btn-ghost" href="${mapsDir(latest.venueAddr, latest.addr)}" target="_blank" rel="noopener">🗺️ Google Maps маршрут</a>
+              </div>
+              <div class="timeline">
+                ${STATUSES.map((s, i) => {
+                  const cur = STATUSES.findIndex((x) => x.key === latest.status);
+                  return `<div class="step ${i < cur || (latest.status === 'delivered' && i === cur) ? 'done' : i === cur ? 'active' : ''}"><div class="dot">${i < cur || (latest.status === 'delivered' && i === cur) ? '✓' : s.icon}</div><span>${s.short}</span></div>`;
+                }).join('')}
+              </div>
+              ${renderBoard(latest, 'X')}
+              <p class="muted" style="font-size:11.5px;margin-top:8px;">💡 Перемкніться у вкладку <b>«Заклад»</b> або <b>«Кур’єр»</b> вгорі, щоб прийняти замовлення і зробити хід за <b>O</b>!</p>
+            </div>
+          </section>
+        ` : ''}
+
+        <div class="grid">
+          ${MENU.map((d) => {
+            const q = state.cart[d.id] || 0;
+            return `
+              <article class="card dish">
+                <div class="dish-top">
+                  <div class="dish-ico">${d.e}</div>
+                  <div>
+                    <h3>${d.name}</h3>
+                    <p>${d.desc}</p>
+                  </div>
+                </div>
+                <div class="dish-foot">
+                  <div>
+                    <b class="mono" style="font-size:16px;">${d.price} ₴</b>
+                    <span class="old-price mono">${d.agg} ₴</span>
+                    <span class="saving">Економія ${d.agg - d.price} ₴</span>
+                  </div>
+                  ${q === 0
+                    ? `<button class="btn btn-primary" data-add="${d.id}" type="button">+ Взяти</button>`
+                    : `<div style="display:flex;gap:6px;align-items:center;">
+                        <button class="btn btn-ghost" data-dec="${d.id}" type="button">−</button>
+                        <b class="mono">${q}</b>
+                        <button class="btn btn-primary" data-add="${d.id}" type="button">+</button>
+                      </div>`}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+      const hv = $('hero-verify'); if (hv) hv.onclick = openAuth;
+      app.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => { state.cart[b.dataset.add] = (state.cart[b.dataset.add] || 0) + 1; render(); });
+      app.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => { if ((state.cart[b.dataset.dec] || 0) <= 1) delete state.cart[b.dataset.dec]; else state.cart[b.dataset.dec]--; render(); });
+      bindBoardEvents();
+    }
+
+    function renderVenue() {
+      app.innerHTML = `
+        <section class="card">
+          <div class="winbar"><span>VENUE_PORTAL.EXE — NO AUTH</span><span>[LIVE]</span></div>
+          <div style="padding:18px;">
+            <h1 style="margin:0 0 4px;font-family:var(--font-display);font-size:22px;">🏪 Кабінет закладу</h1>
+            <p class="muted">Без верифікації. Усі нові замовлення з вкладки «Клієнт» миттєво з’являються тут як SMS/Telegram-сповіщення.</p>
+          </div>
+        </section>
+        ${state.orders.length === 0 ? `<div class="card" style="padding:40px;text-align:center;"><div style="font-size:36px;">🍳</div><b>Очікуємо замовлення від клієнта...</b></div>` : state.orders.map((o) => `
+          <article class="card">
+            <div class="winbar"><span>SMS_ORDER_#${o.num}</span><span>${o.venueStatus.toUpperCase()}</span></div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><b>Замовлення №${o.num} · ${o.venueName}</b><div class="muted" style="font-size:12px;">${o.customerName} · ${o.phone}</div></div>
+                ${o.venueStatus === 'pending' ? `<span class="badge" style="border-color:var(--warning);">📩 Нове SMS</span>` : `<span class="badge">${o.venueStatus}</span>`}
+              </div>
+              <div style="font-size:13px;">${o.items.map((it) => `${it.name} × ${it.qty}`).join(', ')}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn ${o.venueStatus === 'pending' ? 'btn-primary' : 'btn-ghost'}" data-va="${o.id}" ${o.venueStatus !== 'pending' ? 'disabled' : ''} type="button">Прийняти замовлення</button>
+                <button class="btn ${o.venueStatus === 'accepted' ? 'btn-primary' : 'btn-ghost'}" data-vr="${o.id}" ${o.venueStatus !== 'accepted' ? 'disabled' : ''} type="button">Готово до видачі</button>
+                <a class="btn btn-ghost" href="${mapsDir(o.venueAddr, o.addr)}" target="_blank" rel="noopener">🗺️ Google Maps</a>
+              </div>
+            </div>
+          </article>
+        `).join('')}
+      `;
+      app.querySelectorAll('[data-va]').forEach((b) => b.onclick = () => updateOrder(b.dataset.va, { venueStatus: 'accepted' }, 'Заклад прийняв замовлення!'));
+      app.querySelectorAll('[data-vr]').forEach((b) => b.onclick = () => updateOrder(b.dataset.vr, { venueStatus: 'ready' }, 'Замовлення готове до видачі!'));
+    }
+
+    function renderCourier() {
+      app.innerHTML = `
+        <section class="card">
+          <div class="winbar"><span>COURIER_APP.EXE — NO AUTH (MVP)</span><span>[100% FEE]</span></div>
+          <div style="padding:18px;">
+            <h1 style="margin:0 0 4px;font-family:var(--font-display);font-size:22px;">🛵 Кабінет кур’єра</h1>
+            <p class="muted">Верифікацію кур’єра додамо пізніше. Тут ви берете замовлення, відкриваєте хрестики-нолики та маршрут у Google Maps.</p>
+          </div>
+        </section>
+        ${state.orders.length === 0 ? `<div class="card" style="padding:40px;text-align:center;"><div style="font-size:36px;">🛵</div><b>Поки немає доставок</b></div>` : state.orders.map((o) => `
+          <article class="card">
+            <div class="winbar"><span>DELIVERY_#${o.num}</span><span>+${DELIVERY_FEE} UAH</span></div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <b>№${o.num} · ${o.venueName} → ${o.addr}</b>
+                  <div class="muted" style="font-size:12px;">Заклад: ${o.venueStatus} · Ваш статус: ${o.courierStatus}</div>
+                </div>
+                <b class="mono" style="color:var(--success);font-size:16px;">+${DELIVERY_FEE} ₴</b>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${o.courierStatus === 'unassigned' ? `<button class="btn btn-primary" data-ct="${o.id}" type="button">Взяти замовлення</button>` : ''}
+                ${(o.courierStatus === 'unassigned' || o.courierStatus === 'assigned') ? `<button class="btn btn-primary" data-cw="${o.id}" type="button">🎮 Я в закладі (відкрити гру)</button>` : ''}
+                ${o.status === 'waiting_at_venue' ? `<button class="btn btn-primary" data-co="${o.id}" type="button">🛡️ Забрав, їду (блок гри)</button>` : ''}
+                ${o.status === 'on_the_way' ? `<button class="btn btn-primary" data-cd="${o.id}" type="button">✅ Доставлено</button>` : ''}
+                <a class="btn btn-ghost" href="${mapsDir(o.venueAddr, o.addr)}" target="_blank" rel="noopener">🗺️ Маршрут у Google Maps</a>
+              </div>
+              ${o.status === 'waiting_at_venue' ? renderBoard(o, 'O') : ''}
+            </div>
+          </article>
+        `).join('')}
+      `;
+      app.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => updateOrder(b.dataset.ct, { courierStatus: 'assigned' }, 'Кур’єр взяв замовлення!'));
+      app.querySelectorAll('[data-cw]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cw, { status: 'waiting_at_venue', courierStatus: 'waiting_at_venue' }, 'Кур’єр у закладі — хрестики-нолики розблоковано!'));
+      app.querySelectorAll('[data-co]').forEach((b) => b.onclick = () => updateOrder(b.dataset.co, { status: 'on_the_way', courierStatus: 'on_the_way' }, 'Кур’єр у дорозі — гру заблоковано!'));
+      app.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => updateOrder(b.dataset.cd, { status: 'delivered', courierStatus: 'delivered' }, 'Замовлення доставлено!'));
+      bindBoardEvents();
+    }
+
+    function openAuth() {
+      state.authStep = 'phone';
+      renderAuth();
+      $('auth-overlay').classList.add('open');
+    }
+    function renderAuth() {
+      const body = $('auth-body');
+      if (state.authStep === 'phone') {
+        body.innerHTML = `
+          <div><label class="label">Ім’я</label><input class="input" id="a-name" placeholder="Олександр" value="${state.client?.name || ''}" /></div>
+          <div><label class="label">Телефон (Україна)</label><input class="input mono" id="a-phone" placeholder="+380991234567" value="${state.client?.phone || ''}" /></div>
+          <div class="err" id="a-err"></div>
+          <button class="btn btn-primary" id="a-send" type="button" style="width:100%;">Отримати SMS-код →</button>
+        `;
+        $('a-send').onclick = () => {
+          const n = $('a-name').value.trim();
+          const p = $('a-phone').value.replace(/[\s\-()]/g, '');
+          if (n.length < 2) { $('a-err').textContent = 'Введіть ім’я (мін. 2 літери).'; return; }
+          if (!/^(?:\+?380|0)\d{9}$/.test(p)) { $('a-err').textContent = 'Формат: +380991234567 або 0991234567.'; return; }
+          state.pendingName = n; state.pendingPhone = p;
+          state.demoCode = String(Math.floor(1000 + Math.random() * 9000));
+          state.authStep = 'code';
+          renderAuth();
+        };
+      } else {
+        body.innerHTML = `
+          <div class="banner banner-ok">📩 <b>Демо SMS:</b> ваш код підтвердження — <b class="mono">${state.demoCode}</b> (або 1234)</div>
+          <div><label class="label">Введіть 4-значний код</label><input class="input mono" id="a-code" maxlength="4" style="text-align:center;font-size:20px;letter-spacing:.35em;" placeholder="0000" /></div>
+          <div class="err" id="a-err"></div>
+          <button class="btn btn-primary" id="a-confirm" type="button" style="width:100%;">Підтвердити номер ✓</button>
+        `;
+        $('a-confirm').onclick = () => {
+          const c = $('a-code').value.trim();
+          if (c !== state.demoCode && c !== '1234') { $('a-err').textContent = `Введіть ${state.demoCode} або 1234.`; return; }
+          state.client = { name: state.pendingName, phone: state.pendingPhone };
+          saveClient(state.client);
+          $('auth-overlay').classList.remove('open');
+          showToast('✅ Номер клієнта підтверджено!');
+          render();
+        };
+      }
+    }
+
+    function openCart() {
+      const entries = Object.entries(state.cart).map(([id, q]) => ({ m: MENU.find((x) => x.id === id), q })).filter((x) => x.m);
+      const body = $('cart-body');
+      if (!entries.length) {
+        body.innerHTML = `<div style="text-align:center;padding:50px 10px;"><b>Кошик порожній</b></div>`;
+      } else {
+        const sub = entries.reduce((s, e) => s + e.m.price * e.q, 0);
+        const total = sub + DELIVERY_FEE;
+        const primaryVenue = VENUES.find((v) => v.id === entries[0].m.v) || VENUES[0];
+        body.innerHTML = `
+          ${entries.map((e) => `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>${e.m.name} × ${e.q}</span><b class="mono">${e.m.price * e.q} ₴</b></div>`).join('')}
+          <div style="border-top:var(--border-w) solid var(--border-color);padding-top:8px;display:flex;justify-content:space-between;font-weight:800;"><span>До сплати (+доставка ${DELIVERY_FEE} ₴)</span><span class="mono">${total} ₴</span></div>
+          ${!state.client ? `<div class="banner banner-warn">🛡️ Потрібна верифікація клієнта (SMS-код) перед замовленням.</div>` : `<div class="banner banner-ok">✓ Клієнт: ${state.client.name} (${state.client.phone})</div>`}
+          <div><label class="label">Адреса доставки</label><input class="input" id="c-addr" placeholder="вул. Личаківська, 25, кв. 7" value="вул. Личаківська, 25, кв. 7" /></div>
+          <button class="btn btn-primary" id="c-submit" type="button" style="width:100%;padding:11px;">${state.client ? `Оформити за ${total} ₴ →` : 'Верифікувати і оформити →'}</button>
+        `;
+        $('c-submit').onclick = () => {
+          if (!state.client) { $('cart-overlay').classList.remove('open'); openAuth(); return; }
+          const addr = $('c-addr').value.trim();
+          if (addr.length < 5) return;
+          const id = 'ord_' + Date.now();
+          const newOrder = {
+            id,
+            num: Math.floor(1000 + Math.random() * 9000),
+            status: 'new',
+            venueStatus: 'pending',
+            courierStatus: 'unassigned',
+            venueName: primaryVenue.name,
+            venueAddr: primaryVenue.addr,
+            customerName: state.client.name,
+            phone: state.client.phone,
+            addr,
+            items: entries.map((e) => ({ name: e.m.name, qty: e.q })),
+            board: Array(9).fill(null),
+            turn: 'X',
+          };
+          state.orders.unshift(newOrder);
+          state.activeOrderId = id;
+          state.cart = {};
+          saveOrders(state.orders);
+          $('cart-overlay').classList.remove('open');
+          showToast('📩 Замовлення надіслано у Заклад і Кур’єру!');
+          render();
+        };
+      }
+      $('cart-overlay').classList.add('open');
+    }
+
+    function render() {
+      updateNav();
+      if (state.role === 'venue') renderVenue();
+      else if (state.role === 'courier') renderCourier();
+      else renderClient();
+    }
+
+    $('btn-theme').onclick = () => {
+      state.theme = state.theme === 'retro' ? 'future' : 'retro';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      $('btn-theme').textContent = state.theme === 'retro' ? '1998 → 2099' : '2099 → 1998';
+    };
+    $('nav-client').onclick = () => { state.role = 'client'; render(); };
+    $('nav-venue').onclick = () => { state.role = 'venue'; render(); };
+    $('nav-courier').onclick = () => { state.role = 'courier'; render(); };
+    $('btn-brand').onclick = () => { state.role = 'client'; render(); };
+    $('btn-cart').onclick = openCart;
+    $('btn-close-cart').onclick = () => $('cart-overlay').classList.remove('open');
+    $('close-cart-x').onclick = () => $('cart-overlay').classList.remove('open');
+    $('btn-auth').onclick = openAuth;
+    $('btn-close-auth').onclick = () => $('auth-overlay').classList.remove('open');
+    $('close-auth-x').onclick = () => $('auth-overlay').classList.remove('open');
+
+    render();
+  </script>
+</body>
+</html>
