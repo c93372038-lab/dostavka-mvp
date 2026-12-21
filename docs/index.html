@@ -2046,6 +2046,118 @@
       z-index: 95;
     }
 
+    /* === Dish Customizer Bottom-Sheet & Mod Pills === */
+    .cust-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 200px;
+      overflow: hidden;
+      border-bottom: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+    }
+    .cust-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cust-opt-list {
+      display: grid;
+      gap: 6px;
+    }
+    .cust-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .cust-opt:hover { border-color: var(--accent); }
+    .cust-opt input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cust-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .cust-opt.is-remove:has(input:checked) {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+    .cust-opt.is-extra:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cust-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .cust-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      position: sticky;
+      bottom: 0;
+    }
+    .mod-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .mod-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      line-height: 1.3;
+    }
+    .mod-pill-rem {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .mod-pill-add {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .mod-pill-note {
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+    }
+    .dish-clickable { cursor: pointer; }
+    .venue-phone-line {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
     /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce) {
       #bg-fx-canvas { opacity: 0.35; }
@@ -2352,6 +2464,13 @@
         </div>
         <button class="btn btn-primary" id="btn-ios-done" type="button" style="width:100%;">Зрозуміло</button>
       </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="customizer-overlay" role="dialog" aria-modal="true" aria-label="Налаштування страви">
+    <div class="modal-card" style="max-width:460px;max-height:92vh;overflow:auto;">
+      <div class="winbar"><span>CUSTOMIZE_DISH.EXE</span><span id="close-cust-x" style="cursor:pointer;">[X]</span></div>
+      <div id="customizer-body"></div>
     </div>
   </div>
 
@@ -2681,42 +2800,156 @@
     const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('chillgo_sync_v4') : null;
 
     const wm = (filename) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=640`;
-    const CATEGORIES = ['Усі', 'Піца', 'Суші', 'Шаурма', 'Бургери'];
+    const CATEGORIES = ['Усі', 'Піца', 'Бургери', 'Суші та Азія', 'Шаурма та Гриль', 'Домашня кухня', 'Кава та Десерти'];
+
+    const CUST_PRESETS = {
+      pizza: {
+        removable: ['Томати', 'Цибуля', 'Соус', 'Халапеньйо', 'Зелень'],
+        extras: [
+          { id: 'dbl_cheese', name: 'Подвійний сир', price: 35 },
+          { id: 'bacon', name: 'Хрусткий бекон', price: 40 },
+          { id: 'garlic_sauce', name: 'Соус часниковий', price: 20 },
+          { id: 'jalapeno', name: 'Халапеньйо', price: 15 },
+        ],
+      },
+      burger: {
+        removable: ['Томати', 'Цибуля', 'Огірки', 'Соус', 'Халапеньйо', 'Зелень'],
+        extras: [
+          { id: 'dbl_cheese', name: 'Подвійний сир чедер', price: 35 },
+          { id: 'bacon', name: 'Бекон гриль', price: 40 },
+          { id: 'garlic_sauce', name: 'Соус часниковий', price: 20 },
+          { id: 'egg', name: 'Смажене яйце', price: 22 },
+        ],
+      },
+      wrap: {
+        removable: ['Томати', 'Цибуля', 'Огірки', 'Соус', 'Халапеньйо', 'Зелень'],
+        extras: [
+          { id: 'dbl_cheese', name: 'Подвійний сир', price: 30 },
+          { id: 'bacon', name: 'Бекон', price: 40 },
+          { id: 'garlic_sauce', name: 'Соус часниковий', price: 20 },
+          { id: 'fries_in', name: 'Картопля фрі всередину', price: 25 },
+        ],
+      },
+      sushi: {
+        removable: ['Огірок', 'Кунжут', 'Імбир', 'Васабі', 'Соус'],
+        extras: [
+          { id: 'extra_salmon', name: 'Додатковий лосось', price: 45 },
+          { id: 'cream_cheese', name: 'Крем-сир', price: 25 },
+          { id: 'soy_extra', name: 'Соєвий соус', price: 15 },
+          { id: 'unagi_sauce', name: 'Соус унагі', price: 20 },
+        ],
+      },
+      home: {
+        removable: ['Цибуля', 'Зелень', 'Сметана', 'Часник'],
+        extras: [
+          { id: 'sour_cream', name: 'Додаткова сметана', price: 20 },
+          { id: 'garlic_pamp', name: 'Пампушка з часником', price: 18 },
+          { id: 'bacon_bits', name: 'Шкварки', price: 30 },
+          { id: 'bread_slice', name: 'Скибка житнього хліба', price: 10 },
+        ],
+      },
+      cafe: {
+        removable: ['Кориця', 'Цукор', 'Вершки', 'М’ята'],
+        extras: [
+          { id: 'oat_milk', name: 'Вівсяне молоко', price: 20 },
+          { id: 'caramel', name: 'Солона карамель', price: 18 },
+          { id: 'extra_shot', name: 'Подвійний еспресо', price: 22 },
+          { id: 'berry_jam', name: 'Ягідний соус', price: 25 },
+        ],
+      },
+    };
+
     const VENUES = [
-      { id: 'pizza', name: 'Неаполь на районі', category: 'Піца', eta: '25-35 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. Соборна, 67', lat: 50.6195, lng: 26.2508, tagline: 'Печемо на камені при 420°C', accent: '#ff4d00', art: 'pizza', cover: wm('Pizza_Margherita_(9235473304).jpg') },
-      { id: 'sushi', name: 'Нічний Токіо', category: 'Суші', eta: '30-40 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'вул. Київська, 21', lat: 50.6224, lng: 26.2665, tagline: 'Свіжий лосось щодня, без націнки 30%', accent: '#0d9488', art: 'sushi', cover: wm('Sushi_platter.jpg') },
-      { id: 'grill', name: 'Гриль 24', category: 'Шаурма', eta: '15-25 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. В’ячеслава Чорновола, 14', lat: 50.6168, lng: 26.2492, tagline: 'Хрусткий лаваш, соус на вогні', accent: '#ff4d00', art: 'wrap', cover: wm('Shawarma.jpg') },
-      { id: 'burger', name: 'Burger Lab', category: 'Бургери', eta: '20-30 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'вул. Княгині Ольги, 8', lat: 50.6149, lng: 26.2571, tagline: 'Соковиті смеш-бургери на бріоші', accent: '#f59e0b', art: 'burger', cover: wm('Cheeseburger.jpg') },
+      { id: 'soborna_pizza', name: 'Піца на Соборній', category: 'Піца', phone: '+380 67 362 11 04', eta: '25-35 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. Соборна, 112', lat: 50.6195, lng: 26.2512, tagline: 'Тонке тісто на камені при 420°C', accent: '#ff4d00', art: 'pizza', cover: wm('Pizza_Margherita_(9235473304).jpg') },
+      { id: 'myru_bakery', name: 'Пекарня Вогню', category: 'Піца', phone: '+380 67 362 24 18', eta: '30-40 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'просп. Миру, 14', lat: 50.6213, lng: 26.2564, tagline: 'Дров’яна піч, ферментоване тісто 48 год', accent: '#e11d48', art: 'pizza', cover: wm('Pepperoni_pizza.jpg') },
+      { id: 'zlata_burger', name: 'Котлета Бургер', category: 'Бургери', phone: '+380 67 362 31 09', eta: '20-30 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'р-н Злата Плаза, вул. Короленка, 1', lat: 50.6204, lng: 26.2468, tagline: 'Соковиті бургери на теплій бріоші', accent: '#f59e0b', art: 'burger', cover: wm('Cheeseburger.jpg') },
+      { id: 'gagarina_smash', name: 'Гараж Смаш', category: 'Бургери', phone: '+380 67 362 45 22', eta: '22-32 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'вул. Гагаріна, 39', lat: 50.6148, lng: 26.2642, tagline: 'Подвійний смаш, хрусткий край, авторські соуси', accent: '#ea580c', art: 'burger', cover: wm('Bacon_cheeseburger.jpg') },
+      { id: 'kyivska_sushi', name: 'Сакура Рівне', category: 'Суші та Азія', phone: '+380 67 362 52 70', eta: '30-45 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. Київська, 67а', lat: 50.6242, lng: 26.2784, tagline: 'Свіжий лосось щодня, без націнки', accent: '#0d9488', art: 'sushi', cover: wm('Sushi_platter.jpg') },
+      { id: 'olhy_wok', name: 'Вок та Рис', category: 'Суші та Азія', phone: '+380 67 362 68 15', eta: '25-35 хв', fee: DELIVERY_FEE, rating: '4.7', addr: 'вул. Княгині Ольги, 8', lat: 50.6126, lng: 26.2415, tagline: 'Гаряча локшина вок, рамен і запечені роли', accent: '#0284c7', art: 'soup', cover: wm('Ramen_noodle_soup.jpg') },
+      { id: 'chornovola_grill', name: 'Вулиця Гриль', category: 'Шаурма та Гриль', phone: '+380 67 362 73 41', eta: '15-25 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. В’ячеслава Чорновола, 29', lat: 50.6169, lng: 26.2491, tagline: 'Хрусткий лаваш, соковите м’ясо на вугіллі', accent: '#ff4d00', art: 'wrap', cover: wm('Shawarma.jpg') },
+      { id: 'makarova_home', name: 'Бабусина Піч', category: 'Домашня кухня', phone: '+380 67 362 84 63', eta: '25-35 хв', fee: DELIVERY_FEE, rating: '4.9', addr: 'вул. Макарова, 23', lat: 50.6285, lng: 26.2358, tagline: 'Борщ із печі, вареники ручної ліпки та сирники', accent: '#16a34a', art: 'soup', cover: wm('Borscht_served_with_sour_cream.jpg') },
+      { id: 'shukhevycha_cafe', name: 'Зерно та Крем', category: 'Кава та Десерти', phone: '+380 67 362 95 08', eta: '15-25 хв', fee: DELIVERY_FEE, rating: '4.8', addr: 'вул. Шухевича, 10', lat: 50.6312, lng: 26.2462, tagline: 'Свіжообсмажена арабіка та ніжна випічка', accent: '#92400e', art: 'drink', cover: wm('Cappuccino_in_white_cup.jpg') },
     ];
 
     const MENU = [
-      { id: 'pz-1', v: 'pizza', name: 'Маргарита з буратою', desc: 'Томати Сан-Марцано, свіжий базилік, ніжна бурата.', w: '420 г', price: 215, agg: 280, tag: 'Хіт', art: 'pizza', img: wm('Pizza_Margherita_(9235473304).jpg') },
-      { id: 'pz-2', v: 'pizza', name: 'Пепероні Double', desc: 'Подвійна пепероні, моцарела, медовий чилі.', w: '470 г', price: 245, agg: 320, tag: 'Гостре', art: 'pizza', img: wm('Pepperoni_pizza.jpg') },
-      { id: 'pz-3', v: 'pizza', name: 'Чотири сири', desc: 'Горгонзола, пармезан, моцарела, брі з грушею.', w: '450 г', price: 260, agg: 339, tag: '', art: 'pizza', img: wm('Pizza_Margherita,_at_Restaurant_Gusto_(2013.07.13)_1.jpg') },
-      { id: 'pz-4', v: 'pizza', name: 'Курка Барбекю', desc: 'Копчена курка, соус BBQ, червона цибуля.', w: '490 г', price: 235, agg: 305, tag: '', art: 'pizza', img: wm('Pizza_Margherita_(14703152728).jpg') },
-      { id: 'pz-5', v: 'pizza', name: 'Часникові булочки', desc: '4 пухкі пампушки з розмарином і сирним соусом.', w: '220 г', price: 95, agg: 125, tag: 'До піци', art: 'bread', img: wm('Garlic_bread.jpg') },
+      // 1. Піца на Соборній
+      { id: 'ps-1', v: 'soborna_pizza', cust: 'pizza', name: 'Маргарита з буратою', desc: 'Томати Сан-Марцано, свіжий базилік, ніжна бурата та оливкова олія.', w: '420 г', price: 215, agg: 280, tag: 'Хіт', art: 'pizza', img: wm('Pizza_Margherita_(9235473304).jpg') },
+      { id: 'ps-2', v: 'soborna_pizza', cust: 'pizza', name: 'Пепероні Double', desc: 'Подвійна порція пепероні, тягуча моцарела, медовий чилі.', w: '470 г', price: 245, agg: 320, tag: 'Гостре', art: 'pizza', img: wm('Pepperoni_pizza.jpg') },
+      { id: 'ps-3', v: 'soborna_pizza', cust: 'pizza', name: 'Чотири сири', desc: 'Горгонзола, пармезан, моцарела та брі зі скибками груші.', w: '450 г', price: 260, agg: 339, tag: 'Топ', art: 'pizza', img: wm('Pizza_Margherita,_at_Restaurant_Gusto_(2013.07.13)_1.jpg') },
+      { id: 'ps-4', v: 'soborna_pizza', cust: 'pizza', name: 'Курка Барбекю', desc: 'Копчене філе курки, соус BBQ, червона цибуля та зелень.', w: '490 г', price: 235, agg: 305, tag: '', art: 'pizza', img: wm('Pizza_Margherita_(14703152728).jpg') },
+      { id: 'ps-5', v: 'soborna_pizza', cust: 'pizza', name: 'Часникові булочки', desc: '4 пухкі пампушки з розмарином, часником і сирним соусом.', w: '220 г', price: 95, agg: 125, tag: '', art: 'bread', img: wm('Garlic_bread.jpg') },
 
-      { id: 'su-1', v: 'sushi', name: 'Філадельфія Класик', desc: 'Товстий шматок лосося, крем-сир, огірок.', w: '290 г / 8 шт', price: 255, agg: 335, tag: 'Топ', art: 'sushi', img: wm('Philly_roll.jpg') },
-      { id: 'su-2', v: 'sushi', name: 'Каліфорнія з креветкою', desc: 'Тигрова креветка, авокадо, ікра тобіко.', w: '260 г / 8 шт', price: 230, agg: 299, tag: '', art: 'sushi', img: wm('California_Sushi_(26571101885).jpg') },
-      { id: 'su-3', v: 'sushi', name: 'Дракон Зелений', desc: 'Вугор унагі, крем-сир, авокадо та кунжут.', w: '285 г / 8 шт', price: 285, agg: 370, tag: 'Преміум', art: 'sushi', img: wm('DragonRoll.JPG') },
-      { id: 'su-4', v: 'sushi', name: 'Запечений з тунцем', desc: 'Спайсі тунець, сирна шапка, соус унагі.', w: '300 г / 8 шт', price: 240, agg: 312, tag: 'Теплий', art: 'sushi', img: wm('Sushi_platter.jpg') },
-      { id: 'su-5', v: 'sushi', name: 'Місо-суп з тофу', desc: 'Бульйон даші, вакаме, кунжут, сир тофу.', w: '320 мл', price: 85, agg: 112, tag: '', art: 'soup', img: wm('Miso_Soup.jpg') },
+      // 2. Пекарня Вогню
+      { id: 'pv-1', v: 'myru_bakery', cust: 'pizza', name: 'Діабло з салямі', desc: 'Пікантна салямі, перець халапеньйо, томатний соус і моцарела.', w: '460 г', price: 249, agg: 325, tag: 'Гостре', art: 'pizza', img: wm('Pepperoni_pizza.jpg') },
+      { id: 'pv-2', v: 'myru_bakery', cust: 'pizza', name: 'Прошуто та рукола', desc: 'Тонкі слайси прошуто, свіжа рукола, пармезан та чері.', w: '440 г', price: 279, agg: 360, tag: 'Хіт', art: 'pizza', img: wm('Pizza_Margherita_(9235473304).jpg') },
+      { id: 'pv-3', v: 'myru_bakery', cust: 'pizza', name: 'Грибна з трюфелем', desc: 'Вершковий соус, печериці, білі гриби, трюфельна олія.', w: '450 г', price: 255, agg: 330, tag: 'Новинка', art: 'pizza', img: wm('Pizza_Margherita,_at_Restaurant_Gusto_(2013.07.13)_1.jpg') },
+      { id: 'pv-4', v: 'myru_bakery', cust: 'pizza', name: 'Мисливська з димком', desc: 'Мисливські ковбаски, мариновані огірки, цибуля та зелень.', w: '500 г', price: 240, agg: 315, tag: '', art: 'pizza', img: wm('Pizza_Margherita_(14703152728).jpg') },
+      { id: 'pv-5', v: 'myru_bakery', cust: 'pizza', name: 'Фокача з песто', desc: 'Хрустка випечена фокача з базиліковим песто і чері.', w: '240 г', price: 110, agg: 145, tag: '', art: 'bread', img: wm('Garlic_bread.jpg') },
 
-      { id: 'gr-1', v: 'grill', name: 'Шаурма XXL Курка', desc: 'Соковите стегно, капуста, томати, часниковий соус.', w: '520 г', price: 155, agg: 205, tag: 'Хіт', art: 'wrap', img: wm('Shawarma.jpg') },
-      { id: 'gr-2', v: 'grill', name: 'Сирна з телятиною', desc: 'Маринована телятина на грилі, чедер, моцарела.', w: '480 г', price: 185, agg: 240, tag: 'Сирна', art: 'wrap', img: wm('Döner_kebab.jpg') },
-      { id: 'gr-3', v: 'grill', name: 'Фахітас Гостра', desc: 'Куряче філе, перець гриль, шрірача та кінза.', w: '450 г', price: 165, agg: 215, tag: 'Гостре', art: 'wrap', img: wm('Dürüm_Döner.jpg') },
-      { id: 'gr-4', v: 'grill', name: 'Фалафель у лаваші', desc: 'Кульки з нуту, хумус, овочі, тахіні-соус.', w: '410 г', price: 140, agg: 185, tag: 'Veg', art: 'wrap', img: wm('Doner_kebab_shawarma_pita.jpg') },
-      { id: 'gr-5', v: 'grill', name: 'Айран домашній', desc: 'Охолоджений напій із кропом та дрібкою солі.', w: '400 мл', price: 45, agg: 60, tag: 'Холодний', art: 'drink', img: wm('Fresh_ayran.jpg') },
+      // 3. Котлета Бургер (Злата Плаза)
+      { id: 'kb-1', v: 'zlata_burger', cust: 'burger', name: 'Класик Чізбургер', desc: 'Соковита яловича котлета, чедер, томати, огірок і фірмовий соус.', w: '320 г', price: 195, agg: 255, tag: 'Хіт', art: 'burger', img: wm('Cheeseburger.jpg') },
+      { id: 'kb-2', v: 'zlata_burger', cust: 'burger', name: 'Бекон BBQ Бургер', desc: 'Яловичина, хрусткий бекон, карамелізована цибуля та димний BBQ.', w: '360 г', price: 225, agg: 295, tag: 'Топ', art: 'burger', img: wm('Bacon_cheeseburger.jpg') },
+      { id: 'kb-3', v: 'zlata_burger', cust: 'burger', name: 'Кріспі Чікен', desc: 'Хрустке куряче філе, салат айсберг, соус ранч і маринований огірок.', w: '310 г', price: 175, agg: 229, tag: '', art: 'burger', img: wm('Chicken_burger.jpg') },
+      { id: 'kb-4', v: 'zlata_burger', cust: 'burger', name: 'Трюфельний Джек', desc: 'Подвійний сир, печериці на грилі та ніжний трюфельний айолі.', w: '350 г', price: 239, agg: 310, tag: 'Новинка', art: 'burger', img: wm('Cheeseburger.jpg') },
+      { id: 'kb-5', v: 'zlata_burger', cust: 'burger', name: 'Картопля фрі з сиром', desc: 'Хрустка картопля фрі з теплим соусом чедер та зеленою цибулею.', w: '210 г', price: 95, agg: 125, tag: '', art: 'bread', img: wm('French_fries.JPG') },
 
-      { id: 'bg-1', v: 'burger', name: 'Смеш Чізбургер', desc: 'Подвійна котлета з яловичини, чедер, соус бургер, бріош.', w: '320 г', price: 195, agg: 255, tag: 'Хіт', art: 'burger', img: wm('Cheeseburger.jpg') },
-      { id: 'bg-2', v: 'burger', name: 'Бекон BBQ Бургер', desc: 'Яловичина, хрусткий бекон, цибулеві кільця, димний BBQ.', w: '360 г', price: 225, agg: 295, tag: 'Топ', art: 'burger', img: wm('Bacon_cheeseburger.jpg') },
-      { id: 'bg-3', v: 'burger', name: 'Кріспі Чікен', desc: 'Хрустке філе, салат айсберг, соус ранч і маринований огірок.', w: '310 г', price: 175, agg: 229, tag: '', art: 'burger', img: wm('Chicken_burger.jpg') },
+      // 4. Гараж Смаш (Гагаріна)
+      { id: 'gs-1', v: 'gagarina_smash', cust: 'burger', name: 'Подвійний Смаш', desc: 'Дві тонкі яловичі котлети, подвійний чедер, цибуля і гірчичний соус.', w: '330 г', price: 209, agg: 270, tag: 'Хіт', art: 'burger', img: wm('Cheeseburger.jpg') },
+      { id: 'gs-2', v: 'gagarina_smash', cust: 'burger', name: 'Гострий Мексиканець', desc: 'Халапеньйо, сальса з томатів, сир чедер та пряний соус чіпотле.', w: '340 г', price: 219, agg: 285, tag: 'Гостре', art: 'burger', img: wm('Bacon_cheeseburger.jpg') },
+      { id: 'gs-3', v: 'gagarina_smash', cust: 'burger', name: 'Гараж Чікен Джек', desc: 'Куряча котлета у панко, бекон, огірок та медово-гірчичний соус.', w: '325 г', price: 185, agg: 240, tag: '', art: 'burger', img: wm('Chicken_burger.jpg') },
+      { id: 'gs-4', v: 'gagarina_smash', cust: 'burger', name: 'Цибулеві кільця BBQ', desc: 'Хрусткі кільця у паніруванні з димним соусом барбекю.', w: '190 г', price: 89, agg: 118, tag: '', art: 'bread', img: wm('French_fries.JPG') },
+      { id: 'gs-5', v: 'gagarina_smash', cust: 'burger', name: 'Бургер з вишнею', desc: 'Яловичина, сир брі, бекон та пряний вишневий джем.', w: '345 г', price: 245, agg: 318, tag: 'Топ', art: 'burger', img: wm('Bacon_cheeseburger.jpg') },
+
+      // 5. Сакура Рівне (Київська)
+      { id: 'sr-1', v: 'kyivska_sushi', cust: 'sushi', name: 'Філадельфія Класик', desc: 'Щільний слайс свіжого лосося, крем-сир і хрусткий огірок.', w: '290 г / 8 шт', price: 255, agg: 335, tag: 'Топ', art: 'sushi', img: wm('Philly_roll.jpg') },
+      { id: 'sr-2', v: 'kyivska_sushi', cust: 'sushi', name: 'Каліфорнія з креветкою', desc: 'Тигрова креветка, стигле авокадо, огірок та ікра тобіко.', w: '260 г / 8 шт', price: 230, agg: 299, tag: '', art: 'sushi', img: wm('California_Sushi_(26571101885).jpg') },
+      { id: 'sr-3', v: 'kyivska_sushi', cust: 'sushi', name: 'Дракон Зелений', desc: 'Вугор унагі, крем-сир, авокадо та обсмажений кунжут.', w: '285 г / 8 шт', price: 285, agg: 370, tag: 'Хіт', art: 'sushi', img: wm('DragonRoll.JPG') },
+      { id: 'sr-4', v: 'kyivska_sushi', cust: 'sushi', name: 'Запечений з тунцем', desc: 'Спайсі тунець, ніжна сирна шапка та соус унагі.', w: '300 г / 8 шт', price: 240, agg: 312, tag: 'Теплий', art: 'sushi', img: wm('Sushi_platter.jpg') },
+      { id: 'sr-5', v: 'kyivska_sushi', cust: 'sushi', name: 'Місо-суп з тофу', desc: 'Класичний бульйон даші, водорості вакаме, кунжут і тофу.', w: '320 мл', price: 85, agg: 112, tag: '', art: 'soup', img: wm('Miso_Soup.jpg') },
+      { id: 'sr-6', v: 'kyivska_sushi', cust: 'sushi', name: 'Сет на двох «Рівне»', desc: 'Філадельфія, Каліфорнія з креветкою та рол з огірком (24 шт).', w: '740 г', price: 540, agg: 705, tag: 'Вигідно', art: 'sushi', img: wm('Sushi_platter.jpg') },
+
+      // 6. Вок та Рис (Княгині Ольги)
+      { id: 'wr-1', v: 'olhy_wok', cust: 'sushi', name: 'Рамен зі свининою', desc: 'Наваристий бульйон, локшина, яйце аджитама, норі та зелень.', w: '460 г', price: 215, agg: 280, tag: 'Хіт', art: 'soup', img: wm('Ramen_noodle_soup.jpg') },
+      { id: 'wr-2', v: 'olhy_wok', cust: 'sushi', name: 'Удон з куркою теріякі', desc: 'Пшенична локшина удон, філе курки, овочі вок і кунжут.', w: '380 г', price: 179, agg: 232, tag: 'Топ', art: 'soup', img: wm('Miso_Soup.jpg') },
+      { id: 'wr-3', v: 'olhy_wok', cust: 'sushi', name: 'Рис з тигровою креветкою', desc: 'Жасминовий рис, креветки, яйце, болгарський перець і соус.', w: '360 г', price: 225, agg: 292, tag: '', art: 'sushi', img: wm('California_Sushi_(26571101885).jpg') },
+      { id: 'wr-4', v: 'olhy_wok', cust: 'sushi', name: 'Том Ям з морепродуктами', desc: 'Гостро-кислий тайський суп на кокосовому молоці з креветками.', w: '400 г', price: 249, agg: 325, tag: 'Гостре', art: 'soup', img: wm('Ramen_noodle_soup.jpg') },
+      { id: 'wr-5', v: 'olhy_wok', cust: 'sushi', name: 'Філадельфія в кунжуті', desc: 'Лосось, крем-сир, огірок у подвійному кунжуті.', w: '260 г / 8 шт', price: 210, agg: 272, tag: '', art: 'sushi', img: wm('Philly_roll.jpg') },
+
+      // 7. Вулиця Гриль (Чорновола)
+      { id: 'cg-1', v: 'chornovola_grill', cust: 'wrap', name: 'Шаурма XXL Курка', desc: 'Соковите стегно на вугіллі, капуста, томати, огірок і часниковий соус.', w: '520 г', price: 155, agg: 205, tag: 'Хіт', art: 'wrap', img: wm('Shawarma.jpg') },
+      { id: 'cg-2', v: 'chornovola_grill', cust: 'wrap', name: 'Сирна з телятиною', desc: 'Маринована телятина гриль, подвійний чедер та моцарела.', w: '480 г', price: 185, agg: 240, tag: 'Сирна', art: 'wrap', img: wm('Döner_kebab.jpg') },
+      { id: 'cg-3', v: 'chornovola_grill', cust: 'wrap', name: 'Фахітас Гостра', desc: 'Куряче філе, перець гриль, халапеньйо, шрірача та зелень.', w: '450 г', price: 165, agg: 215, tag: 'Гостре', art: 'wrap', img: wm('Dürüm_Döner.jpg') },
+      { id: 'cg-4', v: 'chornovola_grill', cust: 'wrap', name: 'Фалафель у лаваші', desc: 'Хрусткі кульки з нуту, хумус, свіжі овочі та соус тахіні.', w: '410 г', price: 140, agg: 185, tag: 'Вег', art: 'wrap', img: wm('Doner_kebab_shawarma_pita.jpg') },
+      { id: 'cg-5', v: 'chornovola_grill', cust: 'wrap', name: 'Айран домашній', desc: 'Охолоджений кисломолочний напій із кропом і дрібкою солі.', w: '400 мл', price: 45, agg: 60, tag: '', art: 'drink', img: wm('Fresh_ayran.jpg') },
+      { id: 'cg-6', v: 'chornovola_grill', cust: 'wrap', name: 'Картопля по-селянськи', desc: 'Запечені часточки з часником, паприкою і соусом.', w: '230 г', price: 85, agg: 112, tag: '', art: 'bread', img: wm('French_fries.JPG') },
+
+      // 8. Бабусина Піч (Макарова)
+      { id: 'bp-1', v: 'makarova_home', cust: 'home', name: 'Борщ український із печі', desc: 'Насичений борщ зі свининою, подається зі сметаною і пампушками.', w: '420 г', price: 135, agg: 175, tag: 'Хіт', art: 'soup', img: wm('Borscht_served_with_sour_cream.jpg') },
+      { id: 'bp-2', v: 'makarova_home', cust: 'home', name: 'Вареники з картоплею', desc: 'Ручна ліпка, золотава цибулька та густа домашня сметана.', w: '320 г', price: 115, agg: 150, tag: 'Топ', art: 'bread', img: wm('Varenyky_with_potato.jpg') },
+      { id: 'bp-3', v: 'makarova_home', cust: 'home', name: 'Деруни зі сметаною', desc: 'Хрусткі картопляні деруни з грибною підливою або сметаною.', w: '300 г', price: 125, agg: 162, tag: '', art: 'bread', img: wm('Deruny.jpg') },
+      { id: 'bp-4', v: 'makarova_home', cust: 'home', name: 'Котлета по-київськи', desc: 'З маслом і кропом, подається з ніжним картопляним пюре.', w: '340 г', price: 169, agg: 220, tag: '', art: 'soup', img: wm('Chicken_Kiev_with_mashed_potatoes.jpg') },
+      { id: 'bp-5', v: 'makarova_home', cust: 'home', name: 'Сирники з ягодами', desc: 'Пухкі домашні сирники зі сметаною та малиновим конфітюром.', w: '260 г', price: 120, agg: 155, tag: 'Сніданок', art: 'bread', img: wm('Syrniki.jpg') },
+
+      // 9. Зерно та Крем (Шухевича)
+      { id: 'zk-1', v: 'shukhevycha_cafe', cust: 'cafe', name: 'Капучино XL', desc: 'Свіжообсмажена 100% арабіка та оксамитова молочна пінка.', w: '350 мл', price: 75, agg: 98, tag: 'Хіт', art: 'drink', img: wm('Cappuccino_in_white_cup.jpg') },
+      { id: 'zk-2', v: 'shukhevycha_cafe', cust: 'cafe', name: 'Флет-вайт', desc: 'Насичений подвійний еспресо з тонким шаром мікропіни.', w: '240 мл', price: 79, agg: 102, tag: '', art: 'drink', img: wm('Flat_white_coffee_with_pretty_feather_pattern.jpg') },
+      { id: 'zk-3', v: 'shukhevycha_cafe', cust: 'cafe', name: 'Чізкейк Сан-Себастьян', desc: 'Карамелізована скоринка та кремова ніжна серединка.', w: '160 г', price: 145, agg: 188, tag: 'Топ', art: 'bread', img: wm('Basque_burnt_cheesecake.jpg') },
+      { id: 'zk-4', v: 'shukhevycha_cafe', cust: 'cafe', name: 'Круасан мигдалевий', desc: 'Хрустке листкове тісто на вершковому маслі з мигдалевим кремом.', w: '130 г', price: 95, agg: 125, tag: '', art: 'bread', img: wm('Croissant_petit_dejeuner.jpg') },
+      { id: 'zk-5', v: 'shukhevycha_cafe', cust: 'cafe', name: 'Матча-лате', desc: 'Церемоніальна японська матча з ніжним молоком на вибір.', w: '300 мл', price: 99, agg: 129, tag: 'Новинка', art: 'drink', img: wm('Matcha_latte.jpg') },
     ];
+
+    function getDishCustOptions(dish) {
+      const preset = CUST_PRESETS[dish?.cust] || CUST_PRESETS.pizza;
+      return {
+        removable: dish?.removable || preset.removable,
+        extras: dish?.extras || preset.extras,
+      };
+    }
 
     const STATUSES = [
       { key: 'new', short: 'Нове', icon: 'clock', title: 'Замовлення прийнято', desc: "Заклад готує. Ігри відкриються, щойно кур'єр прибуде на видачу." },
       { key: 'courier_waiting', short: 'У закладі', icon: 'store', title: "Кур'єр у закладі", desc: "Кур'єр чекає видачу. Можна зіграти, поки страви готуються." },
-      { key: 'on_the_way', short: 'У дорозі', icon: 'bike', title: 'Забрав, їду до вас', desc: "Замовлення готове, кур'єр забрав його і вирушив до вас. Ігри вимкнено заради безпеки на дорозі." },
+      { key: 'on_the_way', short: 'У дорозі', icon: 'bike', title: 'Забрав замовлення, вирушаю до вас', desc: "Замовлення готове, кур'єр забрав його і вирушив до вас. Ігри вимкнено заради безпеки на дорозі." },
       { key: 'delivered', short: 'Готово', icon: 'check', title: 'Доставлено', desc: 'Замовлення доставлено.' },
     ];
 
@@ -3180,7 +3413,7 @@
       async verifyOtp(phone, inputCode) {
         const rec = this._pending[phone];
         if (!rec || Date.now() > rec.expiresAt) return { ok: false, error: 'Код застарів. Натисніть «Повторити».' };
-        if (String(inputCode).trim() !== rec.code) return { ok: false, error: 'Невірний 4-значний код.' };
+        if (String(inputCode).trim() !== rec.code) return { ok: false, error: 'Неправильний 4-значний код.' };
         delete this._pending[phone];
         markPhoneVerified(phone);
         return { ok: true };
@@ -3314,42 +3547,202 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
 
+    function normalizeCartEntry(key, val) {
+      if (typeof val === 'number') {
+        return { key, id: key, qty: val, removed: [], extras: [], note: '' };
+      }
+      if (!val || typeof val !== 'object') return null;
+      return {
+        key,
+        id: val.id || key,
+        qty: Number(val.qty) || 0,
+        removed: Array.isArray(val.removed) ? val.removed : [],
+        extras: Array.isArray(val.extras) ? val.extras : [],
+        note: String(val.note || '').trim(),
+      };
+    }
+
+    function cartEntries() {
+      const list = [];
+      for (const [k, v] of Object.entries(state.cart || {})) {
+        const e = normalizeCartEntry(k, v);
+        if (!e || e.qty <= 0) continue;
+        const m = MENU.find((x) => x.id === e.id);
+        if (!m) continue;
+        const extrasSum = e.extras.reduce((a, ex) => a + (Number(ex.price) || 0), 0);
+        const unitPrice = m.price + extrasSum;
+        list.push({ ...e, m, extrasSum, unitPrice, linePrice: unitPrice * e.qty });
+      }
+      return list;
+    }
+
+    function cartCountForDish(dishId) {
+      return cartEntries().filter((e) => e.id === dishId).reduce((a, e) => a + e.qty, 0);
+    }
+
+    function makeCartKey(dishId, removed, extras, note) {
+      const rSig = [...removed].sort().join(',');
+      const eSig = extras.map((x) => x.id || x.name).sort().join(',');
+      const nSig = (note || '').trim().toLowerCase();
+      if (!rSig && !eSig && !nSig) return dishId;
+      return `${dishId}::r=${rSig}|e=${eSig}|n=${nSig}`;
+    }
+
+    function renderItemModsHtml(item) {
+      const rem = Array.isArray(item?.removed) ? item.removed : [];
+      const add = Array.isArray(item?.extras) ? item.extras : [];
+      const note = String(item?.note || '').trim();
+      if (!rem.length && !add.length && !note) return '';
+      return `
+        <div class="mod-pills">
+          ${rem.map((r) => `<span class="mod-pill mod-pill-rem">Без: ${escHtml(r)}</span>`).join('')}
+          ${add.map((ex) => `<span class="mod-pill mod-pill-add">+ ${escHtml(typeof ex === 'string' ? ex : ex.name)}${ex?.price ? ` (+${ex.price} ₴)` : ''}</span>`).join('')}
+          ${note ? `<span class="mod-pill mod-pill-note">Коментар: ${escHtml(note)}</span>` : ''}
+        </div>
+      `;
+    }
+
     function cartStats() {
       let count = 0, sub = 0, agg = 0;
-      for (const [id, q] of Object.entries(state.cart)) {
-        if (q <= 0) continue;
-        const m = MENU.find((x) => x.id === id);
-        if (!m) continue;
-        count += q; sub += m.price * q; agg += m.agg * q;
+      for (const e of cartEntries()) {
+        count += e.qty;
+        sub += e.linePrice;
+        agg += (e.m.agg + e.extrasSum) * e.qty;
       }
       return { count, sub, saved: Math.max(0, agg - sub), total: count ? sub + DELIVERY_FEE : 0 };
     }
 
     function getCartVenueId() {
-      for (const [id, q] of Object.entries(state.cart)) {
-        if (q > 0) {
-          const m = MENU.find((x) => x.id === id);
-          if (m) return m.v;
-        }
-      }
-      return null;
+      const first = cartEntries()[0];
+      return first ? first.m.v : null;
     }
 
-    function requestAddToCart(dishId) {
-      const dish = MENU.find((x) => x.id === dishId);
+    function commitCartItem(entry) {
+      const dish = MENU.find((x) => x.id === entry.id);
       if (!dish) return;
       const currentVenueId = getCartVenueId();
       if (currentVenueId && currentVenueId !== dish.v) {
-        state.pendingAddId = dishId;
+        state.pendingAddItem = entry;
         const oldVenue = VENUES.find((v) => v.id === currentVenueId);
         const newVenue = VENUES.find((v) => v.id === dish.v);
         $('venue-confirm-desc').textContent = `У кошику страви з «${oldVenue?.name || 'попереднього закладу'}». Очистити його і додати з «${newVenue?.name || 'нового закладу'}»?`;
         $('venue-confirm-overlay').classList.add('open');
         return;
       }
-      state.cart[dishId] = Math.min(50, (state.cart[dishId] || 0) + 1);
+      const key = makeCartKey(entry.id, entry.removed || [], entry.extras || [], entry.note || '');
+      const prev = normalizeCartEntry(key, state.cart[key]);
+      const nextQty = Math.min(50, (prev?.qty || 0) + (entry.qty || 1));
+      state.cart[key] = {
+        id: entry.id,
+        qty: nextQty,
+        removed: entry.removed || [],
+        extras: entry.extras || [],
+        note: (entry.note || '').trim(),
+      };
       state.cartPop = true;
+      showToast(`Додано: ${dish.name}`);
       render();
+    }
+
+    function requestAddToCart(dishId) {
+      openDishCustomizer(dishId);
+    }
+
+    function openDishCustomizer(dishId) {
+      const dish = MENU.find((x) => x.id === dishId);
+      if (!dish) return;
+      const v = VENUES.find((x) => x.id === dish.v) || VENUES[0];
+      const opts = getDishCustOptions(dish);
+      let draftQty = 1;
+
+      const body = $('customizer-body');
+      body.innerHTML = `
+        <div class="cust-photo-wrap">
+          <img src="${dish.img}" alt="${escHtml(dish.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+          <div class="dish-fallback" style="display:none;color:${v.accent};height:100%;place-items:center;">${foodArt(dish.art, v.accent)}</div>
+          ${dish.tag ? `<span class="badge badge-accent dish-tag-pos">${escHtml(dish.tag)}</span>` : ''}
+        </div>
+        <div style="padding:16px;" class="stack-md">
+          <div>
+            <div class="muted" style="font-size:11.5px;font-weight:700;">${escHtml(v.name)}</div>
+            <div class="row-between" style="align-items:baseline;margin-top:2px;">
+              <h3 style="margin:0;font-family:var(--font-display);font-size:19px;">${escHtml(dish.name)}</h3>
+              <span class="mono muted" style="font-size:12px;flex-shrink:0;">${escHtml(dish.w)}</span>
+            </div>
+            <p class="muted" style="margin:6px 0 0;font-size:13px;">${escHtml(dish.desc)}</p>
+          </div>
+
+          <div>
+            <div class="cust-section-title">Прибрати інгредієнти</div>
+            <div class="cust-opt-list">
+              ${opts.removable.map((name, i) => `
+                <label class="cust-opt is-remove">
+                  <span class="cust-opt-left">
+                    <input type="checkbox" data-cust-rem="${escHtml(name)}" id="cust-rem-${i}" />
+                    <span>Без: ${escHtml(name)}</span>
+                  </span>
+                  <span class="muted" style="font-size:11.5px;">0 ₴</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div class="cust-section-title">Додати до страви</div>
+            <div class="cust-opt-list">
+              ${opts.extras.map((ex, i) => `
+                <label class="cust-opt is-extra">
+                  <span class="cust-opt-left">
+                    <input type="checkbox" data-cust-ext="${escHtml(ex.id)}" data-ext-name="${escHtml(ex.name)}" data-ext-price="${ex.price}" id="cust-ext-${i}" />
+                    <span>${escHtml(ex.name)}</span>
+                  </span>
+                  <span class="mono" style="font-size:12.5px;font-weight:800;color:var(--accent);">+${ex.price} ₴</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="cust-section-title" for="cust-note" style="display:block;">Коментар для кухні (необов’язково)</label>
+            <input class="input" id="cust-note" maxlength="160" placeholder="Наприклад: добре підсмажити або без гострого" />
+          </div>
+        </div>
+        <div class="cust-footer">
+          <div class="qty-controls">
+            <button class="btn btn-ghost btn-icon" id="cust-dec" type="button" aria-label="Зменшити кількість">${ICONS.minus}</button>
+            <span class="qty-num mono" id="cust-qty">1</span>
+            <button class="btn btn-ghost btn-icon" id="cust-inc" type="button" aria-label="Збільшити кількість">${ICONS.plus}</button>
+          </div>
+          <button class="btn btn-primary" id="cust-submit" type="button" style="flex:1;padding:11px 14px;"></button>
+        </div>
+      `;
+
+      const calcTotal = () => {
+        let extrasSum = 0;
+        body.querySelectorAll('[data-cust-ext]:checked').forEach((cb) => {
+          extrasSum += Number(cb.dataset.extPrice) || 0;
+        });
+        const total = (dish.price + extrasSum) * draftQty;
+        $('cust-qty').textContent = String(draftQty);
+        $('cust-submit').innerHTML = `${ICONS.bag}<span>Додати в кошик — ${total} ₴</span>`;
+      };
+      body.querySelectorAll('[data-cust-ext]').forEach((cb) => { cb.onchange = calcTotal; });
+      $('cust-dec').onclick = () => { draftQty = Math.max(1, draftQty - 1); calcTotal(); };
+      $('cust-inc').onclick = () => { draftQty = Math.min(20, draftQty + 1); calcTotal(); };
+      $('cust-submit').onclick = () => {
+        const removed = [];
+        body.querySelectorAll('[data-cust-rem]:checked').forEach((cb) => removed.push(cb.dataset.custRem));
+        const extras = [];
+        body.querySelectorAll('[data-cust-ext]:checked').forEach((cb) => {
+          extras.push({ id: cb.dataset.custExt, name: cb.dataset.extName, price: Number(cb.dataset.extPrice) || 0 });
+        });
+        const note = ($('cust-note')?.value || '').trim();
+        $('customizer-overlay').classList.remove('open');
+        commitCartItem({ id: dish.id, qty: draftQty, removed, extras, note });
+      };
+
+      calcTotal();
+      $('customizer-overlay').classList.add('open');
     }
 
     function updateChrome() {
@@ -3407,12 +3800,28 @@
       let sub = 0, agg = 0, items = [];
       for (const entry of itemsPayload) {
         const db = MENU.find((m) => m.id === entry.id);
-        if (!db || entry.qty <= 0 || entry.qty > 50) continue;
-        sub += db.price * entry.qty;
-        agg += db.agg * entry.qty;
-        items.push({ name: db.name, qty: entry.qty, line: db.price * entry.qty, img: db.img, art: db.art });
+        const qty = Number(entry.qty) || 0;
+        if (!db || qty <= 0 || qty > 50) continue;
+        const removed = Array.isArray(entry.removed) ? entry.removed : [];
+        const extras = Array.isArray(entry.extras) ? entry.extras : [];
+        const note = String(entry.note || '').trim();
+        const extrasSum = extras.reduce((a, ex) => a + (Number(ex.price) || 0), 0);
+        const unit = db.price + extrasSum;
+        sub += unit * qty;
+        agg += (db.agg + extrasSum) * qty;
+        items.push({
+          name: db.name,
+          qty,
+          unit,
+          line: unit * qty,
+          img: db.img,
+          art: db.art,
+          removed,
+          extras,
+          note,
+        });
       }
-      const primaryVenue = VENUES.find((v) => v.id === MENU.find((m) => m.id === itemsPayload[0].id)?.v) || VENUES[0];
+      const primaryVenue = VENUES.find((v) => v.id === MENU.find((m) => m.id === itemsPayload[0]?.id)?.v) || VENUES[0];
       const id = 'ord_' + Date.now();
       const nowTs = Date.now();
       const order = {
@@ -3423,6 +3832,7 @@
         venueStatus: initialStatus === 'courier_waiting' ? 'accepted' : 'pending',
         courierStatus: initialStatus === 'courier_waiting' ? 'courier_waiting' : 'unassigned',
         venueName: primaryVenue.name,
+        venuePhone: primaryVenue.phone || '',
         venueAddr: primaryVenue.addr,
         venueCoords: { lat: primaryVenue.lat, lng: primaryVenue.lng },
         customerCoords: { ...(state.addrCoords || RIVNE_CENTER) },
@@ -3439,7 +3849,7 @@
     }
 
     const CHAT_CHIPS = {
-      courier: ['Я вже в закладі', 'Забрав, їду до вас', "Я біля під'їзду"],
+      courier: ['Я вже в закладі', 'Забрав замовлення, вирушаю до вас', "Я біля під'їзду"],
       client: ['Код домофона...', 'Виходжу', 'Залиште біля дверей'],
     };
     const escHtml = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -4108,16 +4518,17 @@
               <span class="badge mono">${v.fee} ₴ доставка</span>
               <span class="badge">${v.category}</span>
             </div>
+            <div class="venue-phone-line">${escHtml(v.addr)}</div>
           </div>
         </button>
       `;
     }
 
     function renderDishCard(d, v) {
-      const q = state.cart[d.id] || 0;
+      const q = cartCountForDish(d.id);
       const save = d.agg - d.price;
       return `
-        <article class="card card-interactive dish">
+        <article class="card card-interactive dish dish-clickable" data-open-cust="${d.id}">
           <div class="dish-photo-wrap">
             <img
               class="dish-photo"
@@ -4145,14 +4556,9 @@
                 <span class="price-old mono">${d.agg} ₴</span>
                 <span class="price-save">Економія ${save} ₴</span>
               </div>
-              ${q === 0
-                ? `<button class="btn btn-primary btn-sm" data-add="${d.id}" type="button">${ICONS.plus}<span>Взяти</span></button>`
-                : `<div class="qty-controls">
-                    <button class="btn btn-ghost btn-icon" style="padding:5px;" data-dec="${d.id}" type="button" aria-label="Зменшити">${ICONS.minus}</button>
-                    <span class="qty-num mono">${q}</span>
-                    <button class="btn btn-primary btn-icon" style="padding:5px;" data-add="${d.id}" type="button" aria-label="Додати">${ICONS.plus}</button>
-                  </div>`
-              }
+              <button class="btn btn-primary btn-sm" data-add="${d.id}" type="button">
+                ${ICONS.plus}<span>${q > 0 ? `Ще (${q})` : 'Налаштувати'}</span>
+              </button>
             </div>
           </div>
         </article>
@@ -4181,7 +4587,8 @@
       const matchedVenues = VENUES.filter((v) =>
         v.name.toLowerCase().includes(q) ||
         v.category.toLowerCase().includes(q) ||
-        v.tagline.toLowerCase().includes(q)
+        v.tagline.toLowerCase().includes(q) ||
+        v.addr.toLowerCase().includes(q)
       );
       const matchedDishes = MENU.filter((d) =>
         d.name.toLowerCase().includes(q) ||
@@ -4192,7 +4599,7 @@
           <div class="card empty-state">
             <div class="empty-icon">${ICONS.search}</div>
             <b>Нічого не знайдено</b>
-            <p class="muted">Спробуйте інший запит, наприклад «піца», «лосось» або «бургер».</p>
+            <p class="muted">Спробуйте інший запит, наприклад «піца», «лосось», «борщ» або «бургер».</p>
           </div>
         `;
       }
@@ -4210,10 +4617,10 @@
               <div class="search-dish-list">
                 ${matchedDishes.map((d) => {
                   const v = VENUES.find((x) => x.id === d.v) || VENUES[0];
-                  const qty = state.cart[d.id] || 0;
+                  const qty = cartCountForDish(d.id);
                   return `
-                    <article class="card search-dish-row">
-                      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer;" data-open-store="${v.id}">
+                    <article class="card search-dish-row dish-clickable" data-open-cust="${d.id}">
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                         <div class="thumb-4x3">
                           <img src="${d.img}" alt="${d.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
                           <span style="display:none;color:${v.accent};">${foodArt(d.art, v.accent)}</span>
@@ -4241,16 +4648,11 @@
       app.querySelectorAll('[data-open-store]').forEach((el) => {
         el.onclick = () => navigate(`#/store/${el.dataset.openStore}`);
       });
-      app.querySelectorAll('[data-add]').forEach((b) => {
-        b.onclick = (e) => { e.stopPropagation(); requestAddToCart(b.dataset.add); };
+      app.querySelectorAll('[data-open-cust]').forEach((el) => {
+        el.onclick = () => openDishCustomizer(el.dataset.openCust);
       });
-      app.querySelectorAll('[data-dec]').forEach((b) => {
-        b.onclick = (e) => {
-          e.stopPropagation();
-          if ((state.cart[b.dataset.dec] || 0) <= 1) delete state.cart[b.dataset.dec];
-          else state.cart[b.dataset.dec]--;
-          render();
-        };
+      app.querySelectorAll('[data-add]').forEach((b) => {
+        b.onclick = (e) => { e.stopPropagation(); openDishCustomizer(b.dataset.add); };
       });
       bindCardTilt();
     }
@@ -4358,7 +4760,7 @@
       if (tryGame) {
         tryGame.onclick = () => createOrder(
           { name: 'Тестовий клієнт', phone: '+380991234567', address: state.addr, comment: '' },
-          [{ id: 'pz-1', qty: 1 }],
+          [{ id: 'ps-1', qty: 1 }],
           'courier_waiting'
         );
       }
@@ -4460,12 +4862,15 @@
             ${o.items.map((it) => {
               const fb = it.art || 'pizza';
               return `
-                <div class="row-between" style="font-size:13.5px;">
-                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="row-between" style="font-size:13.5px;align-items:flex-start;">
+                  <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;">
                     <div class="thumb-4x3" style="width:44px;">
                       ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span style="display:none;color:var(--accent);">${foodArt(fb, '#0d9488')}</span>` : `<span style="color:var(--accent);">${foodArt(fb, '#0d9488')}</span>`}
                     </div>
-                    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name} × ${it.qty}</span>
+                    <div style="min-width:0;">
+                      <div style="overflow:hidden;text-overflow:ellipsis;">${escHtml(it.name)} × ${it.qty}</div>
+                      ${renderItemModsHtml(it)}
+                    </div>
                   </div>
                   <b class="mono">${it.line} ₴</b>
                 </div>`;
@@ -4616,13 +5021,13 @@
                 </div>
               </div>
               <div class="ops-items">
-                ${o.items.map((it) => `<div class="ops-item-row"><span>${it.name} × ${it.qty}</span><b class="mono">${it.line} ₴</b></div>`).join('')}
+                ${o.items.map((it) => `<div class="ops-item-row" style="align-items:flex-start;"><div style="min-width:0;flex:1;"><div>${escHtml(it.name)} × ${it.qty}</div>${renderItemModsHtml(it)}</div><b class="mono">${it.line} ₴</b></div>`).join('')}
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
                 <button class="btn btn-sm ${o.venueStatus === 'pending' ? 'btn-primary' : 'btn-ghost'}" data-va="${o.id}" ${o.venueStatus !== 'pending' ? 'disabled' : ''} type="button">Прийняти замовлення</button>
                 <button class="btn btn-sm ${o.venueStatus === 'accepted' ? 'btn-primary' : 'btn-ghost'}" data-vp="${o.id}" ${o.venueStatus !== 'accepted' ? 'disabled' : ''} type="button">${ICONS.flame}<span>Готується</span></button>
                 <button class="btn btn-sm ${o.venueStatus === 'preparing' ? 'btn-primary' : 'btn-ghost'}" data-vr="${o.id}" ${(o.venueStatus !== 'preparing' && o.venueStatus !== 'accepted') ? 'disabled' : ''} type="button">${ICONS.check}<span>Готово до видачі</span></button>
-                <a class="btn btn-ghost btn-sm" href="${mapsDir(o.venueAddr, o.customer.address)}" target="_blank" rel="noopener">${ICONS.nav}<span>Карта</span></a>
+                <a class="btn btn-ghost btn-sm" href="${mapsDir(o.venueAddr, o.customer.address)}" target="_blank" rel="noopener">${ICONS.nav}<span>Мапа</span></a>
               </div>
             </div>
           </article>`;
@@ -4809,7 +5214,7 @@
                   </div>
                 </div>
                 <div class="ops-items">
-                  ${o.items.map((it) => `<div class="ops-item-row"><span>${it.name} × ${it.qty}</span><span class="muted mono">${it.line} ₴</span></div>`).join('')}
+                  ${o.items.map((it) => `<div class="ops-item-row" style="align-items:flex-start;"><div style="min-width:0;flex:1;"><div>${escHtml(it.name)} × ${it.qty}</div>${renderItemModsHtml(it)}</div><span class="muted mono">${it.line} ₴</span></div>`).join('')}
                 </div>
                 <div class="row-between flex-wrap" style="gap:6px;">
                   <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -4833,7 +5238,7 @@
                 <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
                   ${o.courierStatus === 'unassigned' ? `<button class="btn btn-primary btn-sm" data-ct="${o.id}" type="button">Прийняти доставку</button>` : ''}
                   ${(o.courierStatus === 'unassigned' || o.courierStatus === 'assigned') ? `<button class="btn btn-primary btn-sm" data-cw="${o.id}" type="button">${ICONS.gamepad}<span>Прибув у заклад (відкрити ігри)</span></button>` : ''}
-                  ${o.status === 'courier_waiting' ? `<button class="btn btn-primary btn-sm" data-co="${o.id}" type="button">${ICONS.shieldAlert}<span>Забрав, їду (блок ігор)</span></button>` : ''}
+                  ${o.status === 'courier_waiting' ? `<button class="btn btn-primary btn-sm" data-co="${o.id}" type="button">${ICONS.shieldAlert}<span>Забрав замовлення, вирушаю до вас</span></button>` : ''}
                   ${o.status === 'on_the_way' ? `<button class="btn btn-primary btn-sm" data-cd="${o.id}" type="button">${ICONS.check}<span>Доставлено</span></button>` : ''}
                 </div>
               </div>
@@ -4913,7 +5318,7 @@
           e.preventDefault();
           const pin = $('admin-pin-input').value.trim();
           if (pin !== ADMIN_PIN) {
-            $('e-admin-pin').textContent = 'Невірний PIN-код. Спробуйте демо PIN: 2026.';
+            $('e-admin-pin').textContent = 'Неправильний PIN-код. Спробуйте демо PIN: 2026.';
             return;
           }
           setRoleAccount('admin', { name: 'Модератор', verified: true, verifiedAt: Date.now() });
@@ -5046,7 +5451,7 @@
             <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Фонові ефекти</div>
             <div class="fx-chips">
               <button class="btn btn-sm fx-chip ${state.fxPrefs?.bgEffect === 'snow' ? 'btn-primary' : 'btn-ghost'}" data-fxbg="snow" type="button">Сніг</button>
-              <button class="btn btn-sm fx-chip ${state.fxPrefs?.bgEffect === 'food' ? 'btn-primary' : 'btn-ghost'}" data-fxbg="food" type="button">Бургери та фрі</button>
+              <button class="btn btn-sm fx-chip ${state.fxPrefs?.bgEffect === 'food' ? 'btn-primary' : 'btn-ghost'}" data-fxbg="food" type="button">Бургери та картопля</button>
               <button class="btn btn-sm fx-chip ${state.fxPrefs?.bgEffect === 'grid' ? 'btn-primary' : 'btn-ghost'}" data-fxbg="grid" type="button">Сітка міста</button>
               <button class="btn btn-sm fx-chip ${state.fxPrefs?.bgEffect === 'off' ? 'btn-primary' : 'btn-ghost'}" data-fxbg="off" type="button">Вимкнено</button>
             </div>
@@ -5127,29 +5532,30 @@
       if (!s.count) {
         body.innerHTML = `<div class="empty-state"><div class="empty-icon">${ICONS.bag}</div><b>Кошик порожній</b><p class="muted">Оберіть страви з чесними цінами без комісії.</p></div>`;
       } else {
-        const items = Object.entries(state.cart).map(([id, q]) => ({ m: MENU.find((x) => x.id === id), q })).filter((x) => x.m);
+        const items = cartEntries();
         const cooldownLeft = Math.ceil(Math.max(0, COOLDOWN_MS - (Date.now() - getLastOrderAt())) / 1000);
         const cAcc = state.accounts?.client;
         const preName = cAcc?.name ? escHtml(cAcc.name) : '';
         const prePhone = cAcc?.phone ? escHtml(cAcc.phone) : '+380';
         body.innerHTML = `
           <div class="stack-sm">
-            ${items.map(({ m, q }) => `
-              <div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            ${items.map((e) => `
+              <div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;">
                   <div class="thumb-4x3">
-                    <img src="${m.img}" alt="${m.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
-                    <span style="display:none;color:var(--accent);">${foodArt(m.art, '#b8ff00')}</span>
+                    <img src="${e.m.img}" alt="${escHtml(e.m.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+                    <span style="display:none;color:var(--accent);">${foodArt(e.m.art, '#b8ff00')}</span>
                   </div>
-                  <div style="min-width:0;">
-                    <div style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.name}</div>
-                    <div class="mono muted" style="font-size:12px;">${m.price} ₴ × ${q} = ${m.price * q} ₴</div>
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(e.m.name)}</div>
+                    ${renderItemModsHtml(e)}
+                    <div class="mono muted" style="font-size:12px;margin-top:2px;">${e.unitPrice} ₴ × ${e.qty} = ${e.linePrice} ₴</div>
                   </div>
                 </div>
                 <div class="qty-controls">
-                  <button class="btn btn-ghost btn-icon" style="padding:4px;" data-cdec="${m.id}" type="button" aria-label="Зменшити">${ICONS.minus}</button>
-                  <span class="qty-num mono">${q}</span>
-                  <button class="btn btn-primary btn-icon" style="padding:4px;" data-cadd="${m.id}" type="button" aria-label="Додати">${ICONS.plus}</button>
+                  <button class="btn btn-ghost btn-icon" style="padding:4px;" data-cdec="${escHtml(e.key)}" type="button" aria-label="Зменшити">${ICONS.minus}</button>
+                  <span class="qty-num mono">${e.qty}</span>
+                  <button class="btn btn-primary btn-icon" style="padding:4px;" data-cadd="${escHtml(e.key)}" type="button" aria-label="Додати">${ICONS.plus}</button>
                 </div>
               </div>
             `).join('')}
@@ -5182,8 +5588,19 @@
             </button>
           </form>
         `;
-        body.querySelectorAll('[data-cadd]').forEach((b) => b.onclick = () => { state.cart[b.dataset.cadd]++; render(); openCart(); });
-        body.querySelectorAll('[data-cdec]').forEach((b) => b.onclick = () => { if ((state.cart[b.dataset.cdec] || 0) <= 1) delete state.cart[b.dataset.cdec]; else state.cart[b.dataset.cdec]--; render(); openCart(); });
+        body.querySelectorAll('[data-cadd]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.cadd;
+          const cur = normalizeCartEntry(k, state.cart[k]);
+          if (cur) state.cart[k] = { ...cur, qty: Math.min(50, cur.qty + 1) };
+          render(); openCart();
+        });
+        body.querySelectorAll('[data-cdec]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.cdec;
+          const cur = normalizeCartEntry(k, state.cart[k]);
+          if (!cur || cur.qty <= 1) delete state.cart[k];
+          else state.cart[k] = { ...cur, qty: cur.qty - 1 };
+          render(); openCart();
+        });
         const pickMapBtn = $('btn-checkout-map');
         if (pickMapBtn) pickMapBtn.onclick = () => { $('cart-overlay').classList.remove('open'); openAddrModal(); };
         $('f-order').onsubmit = async (e) => {
@@ -5206,7 +5623,13 @@
             state.addrNote = note;
             saveAddr(address);
             saveAddrNote(note);
-            const payload = Object.entries(state.cart).map(([id, qty]) => ({ id, qty }));
+            const payload = cartEntries().map((e) => ({
+              id: e.id,
+              qty: e.qty,
+              removed: e.removed,
+              extras: e.extras,
+              note: e.note,
+            }));
             setLastOrderAt(Date.now());
             state.cart = {};
             $('cart-overlay').classList.remove('open');
@@ -5455,13 +5878,28 @@
     };
     $('btn-venue-cancel').onclick = () => {
       state.pendingAddId = null;
+      state.pendingAddItem = null;
       $('venue-confirm-overlay').classList.remove('open');
     };
     $('btn-venue-confirm').onclick = () => {
-      if (state.pendingAddId) {
+      if (state.pendingAddItem) {
+        const entry = state.pendingAddItem;
+        const key = makeCartKey(entry.id, entry.removed || [], entry.extras || [], entry.note || '');
+        state.cart = {
+          [key]: {
+            id: entry.id,
+            qty: entry.qty || 1,
+            removed: entry.removed || [],
+            extras: entry.extras || [],
+            note: (entry.note || '').trim(),
+          },
+        };
+        state.pendingAddItem = null;
+      } else if (state.pendingAddId) {
         state.cart = { [state.pendingAddId]: 1 };
         state.pendingAddId = null;
       }
+      state.cartPop = true;
       $('venue-confirm-overlay').classList.remove('open');
       showToast('Кошик оновлено для нового закладу');
       render();
@@ -5469,8 +5907,13 @@
     $('venue-confirm-overlay').onclick = (e) => {
       if (e.target === $('venue-confirm-overlay')) {
         state.pendingAddId = null;
+        state.pendingAddItem = null;
         $('venue-confirm-overlay').classList.remove('open');
       }
+    };
+    $('close-cust-x').onclick = () => $('customizer-overlay').classList.remove('open');
+    $('customizer-overlay').onclick = (e) => {
+      if (e.target === $('customizer-overlay')) $('customizer-overlay').classList.remove('open');
     };
     $('btn-cart').onclick = openCart;
     $('floating-cart').onclick = openCart;
@@ -5555,7 +5998,7 @@
       const code = $('otp-code-input').value.trim();
       const res = await AuthAdapter.verifyOtp(otpCurrentPhone, code);
       if (!res.ok) {
-        $('e-otp').textContent = res.error || 'Невірний код.';
+        $('e-otp').textContent = res.error || 'Неправильний код.';
         return;
       }
       closeOtpModal();
