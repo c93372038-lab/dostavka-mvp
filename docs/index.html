@@ -1726,6 +1726,7 @@
       <button class="addr-pill" id="btn-addr-pill" type="button" aria-label="Адреса доставки"></button>
       <div class="nav-actions">
         <button class="btn btn-ghost btn-sm notif-btn" id="btn-notif" type="button" aria-label="Сповіщення" title="Сповіщення"></button>
+        <button class="btn btn-ghost btn-sm" id="btn-account" type="button" aria-label="Акаунт" title="Акаунт" style="padding:6px 9px;"></button>
         <select id="theme-select" class="theme-select" aria-label="Тема оформлення">
           <option value="light">Світла</option>
           <option value="dark">Темна</option>
@@ -1746,6 +1747,7 @@
       <a class="footer-link" data-nav="#/" href="#/">Клієнт</a>
       <a class="footer-link" data-nav="#/partner" href="#/partner">Партнер</a>
       <a class="footer-link" data-nav="#/courier" href="#/courier">Кур'єр</a>
+      <a class="footer-link" data-nav="#/admin" href="#/admin">Адмін</a>
     </nav>
   </footer>
 
@@ -1827,8 +1829,12 @@
           </div>
           <button class="btn btn-ghost btn-icon" id="btn-close-otp" type="button" aria-label="Закрити"></button>
         </div>
+        <div class="banner" id="otp-demo-box" style="align-items:center;justify-content:space-between;padding:10px 12px;">
+          <span style="font-size:12.5px;">Демо-код: <b class="mono" id="otp-demo-code" style="font-size:15px;">----</b></span>
+          <button class="btn btn-ghost btn-sm" id="btn-otp-autofill" type="button">Підставити</button>
+        </div>
         <div>
-          <label class="field-label" for="otp-code-input">4-значний код (демо-режим)</label>
+          <label class="field-label" for="otp-code-input">4-значний код</label>
           <input class="input otp-input" id="otp-code-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="one-time-code" />
           <div class="field-err" id="e-otp"></div>
         </div>
@@ -1839,6 +1845,49 @@
         <div class="row-between" style="gap:10px;">
           <button class="btn btn-ghost" id="btn-otp-cancel" type="button" style="flex:1;">Скасувати</button>
           <button class="btn btn-primary" type="submit" style="flex:1;">Підтвердити</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay right" id="account-overlay" role="dialog" aria-modal="true" aria-label="Меню акаунта">
+    <aside class="drawer">
+      <div class="winbar"><span>ACCOUNT.EXE</span><span id="close-account-x" style="cursor:pointer;">[X]</span></div>
+      <div class="drawer-head">
+        <div>
+          <div style="font-weight:800;font-size:16px;">Акаунт</div>
+          <div class="muted" style="font-size:12px;" id="account-role-sub">ChillGo</div>
+        </div>
+        <button class="btn btn-ghost btn-icon" id="btn-close-account" type="button" aria-label="Закрити"></button>
+      </div>
+      <div class="drawer-body" id="account-body"></div>
+    </aside>
+  </div>
+
+  <div class="overlay" id="client-auth-overlay" role="dialog" aria-modal="true" aria-label="Вхід клієнта">
+    <div class="card modal-card" style="max-width:400px;">
+      <div class="winbar"><span>CLIENT_AUTH.EXE</span><span id="close-cauth-x" style="cursor:pointer;">[X]</span></div>
+      <form id="f-client-auth" style="padding:18px;" class="stack-md" novalidate>
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:16.5px;font-family:var(--font-display);">Вхід або реєстрація</h2>
+            <p class="muted" style="font-size:12px;">Підтвердіть ім’я та номер для замовлень</p>
+          </div>
+          <button class="btn btn-ghost btn-icon" id="btn-close-cauth" type="button" aria-label="Закрити"></button>
+        </div>
+        <div>
+          <label class="field-label" for="cauth-name">Ім’я</label>
+          <input class="input" id="cauth-name" placeholder="Олександр" maxlength="60" />
+          <div class="field-err" id="e-cauth-name"></div>
+        </div>
+        <div>
+          <label class="field-label" for="cauth-phone">Телефон (+380)</label>
+          <input class="input mono" id="cauth-phone" value="+380" placeholder="+380671234567" maxlength="17" />
+          <div class="field-err" id="e-cauth-phone"></div>
+        </div>
+        <div class="row-between" style="gap:10px;">
+          <button class="btn btn-ghost" id="btn-cauth-cancel" type="button" style="flex:1;">Скасувати</button>
+          <button class="btn btn-primary" type="submit" style="flex:1;">Отримати код</button>
         </div>
       </form>
     </div>
@@ -2292,6 +2341,7 @@
       const path = raw.startsWith('/') ? raw : '/' + raw;
       if (path === '/partner') return { role: 'partner', storeId: null };
       if (path === '/courier') return { role: 'courier', storeId: null };
+      if (path === '/admin') return { role: 'admin', storeId: null };
       if (path === '/order' || path.startsWith('/order/')) return { role: 'order', storeId: null };
       if (path.startsWith('/store/')) {
         const id = decodeURIComponent(path.slice('/store/'.length).split('?')[0].split('/')[0]);
@@ -2330,6 +2380,35 @@
     const LEDGER_KEY = 'chillgo_courier_ledger_v1';
     const VERIFIED_PHONES_KEY = 'chillgo_verified_phones';
     const NOTIF_KEY = 'chillgo_notif_enabled';
+    const ACCOUNTS_KEY = 'chillgo_accounts_v1';
+    const ADMIN_PIN = '2026';
+
+    function loadAccounts() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+        return {
+          client: raw.client || null,
+          courier: raw.courier || null,
+          partner: raw.partner || null,
+          admin: raw.admin || null,
+        };
+      } catch {
+        return { client: null, courier: null, partner: null, admin: null };
+      }
+    }
+    function saveAccounts(acc) {
+      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc)); } catch {}
+    }
+    function setRoleAccount(roleKey, data) {
+      state.accounts = { ...state.accounts, [roleKey]: data };
+      saveAccounts(state.accounts);
+    }
+    function currentAccountKey() {
+      if (state.role === 'courier') return 'courier';
+      if (state.role === 'partner') return 'partner';
+      if (state.role === 'admin') return 'admin';
+      return 'client';
+    }
 
     function loadLedger() { try { return JSON.parse(localStorage.getItem(LEDGER_KEY) || '[]'); } catch { return []; } }
     function saveLedger(list) { try { localStorage.setItem(LEDGER_KEY, JSON.stringify(list)); } catch {} }
@@ -2472,6 +2551,7 @@
       cart: {},
       orders: loadOrders(),
       ledger: loadLedger(),
+      accounts: loadAccounts(),
       pendingAddId: null,
       openMaps: {},
       openChats: {},
@@ -2489,6 +2569,8 @@
     $('btn-close-cart').innerHTML = ICONS.x;
     $('btn-close-addr').innerHTML = ICONS.x;
     $('btn-close-otp').innerHTML = ICONS.x;
+    $('btn-close-account').innerHTML = ICONS.x;
+    $('btn-close-cauth').innerHTML = ICONS.x;
 
     if (ch) ch.addEventListener('message', handleOrdersSync);
     window.addEventListener('storage', (e) => {
@@ -2558,6 +2640,13 @@
         notifBtn.classList.toggle('enabled', state.notifEnabled);
         notifBtn.innerHTML = `${ICONS.bell}<span class="notif-label">${state.notifEnabled ? 'Увімк.' : 'Сповіщення'}</span>`;
       }
+      const accBtn = $('btn-account');
+      if (accBtn) {
+        const rk = currentAccountKey();
+        const acc = state.accounts?.[rk];
+        accBtn.innerHTML = acc?.verified ? ICONS.shield : ICONS.user;
+        accBtn.classList.toggle('enabled', Boolean(acc));
+      }
       const s = cartStats();
       const badgeBg = is1998 ? '#fde047' : is2099 ? '#09090b' : 'rgba(255,255,255,0.2)';
       const badgeFg = is1998 ? '#000' : is2099 ? '#b8ff00' : '#ffffff';
@@ -2569,7 +2658,8 @@
         const target = a.dataset.nav;
         const active = (target === '#/' && (state.role === 'client' || state.role === 'store' || state.role === 'order'))
           || (target === '#/partner' && state.role === 'partner')
-          || (target === '#/courier' && state.role === 'courier');
+          || (target === '#/courier' && state.role === 'courier')
+          || (target === '#/admin' && state.role === 'admin');
         a.classList.toggle('active', active);
       });
 
@@ -3656,6 +3746,64 @@
     }
 
     function renderPartner() {
+      const pAcc = state.accounts?.partner;
+      if (!pAcc || !pAcc.verified) {
+        app.innerHTML = `
+          <div class="row-between flex-wrap">
+            <button class="btn btn-ghost btn-sm" id="v-back-auth" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
+            <span class="badge">Партнер</span>
+          </div>
+          <section class="card" style="max-width:480px;width:100%;margin:0 auto;">
+            <div class="winbar"><span>PARTNER_LOGIN.EXE</span><span>[#/partner]</span></div>
+            <form id="f-partner-auth" style="padding:20px;" class="stack-md" novalidate>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span class="stat-icon">${ICONS.store}</span>
+                <div>
+                  <h1 style="margin:0;font-family:var(--font-display);font-size:19px;">Вхід для закладу</h1>
+                  <p class="muted" style="font-size:12.5px;">Оберіть заклад і підтвердіть телефон через OTP</p>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="pa-venue-sel">Заклад зі списку</label>
+                <select class="input" id="pa-venue-sel">
+                  ${VENUES.map((v) => `<option value="${escHtml(v.name)}">${escHtml(v.name)} (${escHtml(v.addr)})</option>`).join('')}
+                  <option value="__custom">Інший заклад...</option>
+                </select>
+              </div>
+              <div id="pa-custom-wrap" style="display:none;">
+                <label class="field-label" for="pa-venue-custom">Назва вашого закладу</label>
+                <input class="input" id="pa-venue-custom" placeholder="Наприклад: Кав’ярня Центр" maxlength="80" />
+              </div>
+              <div>
+                <label class="field-label" for="pa-phone">Телефон адміністратора (+380)</label>
+                <input class="input mono" id="pa-phone" value="+380" placeholder="+380671234567" maxlength="17" />
+                <div class="field-err" id="e-pa"></div>
+              </div>
+              <button class="btn btn-primary" type="submit" style="width:100%;padding:12px;">Підтвердити і увійти</button>
+            </form>
+          </section>
+        `;
+        $('v-back-auth').onclick = () => navigate('#/');
+        const sel = $('pa-venue-sel');
+        sel.onchange = () => { $('pa-custom-wrap').style.display = sel.value === '__custom' ? 'block' : 'none'; };
+        $('f-partner-auth').onsubmit = async (e) => {
+          e.preventDefault();
+          const vName = sel.value === '__custom' ? $('pa-venue-custom').value.trim() : sel.value;
+          const phone = $('pa-phone').value.replace(/[\s\-()]/g, '');
+          if (vName.length < 2) { $('e-pa').textContent = 'Вкажіть назву закладу.'; return; }
+          if (!isValidUaPhone(phone)) { $('e-pa').textContent = 'Вкажіть дійсний номер України (+380 та код оператора).'; return; }
+          $('e-pa').textContent = '';
+          const complete = () => {
+            setRoleAccount('partner', { name: vName, venueName: vName, phone, verified: true, verifiedAt: Date.now() });
+            showToast('Акаунт партнера верифіковано');
+            render();
+          };
+          if (isPhoneVerified(phone)) complete();
+          else await openOtpFlow(phone, complete);
+        };
+        return;
+      }
+
       const pendingCount = state.orders.filter((o) => o.venueStatus === 'pending').length;
       const prepCount = state.orders.filter((o) => o.venueStatus === 'accepted' || o.venueStatus === 'preparing').length;
       const readyCount = state.orders.filter((o) => o.venueStatus === 'ready').length;
@@ -3664,7 +3812,7 @@
       app.innerHTML = `
         <div class="row-between flex-wrap">
           <button class="btn btn-ghost btn-sm" id="v-back" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
-          <span class="badge ${pendingCount ? 'badge-warn' : 'badge-success'}">${ICONS.bell}<span>${pendingCount ? pendingCount + ' нових' : 'Усе прийнято'}</span></span>
+          <span class="badge badge-success">${ICONS.shield}<span>Верифіковано</span></span>
         </div>
         <section class="card">
           <div class="winbar"><span>PARTNER_KITCHEN.EXE</span><span>[#/partner]</span></div>
@@ -3672,7 +3820,7 @@
             <div style="display:flex;align-items:center;gap:12px;">
               <span class="stat-icon">${ICONS.store}</span>
               <div>
-                <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Кабінет партнера</h1>
+                <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">${escHtml(pAcc.venueName)}</h1>
                 <p class="muted">Операційна черга кухні: приймання, приготування та видача кур’єру</p>
               </div>
             </div>
@@ -3727,6 +3875,98 @@
     }
 
     function renderCourier() {
+      const cAcc = state.accounts?.courier;
+      if (!cAcc || !cAcc.verified) {
+        app.innerHTML = `
+          <div class="row-between flex-wrap">
+            <button class="btn btn-ghost btn-sm" id="c-back-auth" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
+            <span class="badge">Кур’єр</span>
+          </div>
+          <section class="card" style="max-width:480px;width:100%;margin:0 auto;">
+            <div class="winbar"><span>COURIER_VERIFY.EXE</span><span>[#/courier]</span></div>
+            <form id="f-courier-auth" style="padding:20px;" class="stack-md" novalidate>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span class="stat-icon">${ICONS.bike}</span>
+                <div>
+                  <h1 style="margin:0;font-family:var(--font-display);font-size:19px;">Реєстрація кур’єра</h1>
+                  <p class="muted" style="font-size:12.5px;">Телефон, транспорт і швидка перевірка документів</p>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="ca-name">Ім’я та прізвище</label>
+                <input class="input" id="ca-name" placeholder="Дмитро Коваленко" maxlength="60" />
+              </div>
+              <div>
+                <label class="field-label" for="ca-phone">Телефон (+380)</label>
+                <input class="input mono" id="ca-phone" value="+380" placeholder="+380671234567" maxlength="17" />
+              </div>
+              <div>
+                <label class="field-label">Транспорт</label>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="ca-transport-group">
+                  <button type="button" class="btn btn-sm btn-primary" data-ctrans="Електросамокат">Електросамокат</button>
+                  <button type="button" class="btn btn-sm btn-ghost" data-ctrans="Велосипед">Велосипед</button>
+                  <button type="button" class="btn btn-sm btn-ghost" data-ctrans="Авто">Авто</button>
+                </div>
+              </div>
+              <div class="card" style="padding:12px;box-shadow:none;background:var(--bg-canvas);" class="stack-sm">
+                <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Швидка верифікація документа та селфі</div>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;margin-bottom:6px;">
+                  <input type="checkbox" id="ca-doc-ok" />
+                  <span>Документ / посвідчення особи готове</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+                  <input type="checkbox" id="ca-selfie-ok" />
+                  <span>Селфі для профілю підтверджено</span>
+                </label>
+                <div style="margin-top:8px;">
+                  <input type="file" id="ca-doc-file" accept="image/*" style="font-size:11.5px;max-width:100%;" />
+                </div>
+              </div>
+              <div class="field-err" id="e-ca"></div>
+              <button class="btn btn-primary" type="submit" style="width:100%;padding:12px;">Пройти верифікацію</button>
+            </form>
+          </section>
+        `;
+        $('c-back-auth').onclick = () => navigate('#/');
+        let chosenTransport = 'Електросамокат';
+        app.querySelectorAll('[data-ctrans]').forEach((b) => {
+          b.onclick = () => {
+            chosenTransport = b.dataset.ctrans;
+            app.querySelectorAll('[data-ctrans]').forEach((x) => {
+              x.classList.toggle('btn-primary', x === b);
+              x.classList.toggle('btn-ghost', x !== b);
+            });
+          };
+        });
+        const fileEl = $('ca-doc-file');
+        if (fileEl) fileEl.onchange = () => {
+          if (fileEl.files && fileEl.files.length > 0) {
+            $('ca-doc-ok').checked = true;
+            $('ca-selfie-ok').checked = true;
+          }
+        };
+        $('f-courier-auth').onsubmit = async (e) => {
+          e.preventDefault();
+          const name = $('ca-name').value.trim();
+          const phone = $('ca-phone').value.replace(/[\s\-()]/g, '');
+          if (!isValidUaName(name)) { $('e-ca').textContent = 'Введіть справжнє ім’я (мін. 2 літери, без цифр).'; return; }
+          if (!isValidUaPhone(phone)) { $('e-ca').textContent = 'Вкажіть дійсний номер України (+380 та код оператора).'; return; }
+          if (!$('ca-doc-ok').checked || !$('ca-selfie-ok').checked) {
+            $('e-ca').textContent = 'Підтвердіть документ і селфі (або оберіть фото) для верифікації.';
+            return;
+          }
+          $('e-ca').textContent = '';
+          const complete = () => {
+            setRoleAccount('courier', { name, phone, transport: chosenTransport, verified: true, verifiedAt: Date.now() });
+            showToast('Профіль кур’єра верифіковано');
+            render();
+          };
+          if (isPhoneVerified(phone)) complete();
+          else await openOtpFlow(phone, complete);
+        };
+        return;
+      }
+
       const active = state.orders.filter((o) => o.status !== 'delivered');
       const ledger = state.ledger || [];
       const totalBal = ledger.reduce((a, e) => a + (Number(e.fee) || 0), 0);
@@ -3738,7 +3978,7 @@
       app.innerHTML = `
         <div class="row-between flex-wrap">
           <button class="btn btn-ghost btn-sm" id="c-back" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
-          <span class="badge">Активних: ${active.length}</span>
+          <span class="badge badge-success">${ICONS.shield}<span>Верифіковано (${escHtml(cAcc.transport)})</span></span>
         </div>
         <section class="card">
           <div class="winbar"><span>COURIER_BALANCE.EXE</span><span>[#/courier]</span></div>
@@ -3746,7 +3986,7 @@
             <div style="display:flex;align-items:center;gap:12px;">
               <span class="stat-icon">${ICONS.bike}</span>
               <div>
-                <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Кабінет кур’єра</h1>
+                <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">${escHtml(cAcc.name)}</h1>
                 <p class="muted">100% оплати за доставку йде на ваш баланс</p>
               </div>
             </div>
@@ -3880,6 +4120,201 @@
       mountCourierMaps();
     }
 
+    function renderAdmin() {
+      const aAcc = state.accounts?.admin;
+      if (!aAcc || !aAcc.verified) {
+        app.innerHTML = `
+          <div class="row-between flex-wrap">
+            <button class="btn btn-ghost btn-sm" id="a-back-auth" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
+            <span class="badge">Модератор</span>
+          </div>
+          <section class="card" style="max-width:380px;width:100%;margin:0 auto;">
+            <div class="winbar"><span>ADMIN_PIN.EXE</span><span>[#/admin]</span></div>
+            <form id="f-admin-pin" style="padding:20px;" class="stack-md" novalidate>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span class="stat-icon">${ICONS.lock}</span>
+                <div>
+                  <h1 style="margin:0;font-family:var(--font-display);font-size:19px;">Вхід модератора</h1>
+                  <p class="muted" style="font-size:12px;">Захищена панель контролю ChillGo</p>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="admin-pin-input">PIN-код</label>
+                <input class="input otp-input" id="admin-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" />
+                <div class="field-err" id="e-admin-pin"></div>
+              </div>
+              <div class="muted" style="font-size:11.5px;text-align:center;">Демо PIN: <b class="mono">2026</b></div>
+              <button class="btn btn-primary" type="submit" style="width:100%;padding:12px;">Увійти</button>
+            </form>
+          </section>
+        `;
+        $('a-back-auth').onclick = () => navigate('#/');
+        $('f-admin-pin').onsubmit = (e) => {
+          e.preventDefault();
+          const pin = $('admin-pin-input').value.trim();
+          if (pin !== ADMIN_PIN) {
+            $('e-admin-pin').textContent = 'Невірний PIN-код. Спробуйте демо PIN: 2026.';
+            return;
+          }
+          setRoleAccount('admin', { name: 'Модератор', verified: true, verifiedAt: Date.now() });
+          showToast('Доступ модератора відкрито');
+          render();
+        };
+        return;
+      }
+
+      const total = state.orders.length;
+      const activeCnt = state.orders.filter((o) => o.status !== 'delivered').length;
+      const doneCnt = state.orders.filter((o) => o.status === 'delivered').length;
+      const gmv = state.orders.reduce((a, o) => a + (Number(o.total) || 0), 0);
+      const ac = state.accounts || {};
+      app.innerHTML = `
+        <div class="row-between flex-wrap">
+          <button class="btn btn-ghost btn-sm" id="a-back" type="button">${ICONS.arrowLeft}<span>На вітрину</span></button>
+          <span class="badge badge-success">${ICONS.shield}<span>Модератор</span></span>
+        </div>
+        <section class="card">
+          <div class="winbar"><span>ADMIN_PANEL.EXE</span><span>[#/admin]</span></div>
+          <div style="padding:18px;" class="stack-md">
+            <div>
+              <h1 style="margin:0;font-family:var(--font-display);font-size:20px;">Панель модератора</h1>
+              <p class="muted">Огляд замовлень та статусів верифікації</p>
+            </div>
+            <div class="ops-kpi-grid">
+              <div class="ops-kpi"><span class="ops-kpi-label">Всього</span><span class="ops-kpi-val">${total}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">Активні</span><span class="ops-kpi-val">${activeCnt}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">Доставлені</span><span class="ops-kpi-val">${doneCnt}</span></div>
+              <div class="ops-kpi"><span class="ops-kpi-label">Обіг</span><span class="ops-kpi-val">${gmv} ₴</span></div>
+            </div>
+            <div class="ops-items">
+              <div class="ops-item-row"><span><b>Клієнт:</b> ${ac.client ? escHtml(ac.client.name) + ' (' + escHtml(ac.client.phone) + ')' : 'Не авторизований'}</span><span class="badge ${ac.client?.verified ? 'badge-success' : ''}">${ac.client?.verified ? 'Верифіковано' : 'Гість'}</span></div>
+              <div class="ops-item-row"><span><b>Кур’єр:</b> ${ac.courier ? escHtml(ac.courier.name) + ' (' + escHtml(ac.courier.transport) + ')' : 'Не авторизований'}</span><span class="badge ${ac.courier?.verified ? 'badge-success' : ''}">${ac.courier?.verified ? 'Верифіковано' : 'Немає'}</span></div>
+              <div class="ops-item-row"><span><b>Партнер:</b> ${ac.partner ? escHtml(ac.partner.venueName) : 'Не авторизований'}</span><span class="badge ${ac.partner?.verified ? 'badge-success' : ''}">${ac.partner?.verified ? 'Верифіковано' : 'Немає'}</span></div>
+            </div>
+          </div>
+        </section>
+        <section class="stack-sm">
+          <div class="search-group-title">Журнал замовлень (${total})</div>
+          ${total === 0 ? `<div class="card empty-state"><b>Замовлень ще немає</b></div>` : state.orders.map((o) => `
+            <article class="card" style="padding:14px 16px;">
+              <div class="row-between flex-wrap">
+                <div>
+                  <b>№${o.num} — ${escHtml(o.venueName)}</b>
+                  <div class="muted" style="font-size:12px;">${escHtml(o.customer.name)}, ${escHtml(o.customer.address)}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="badge">${o.status}</span>
+                  <b class="mono">${o.total} ₴</b>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+                ${STATUSES.map((s) => `<button type="button" class="btn btn-sm ${o.status === s.key ? 'btn-primary' : 'btn-ghost'}" data-adm-st="${s.key}" data-oid="${o.id}">${s.short}</button>`).join('')}
+              </div>
+            </article>
+          `).join('')}
+        </section>
+      `;
+      $('a-back').onclick = () => navigate('#/');
+      app.querySelectorAll('[data-adm-st]').forEach((b) => {
+        b.onclick = () => updateOrder(b.dataset.oid, { status: b.dataset.admSt }, 'Статус оновлено модератором');
+      });
+    }
+
+    function openAccountDrawer() {
+      const rk = currentAccountKey();
+      const acc = state.accounts?.[rk];
+      const roleLabels = { client: 'Клієнт', courier: 'Кур’єр', partner: 'Партнер', admin: 'Модератор' };
+      $('account-role-sub').textContent = `Портал: ${roleLabels[rk] || 'Клієнт'}`;
+
+      let statsHtml = '';
+      if (rk === 'courier') {
+        const bal = (state.ledger || []).reduce((a, e) => a + (Number(e.fee) || 0), 0);
+        statsHtml = `<div class="ops-kpi-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="ops-kpi"><span class="ops-kpi-label">Баланс</span><span class="ops-kpi-val">${bal} ₴</span></div>
+          <div class="ops-kpi"><span class="ops-kpi-label">Доставок</span><span class="ops-kpi-val">${(state.ledger || []).length}</span></div>
+        </div>`;
+      } else if (rk === 'partner') {
+        const act = state.orders.filter((o) => o.status !== 'delivered').length;
+        statsHtml = `<div class="ops-kpi-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="ops-kpi"><span class="ops-kpi-label">В черзі</span><span class="ops-kpi-val">${act}</span></div>
+          <div class="ops-kpi"><span class="ops-kpi-label">Всього</span><span class="ops-kpi-val">${state.orders.length}</span></div>
+        </div>`;
+      } else if (rk === 'admin') {
+        statsHtml = `<div class="ops-kpi-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="ops-kpi"><span class="ops-kpi-label">Замовлень</span><span class="ops-kpi-val">${state.orders.length}</span></div>
+          <div class="ops-kpi"><span class="ops-kpi-label">Закладів</span><span class="ops-kpi-val">${VENUES.length}</span></div>
+        </div>`;
+      } else {
+        const savedSum = state.orders.reduce((a, o) => a + (Number(o.saved) || 0), 0);
+        statsHtml = `<div class="ops-kpi-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="ops-kpi"><span class="ops-kpi-label">Замовлень</span><span class="ops-kpi-val">${state.orders.length}</span></div>
+          <div class="ops-kpi"><span class="ops-kpi-label">Економія</span><span class="ops-kpi-val" style="color:var(--success);">${savedSum} ₴</span></div>
+        </div>`;
+      }
+
+      $('account-body').innerHTML = `
+        <div class="card" style="padding:14px;display:flex;align-items:center;gap:12px;box-shadow:none;">
+          <span class="stat-icon">${acc?.verified ? ICONS.shield : ICONS.user}</span>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${acc ? escHtml(acc.name) : 'Гість'}</div>
+            <div class="muted mono" style="font-size:11.5px;">${acc?.phone ? escHtml(acc.phone) : roleLabels[rk]}</div>
+            <div style="margin-top:4px;">
+              <span class="badge ${acc?.verified ? 'badge-success' : ''}">${acc?.verified ? 'Верифіковано' : 'Не підтверджено'}</span>
+            </div>
+          </div>
+        </div>
+        ${statsHtml}
+        <div class="card" style="padding:12px;box-shadow:none;" class="stack-sm">
+          <div class="field-label">Тема оформлення</div>
+          <select class="input" id="drawer-theme-select">
+            <option value="light" ${state.theme === 'light' ? 'selected' : ''}>Світла</option>
+            <option value="dark" ${state.theme === 'dark' ? 'selected' : ''}>Темна</option>
+            <option value="1998" ${state.theme === '1998' ? 'selected' : ''}>1998</option>
+            <option value="2099" ${state.theme === '2099' ? 'selected' : ''}>2099</option>
+          </select>
+        </div>
+        <div class="stack-sm" style="margin-top:auto;">
+          ${!acc && rk === 'client' ? `<button class="btn btn-primary" id="btn-acc-login" type="button">${ICONS.user}<span>Увійти / Реєстрація</span></button>` : ''}
+          <button class="btn btn-ghost" id="btn-acc-support" type="button">${ICONS.help}<span>Служба підтримки</span></button>
+          ${acc ? `<button class="btn btn-ghost" id="btn-acc-logout" type="button" style="color:var(--danger);border-color:var(--danger);">Вийти</button>` : ''}
+        </div>
+      `;
+
+      $('drawer-theme-select').onchange = (e) => {
+        state.theme = e.target.value;
+        try { localStorage.setItem(THEME_KEY, state.theme); } catch {}
+        document.documentElement.setAttribute('data-theme', state.theme);
+        render();
+      };
+      const loginBtn = $('btn-acc-login');
+      if (loginBtn) loginBtn.onclick = () => {
+        $('account-overlay').classList.remove('open');
+        openClientAuthModal();
+      };
+      $('btn-acc-support').onclick = () => showToast('Підтримка ChillGo: щодня 09:00–22:00');
+      const logoutBtn = $('btn-acc-logout');
+      if (logoutBtn) logoutBtn.onclick = () => {
+        setRoleAccount(rk, null);
+        $('account-overlay').classList.remove('open');
+        showToast('Ви вийшли з акаунта');
+        render();
+      };
+
+      $('account-overlay').classList.add('open');
+    }
+
+    let clientAuthAfter = null;
+    function openClientAuthModal(onDone) {
+      clientAuthAfter = typeof onDone === 'function' ? onDone : null;
+      const cAcc = state.accounts?.client;
+      $('cauth-name').value = cAcc?.name || '';
+      $('cauth-phone').value = cAcc?.phone || '+380';
+      $('e-cauth-name').textContent = '';
+      $('e-cauth-phone').textContent = '';
+      $('client-auth-overlay').classList.add('open');
+      setTimeout(() => $('cauth-name').focus(), 60);
+    }
+
     function openCart() {
       const body = $('cart-body');
       const s = cartStats();
@@ -3888,6 +4323,9 @@
       } else {
         const items = Object.entries(state.cart).map(([id, q]) => ({ m: MENU.find((x) => x.id === id), q })).filter((x) => x.m);
         const cooldownLeft = Math.ceil(Math.max(0, COOLDOWN_MS - (Date.now() - getLastOrderAt())) / 1000);
+        const cAcc = state.accounts?.client;
+        const preName = cAcc?.name ? escHtml(cAcc.name) : '';
+        const prePhone = cAcc?.phone ? escHtml(cAcc.phone) : '+380';
         body.innerHTML = `
           <div class="stack-sm">
             ${items.map(({ m, q }) => `
@@ -3918,8 +4356,8 @@
           </div>
           <form id="f-order" class="stack-sm" novalidate>
             <div class="sr-only"><input id="hp-field" type="text" tabindex="-1" autocomplete="off" /></div>
-            <div><label class="field-label" for="f-name">Ім’я</label><input class="input" id="f-name" placeholder="Олександр" maxlength="60" /><div class="field-err" id="e-name"></div></div>
-            <div><label class="field-label" for="f-phone">Телефон (+380)</label><input class="input mono" id="f-phone" value="+380" placeholder="+380991234567" maxlength="17" /><div class="field-err" id="e-phone"></div></div>
+            <div><label class="field-label" for="f-name">Ім’я</label><input class="input" id="f-name" value="${preName}" placeholder="Олександр" maxlength="60" /><div class="field-err" id="e-name"></div></div>
+            <div><label class="field-label" for="f-phone">Телефон (+380)</label><input class="input mono" id="f-phone" value="${prePhone}" placeholder="+380991234567" maxlength="17" /><div class="field-err" id="e-phone"></div></div>
             <div>
               <div class="row-between" style="margin-bottom:4px;">
                 <label class="field-label" for="f-addr" style="margin:0;">Адреса доставки</label>
@@ -3957,6 +4395,7 @@
           $('e-addr').textContent = addrOk ? '' : 'Вкажіть вулицю і номер будинку.';
           if (!nameOk || !phoneOk || !addrOk) return;
           const finalizeOrder = () => {
+            setRoleAccount('client', { name, phone, verified: true, verifiedAt: Date.now() });
             state.addr = address;
             state.addrNote = note;
             saveAddr(address);
@@ -3981,6 +4420,24 @@
     let otpCountdown = null;
     let otpOnSuccess = null;
     let otpCurrentPhone = '';
+    let otpDemoCode = '';
+    function setOtpDemoCode(code) {
+      otpDemoCode = code || '';
+      const box = $('otp-demo-box');
+      const codeEl = $('otp-demo-code');
+      const fillBtn = $('btn-otp-autofill');
+      if (box && codeEl) {
+        if (otpDemoCode) {
+          box.style.display = 'flex';
+          codeEl.textContent = otpDemoCode;
+          if (fillBtn) fillBtn.disabled = false;
+        } else {
+          box.style.display = 'none';
+          codeEl.textContent = '----';
+          if (fillBtn) fillBtn.disabled = true;
+        }
+      }
+    }
     function startOtpResendTimer() {
       if (otpCountdown) clearInterval(otpCountdown);
       let left = 30;
@@ -4007,6 +4464,7 @@
       $('otp-code-input').value = '';
       $('e-otp').textContent = '';
       const res = await AuthAdapter.sendOtp(phone);
+      setOtpDemoCode(res.ok ? res.demoCode : '');
       if (res.ok && res.demoCode) {
         showToast(`Демо-код: ${res.demoCode}`);
       }
@@ -4080,6 +4538,7 @@
       updateChrome();
       if (state.role === 'partner') renderPartner();
       else if (state.role === 'courier') renderCourier();
+      else if (state.role === 'admin') renderAdmin();
       else if (state.role === 'order') renderOrder();
       else if (state.role === 'store') renderStore(state.storeId);
       else renderHome();
@@ -4201,6 +4660,49 @@
       playNotifChime();
       showToast('Сповіщення увімкнено');
     };
+    $('btn-account').onclick = openAccountDrawer;
+    $('btn-close-account').onclick = () => $('account-overlay').classList.remove('open');
+    $('close-account-x').onclick = () => $('account-overlay').classList.remove('open');
+    $('account-overlay').onclick = (e) => { if (e.target === $('account-overlay')) $('account-overlay').classList.remove('open'); };
+    const closeClientAuthModal = () => {
+      clientAuthAfter = null;
+      $('client-auth-overlay').classList.remove('open');
+    };
+    $('btn-close-cauth').onclick = closeClientAuthModal;
+    $('close-cauth-x').onclick = closeClientAuthModal;
+    $('btn-cauth-cancel').onclick = closeClientAuthModal;
+    $('client-auth-overlay').onclick = (e) => { if (e.target === $('client-auth-overlay')) closeClientAuthModal(); };
+    $('f-client-auth').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $('cauth-name').value.trim();
+      const phone = $('cauth-phone').value.replace(/[\s\-()]/g, '');
+      const nameOk = isValidUaName(name);
+      const phoneOk = isValidUaPhone(phone);
+      $('e-cauth-name').textContent = nameOk ? '' : 'Введіть справжнє ім’я (мін. 2 літери, без цифр).';
+      $('e-cauth-phone').textContent = phoneOk ? '' : 'Вкажіть дійсний номер України: +380 та код оператора (напр. 67, 50, 63, 99).';
+      if (!nameOk || !phoneOk) return;
+      const finishClientAuth = () => {
+        setRoleAccount('client', { name, phone, verified: true, verifiedAt: Date.now() });
+        const cb = clientAuthAfter;
+        clientAuthAfter = null;
+        $('client-auth-overlay').classList.remove('open');
+        showToast('Акаунт клієнта підтверджено');
+        render();
+        if (cb) cb();
+      };
+      if (isPhoneVerified(phone)) {
+        finishClientAuth();
+        return;
+      }
+      $('client-auth-overlay').classList.remove('open');
+      await openOtpFlow(phone, finishClientAuth);
+    };
+    $('btn-otp-autofill').onclick = () => {
+      if (!otpDemoCode) return;
+      $('otp-code-input').value = otpDemoCode;
+      $('e-otp').textContent = '';
+      $('otp-code-input').focus();
+    };
     $('btn-close-otp').onclick = closeOtpModal;
     $('close-otp-x').onclick = closeOtpModal;
     $('btn-otp-cancel').onclick = closeOtpModal;
@@ -4208,6 +4710,7 @@
     $('btn-otp-resend').onclick = async () => {
       if (!otpCurrentPhone) return;
       const res = await AuthAdapter.sendOtp(otpCurrentPhone);
+      setOtpDemoCode(res.ok ? res.demoCode : '');
       if (res.ok && res.demoCode) showToast(`Демо-код: ${res.demoCode}`);
       startOtpResendTimer();
     };
