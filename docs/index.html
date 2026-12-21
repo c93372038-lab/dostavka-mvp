@@ -1651,9 +1651,408 @@
     }
     .bal-history-row:last-child { border-bottom: none; }
 
+    /* === Splash Emblem, Wave & Welcome Onboarding === */
+    @keyframes cgEmblemSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes cgPawWave {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-20deg); }
+      40% { transform: rotate(12deg); }
+      60% { transform: rotate(-16deg); }
+      80% { transform: rotate(8deg); }
+    }
+    @keyframes cgWelcomeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .splash-emblem-wrap {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      display: grid;
+      place-items: center;
+    }
+    .splash-emblem-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: cgEmblemSpin 5.5s linear infinite;
+      color: var(--accent);
+    }
+    .splash-wave-paw {
+      transform-origin: 82px 92px;
+      animation: cgPawWave 1.6s ease-in-out infinite;
+    }
+    .splash-step {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: cgWelcomeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .splash-step.hidden { display: none; }
+    .welcome-perks {
+      width: 100%;
+      display: grid;
+      gap: 8px;
+      text-align: left;
+    }
+    .welcome-perk {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .welcome-perk-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* === Smart PWA Install Banner & iOS Guide === */
+    .install-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--accent);
+      background: var(--accent-soft);
+      flex-wrap: wrap;
+    }
+    .install-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+    .install-banner-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 900;
+      font-family: var(--font-display);
+      font-size: 14px;
+    }
+    html[data-theme="1998"] .install-banner {
+      border-radius: 0;
+      box-shadow: 3px 3px 0 #000000;
+      background: #e6eefc;
+      border: 2px solid #000000;
+    }
+    html[data-theme="1998"] .install-banner-ico { border-radius: 0; border: 2px solid #000; }
+    .ios-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+      font-size: 13px;
+    }
+    .ios-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    /* === FX Settings inside Account Drawer === */
+    .fx-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+    }
+    .fx-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+    .fx-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+    }
+    .fx-switch[aria-checked="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .fx-switch[aria-checked="true"]::after {
+      transform: translateX(20px);
+      background: var(--accent-fg);
+    }
+    .fx-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .fx-chip {
+      font-size: 12px;
+      padding: 7px 8px;
+      text-align: center;
+      justify-content: center;
+    }
+    html[data-theme="1998"] .fx-switch { border-radius: 0; }
+    html[data-theme="1998"] .fx-switch::after { border-radius: 0; }
+
+    /* === Playful 28s Mascot Walking & Juggling Promo Strip === */
+    @keyframes cgWalkLoop {
+      0% { transform: translateX(-12%) scaleX(1); }
+      46% { transform: translateX(calc(100% - 120px)) scaleX(1); }
+      50% { transform: translateX(calc(100% - 120px)) scaleX(-1); }
+      96% { transform: translateX(-12%) scaleX(-1); }
+      100% { transform: translateX(-12%) scaleX(1); }
+    }
+    @keyframes cgWalkBob {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+    @keyframes cgOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes cgCounterOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    @keyframes cgGroundSlide {
+      from { transform: translateX(0); }
+      to { transform: translateX(-48px); }
+    }
+    .mascot-stage {
+      position: relative;
+      height: 118px;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      overflow: hidden;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    html[data-theme="1998"] .mascot-stage {
+      box-shadow: 3px 3px 0 #000000;
+    }
+    .mascot-stage-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 58%;
+      pointer-events: none;
+    }
+    .mascot-stage-copy b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .mascot-stage-copy span {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .mascot-track {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .mascot-ground {
+      position: absolute;
+      left: 0;
+      right: -64px;
+      bottom: 8px;
+      height: 2px;
+      background-image: repeating-linear-gradient(90deg, var(--border-color) 0 24px, transparent 24px 48px);
+      animation: cgGroundSlide 2.4s linear infinite;
+    }
+    .mascot-walker {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      width: 108px;
+      height: 98px;
+      will-change: transform;
+      animation: cgWalkLoop 28s linear infinite;
+    }
+    .mascot-walker-bob {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      animation: cgWalkBob 0.72s ease-in-out infinite;
+    }
+    .mascot-juggle-ring {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      top: 0;
+      left: 6px;
+      animation: cgOrbit 5.6s linear infinite;
+      will-change: transform;
+    }
+    .juggle-item {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      animation: cgCounterOrbit 5.6s linear infinite;
+      will-change: transform;
+    }
+    .juggle-item.j1 { top: -2px; left: 36px; }
+    .juggle-item.j2 { bottom: 6px; left: 4px; }
+    .juggle-item.j3 { bottom: 6px; right: 4px; }
+    @media (max-width: 479px) {
+      .mascot-stage-copy { max-width: 100%; }
+      .mascot-walker { opacity: 0.92; }
+    }
+
+    /* === Order Waiting Radar Card, Status Pop & Confetti === */
+    @keyframes cgRadarPulse {
+      0% { transform: scale(0.55); opacity: 0.75; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+    @keyframes cgSteamRise {
+      0% { transform: translateY(4px); opacity: 0; }
+      35% { opacity: 0.8; }
+      100% { transform: translateY(-10px); opacity: 0; }
+    }
+    @keyframes cgStatusPop {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .status-stage-enter {
+      animation: cgWelcomeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .tl-step.active .tl-dot {
+      animation: cgStatusPop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .kitchen-wait-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--accent);
+      background: var(--accent-soft);
+      margin-top: 14px;
+    }
+    html[data-theme="1998"] .kitchen-wait-card {
+      border-radius: 0;
+      border: 2px solid #000000;
+      box-shadow: 3px 3px 0 #000000;
+      background: #e6eefc;
+    }
+    .radar-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .radar-ring {
+      position: absolute;
+      inset: 4px;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      animation: cgRadarPulse 2.1s ease-out infinite;
+      pointer-events: none;
+    }
+    .radar-ring.r2 { animation-delay: 0.7s; }
+    .radar-ring.r3 { animation-delay: 1.4s; }
+    .radar-core {
+      position: relative;
+      z-index: 2;
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      background: var(--bg-surface-strong);
+      border: var(--border-w) solid var(--accent);
+      display: grid;
+      place-items: center;
+    }
+    .pot-steam {
+      animation: cgSteamRise 1.8s ease-in-out infinite;
+    }
+    .pot-steam.s2 { animation-delay: 0.55s; }
+    .pot-steam.s3 { animation-delay: 1.1s; }
+    .delivered-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--success);
+      background: var(--accent-soft);
+      animation: cgStatusPop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 95;
+    }
+
     /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce) {
       #bg-fx-canvas { opacity: 0.35; }
+      .mascot-walker, .mascot-walker-bob, .mascot-juggle-ring, .juggle-item,
+      .mascot-ground, .radar-ring, .pot-steam, .splash-emblem-ring, .splash-wave-paw {
+        animation: none !important;
+      }
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
@@ -1665,51 +2064,84 @@
 </head>
 <body>
   <canvas id="bg-fx-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div id="bg-scanlines" aria-hidden="true"></div>
   <div class="splash-screen hidden" id="splash-screen" role="dialog" aria-modal="true" aria-label="Завантаження ChillGo">
     <div class="splash-inner">
-      <div class="splash-mascot" aria-hidden="true">
-        <svg viewBox="0 0 120 120" width="128" height="128" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Open-face scooter helmet ears cutout & dome -->
-          <path d="M36 46L30 24L47 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
-          <path d="M84 46L90 24L73 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
-          <path d="M29 52C29 33 43 22 60 22C77 22 91 33 91 52L87 56H33L29 52Z" fill="var(--mc-helmet)" stroke="var(--mc-stroke)" stroke-width="2.8" />
-          <!-- Raised visor reflection -->
-          <path d="M37 40C43 34 77 34 83 40L80 48C72 44 48 44 40 48L37 40Z" fill="var(--mc-visor)" fill-opacity="0.88" stroke="var(--mc-stroke)" stroke-width="2.2" />
-          <!-- Laid-back cat face -->
-          <ellipse cx="60" cy="59" rx="22" ry="17" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.6" />
-          <!-- Half-closed chill eyes -->
-          <path d="M47 57Q51 54 55 57" stroke="var(--mc-stroke)" stroke-width="2.6" />
-          <path d="M65 57Q69 54 73 57" stroke="var(--mc-stroke)" stroke-width="2.6" />
-          <!-- Whiskers -->
-          <path d="M34 60L42 61M35 65L42 64M86 60L78 61M85 65L78 64" stroke="var(--mc-stroke)" stroke-width="2" />
-          <!-- Nose & relaxed smile -->
-          <path d="M58 62H62L60 65L58 62Z" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="1.4" />
-          <path d="M55 68Q60 72 65 68" stroke="var(--mc-stroke)" stroke-width="2" />
-          <!-- Hoodie body & collar -->
-          <path d="M34 98C34 80 45 73 60 73C75 73 86 80 86 98V104H34V98Z" fill="var(--mc-hoodie)" stroke="var(--mc-stroke)" stroke-width="2.8" />
-          <path d="M48 74C52 80 68 80 72 74" stroke="var(--mc-stroke)" stroke-width="2.4" />
-          <path d="M54 80V88M66 80V88" stroke="var(--mc-visor)" stroke-width="2.2" />
-          <!-- Warm delivery bag held in front -->
-          <rect x="40" y="84" width="40" height="24" rx="5" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="2.6" />
-          <path d="M50 84V79C50 76 70 76 70 79V84" stroke="var(--mc-stroke)" stroke-width="2.4" />
-          <path d="M53 96H67" stroke="#ffffff" stroke-width="2.4" />
-          <!-- Subtle warm steam curls -->
-          <path d="M54 74C53 71 55 70 54 67" stroke="var(--mc-bag)" stroke-width="1.8" opacity="0.65" />
-          <path d="M66 74C65 71 67 70 66 67" stroke="var(--mc-bag)" stroke-width="1.8" opacity="0.65" />
-          <!-- Cat paws gripping bag -->
-          <circle cx="41" cy="95" r="5" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.2" />
-          <circle cx="79" cy="95" r="5" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.2" />
-        </svg>
+      <div class="splash-step" id="splash-step-load">
+        <div class="splash-emblem-wrap" aria-hidden="true">
+          <svg class="splash-emblem-ring" viewBox="0 0 160 160" fill="none">
+            <circle cx="80" cy="80" r="72" stroke="currentColor" stroke-width="2.5" stroke-dasharray="18 10 46 12" stroke-linecap="round" opacity="0.85" />
+            <circle cx="80" cy="80" r="64" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 8" opacity="0.45" />
+            <circle cx="80" cy="8" r="4.5" fill="currentColor" />
+            <circle cx="152" cy="80" r="3.5" fill="var(--accent-2)" />
+          </svg>
+          <div class="splash-mascot">
+            <svg viewBox="0 0 120 120" width="118" height="118" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M36 46L30 24L47 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+              <path d="M84 46L90 24L73 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+              <path d="M29 52C29 33 43 22 60 22C77 22 91 33 91 52L87 56H33L29 52Z" fill="var(--mc-helmet)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+              <path d="M37 40C43 34 77 34 83 40L80 48C72 44 48 44 40 48L37 40Z" fill="var(--mc-visor)" fill-opacity="0.88" stroke="var(--mc-stroke)" stroke-width="2.2" />
+              <ellipse cx="60" cy="59" rx="22" ry="17" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.6" />
+              <path d="M47 57Q51 54 55 57" stroke="var(--mc-stroke)" stroke-width="2.6" />
+              <path d="M65 57Q69 54 73 57" stroke="var(--mc-stroke)" stroke-width="2.6" />
+              <path d="M34 60L42 61M35 65L42 64M86 60L78 61M85 65L78 64" stroke="var(--mc-stroke)" stroke-width="2" />
+              <path d="M58 62H62L60 65L58 62Z" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="1.4" />
+              <path d="M55 68Q60 72 65 68" stroke="var(--mc-stroke)" stroke-width="2" />
+              <path d="M34 98C34 80 45 73 60 73C75 73 86 80 86 98V104H34V98Z" fill="var(--mc-hoodie)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+              <path d="M48 74C52 80 68 80 72 74" stroke="var(--mc-stroke)" stroke-width="2.4" />
+              <path d="M54 80V88M66 80V88" stroke="var(--mc-visor)" stroke-width="2.2" />
+              <rect x="40" y="84" width="40" height="24" rx="5" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="2.6" />
+              <path d="M50 84V79C50 76 70 76 70 79V84" stroke="var(--mc-stroke)" stroke-width="2.4" />
+              <path d="M53 96H67" stroke="#ffffff" stroke-width="2.4" />
+              <path d="M54 74C53 71 55 70 54 67" stroke="var(--mc-bag)" stroke-width="1.8" opacity="0.65" />
+              <path d="M66 74C65 71 67 70 66 67" stroke="var(--mc-bag)" stroke-width="1.8" opacity="0.65" />
+              <circle cx="41" cy="95" r="5" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.2" />
+              <g class="splash-wave-paw">
+                <path d="M80 92Q93 84 96 71" stroke="var(--mc-hoodie)" stroke-width="8" />
+                <path d="M80 92Q93 84 96 71" stroke="var(--mc-stroke)" stroke-width="2.2" fill="none" />
+                <circle cx="96" cy="69" r="6" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.2" />
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 style="margin:0;font-family:var(--font-display);font-size:30px;font-weight:900;letter-spacing:-0.03em;">ChillGo</h1>
+          <p class="muted" style="margin:6px 0 0;font-size:14px;">Без поспіху і без 30% комісії</p>
+        </div>
+        <div class="splash-progress" role="progressbar" aria-label="Завантаження">
+          <div class="splash-progress-fill"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-splash-skip" type="button" style="border:none;background:transparent;color:var(--text-muted);">Пропустити</button>
       </div>
-      <div>
-        <h1 style="margin:0;font-family:var(--font-display);font-size:30px;font-weight:900;letter-spacing:-0.03em;">ChillGo</h1>
-        <p class="muted" style="margin:6px 0 0;font-size:14px;">Без поспіху і без 30% комісії</p>
+
+      <div class="splash-step hidden" id="splash-step-welcome">
+        <div class="splash-emblem-wrap" style="width:120px;height:120px;" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="112" height="112" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M36 46L30 24L47 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+            <path d="M84 46L90 24L73 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+            <path d="M29 52C29 33 43 22 60 22C77 22 91 33 91 52L87 56H33L29 52Z" fill="var(--mc-helmet)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+            <path d="M37 40C43 34 77 34 83 40L80 48C72 44 48 44 40 48L37 40Z" fill="var(--mc-visor)" fill-opacity="0.88" stroke="var(--mc-stroke)" stroke-width="2.2" />
+            <ellipse cx="60" cy="59" rx="22" ry="17" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.6" />
+            <path d="M47 57Q51 54 55 57" stroke="var(--mc-stroke)" stroke-width="2.6" />
+            <path d="M65 57Q69 54 73 57" stroke="var(--mc-stroke)" stroke-width="2.6" />
+            <path d="M55 68Q60 72 65 68" stroke="var(--mc-stroke)" stroke-width="2" />
+            <path d="M34 98C34 80 45 73 60 73C75 73 86 80 86 98V104H34V98Z" fill="var(--mc-hoodie)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+            <rect x="40" y="84" width="40" height="24" rx="5" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="2.6" />
+          </svg>
+        </div>
+        <div>
+          <h2 style="margin:0;font-family:var(--font-display);font-size:24px;font-weight:900;letter-spacing:-0.02em;">Давайте почнемо доставку</h2>
+          <p class="muted" style="margin:6px 0 0;font-size:13.5px;">Локальні заклади Рівного за чесними цінами меню без комісії.</p>
+        </div>
+        <div class="welcome-perks">
+          <div class="welcome-perk"><span class="welcome-perk-ico"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span><span>0% націнки — ціни як у самому закладі</span></div>
+          <div class="welcome-perk"><span class="welcome-perk-ico"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span>Точка доставки прямо на мапі Рівного</span></div>
+          <div class="welcome-perk"><span class="welcome-perk-ico"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"/><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/></svg></span><span>Міні-ігри поки кур’єр чекає на видачі</span></div>
+        </div>
+        <button class="btn btn-primary" id="btn-welcome-start" type="button" style="width:100%;padding:12px;font-size:15px;">Почати замовляти</button>
+        <button class="btn btn-ghost btn-sm" id="btn-welcome-install" type="button" style="width:100%;display:none;">Встановити додаток ChillGo</button>
       </div>
-      <div class="splash-progress" role="progressbar" aria-label="Завантаження">
-        <div class="splash-progress-fill"></div>
-      </div>
-      <button class="btn btn-ghost btn-sm" id="btn-splash-skip" type="button" style="border:none;background:transparent;color:var(--text-muted);">Пропустити</button>
     </div>
   </div>
 
@@ -1893,8 +2325,41 @@
     </div>
   </div>
 
+  <div class="overlay" id="ios-install-overlay" role="dialog" aria-modal="true" aria-label="Встановити ChillGo на iPhone або iPad">
+    <div class="modal-card">
+      <div class="winbar"><span>INSTALL_IOS.EXE</span><span id="close-ios-x" style="cursor:pointer;">[X]</span></div>
+      <div style="padding:18px;" class="stack-md">
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <h3 style="margin:0;font-family:var(--font-display);font-size:18px;">Встановити додаток ChillGo</h3>
+            <p class="muted" style="margin:4px 0 0;font-size:12.5px;">2 швидкі кроки для iOS Safari — і ChillGo відкриватиметься на весь екран як окремий додаток.</p>
+          </div>
+          <button class="btn btn-ghost btn-icon" id="btn-close-ios" type="button" aria-label="Закрити"></button>
+        </div>
+        <div class="ios-step">
+          <span class="ios-step-num">1</span>
+          <div>
+            <b>Натисніть «Поділитися»</b>
+            <div class="muted" style="margin-top:2px;">Іконка квадрата зі стрілкою вгору в нижній або верхній панелі Safari.</div>
+          </div>
+        </div>
+        <div class="ios-step">
+          <span class="ios-step-num">2</span>
+          <div>
+            <b>Оберіть «На екран Додому»</b>
+            <div class="muted" style="margin-top:2px;">Прокрутіть меню вниз, натисніть «На екран Додому» та підтвердьте кнопкою «Додати».</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-ios-done" type="button" style="width:100%;">Зрозуміло</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const ICONS = {
+      download: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+      smartphone: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>',
+      sparkles: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
       bike: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>',
       bag: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
       sun: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
@@ -1956,6 +2421,258 @@
     const LAST_ORDER_KEY = 'sd_last_order_v4';
     const THEME_KEY = 'chillgo_theme';
     const SPLASH_KEY = 'chillgo_splash_seen';
+    const ONBOARD_KEY = 'chillgo_onboarded_v1';
+    const FX_PREFS_KEY = 'chillgo_fx_prefs_v1';
+    const INSTALL_DISMISS_KEY = 'chillgo_install_dismissed';
+    const DELIVERED_CELEB_KEY = 'chillgo_celeb_order_';
+    const DEFAULT_FX_PREFS = { mascotLoop: true, bgEffect: 'grid' };
+    function loadFxPrefs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FX_PREFS_KEY) || '{}');
+        const bg = ['grid', 'snow', 'food', 'off'].includes(raw.bgEffect) ? raw.bgEffect : 'grid';
+        return { mascotLoop: raw.mascotLoop !== false, bgEffect: bg };
+      } catch {
+        return { ...DEFAULT_FX_PREFS };
+      }
+    }
+    function saveFxPrefs(p) {
+      try { localStorage.setItem(FX_PREFS_KEY, JSON.stringify(p)); } catch {}
+    }
+    function isStandaloneApp() {
+      try {
+        return window.matchMedia('(display-mode: standalone)').matches || Boolean(window.navigator.standalone);
+      } catch { return false; }
+    }
+    function isIosSafari() {
+      const ua = navigator.userAgent || '';
+      return /iphone|ipad|ipod/i.test(ua) && /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
+    }
+    let deferredInstallPrompt = null;
+    function canOfferInstall() {
+      return !isStandaloneApp();
+    }
+    async function triggerInstallApp() {
+      if (isStandaloneApp()) {
+        showToast('Додаток ChillGo вже встановлено');
+        return;
+      }
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const res = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (res?.outcome === 'accepted') {
+            showToast('ChillGo встановлено на головний екран');
+            try { localStorage.setItem(INSTALL_DISMISS_KEY, '1'); } catch {}
+            render();
+          }
+          return;
+        } catch {}
+      }
+      if (isIosSafari()) {
+        $('ios-install-overlay').classList.add('open');
+        return;
+      }
+      // Friendly fallback for desktop/browsers without native prompt
+      $('ios-install-overlay').classList.add('open');
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const wi = $('btn-welcome-install');
+      if (wi) wi.style.display = 'inline-flex';
+      if (state && state.role === 'client') render();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      try { localStorage.setItem(INSTALL_DISMISS_KEY, '1'); } catch {}
+      showToast('ChillGo встановлено');
+      render();
+    });
+
+    let confettiRaf = 0;
+    function launchDeliveredConfetti() {
+      const canvas = $('confetti-canvas');
+      if (!canvas) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const th = document.documentElement.getAttribute('data-theme') || 'light';
+      const palettes = {
+        light: ['#0d9488', '#f59e0b', '#10b981', '#0f172a', '#ef4444'],
+        dark: ['#2dd4bf', '#f59e0b', '#4ade80', '#f8fafc', '#fb7185'],
+        1998: ['#0050b3', '#ff4d00', '#16a34a', '#000000', '#facc15'],
+        2099: ['#b8ff00', '#ff4d00', '#22c55e', '#f8fafc', '#38bdf8'],
+      };
+      const colors = palettes[th] || palettes.light;
+      const parts = Array.from({ length: 68 }, (_, i) => {
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+        const spd = 280 + Math.random() * 440;
+        return {
+          x: w * (0.25 + Math.random() * 0.5),
+          y: h * 0.36 + (Math.random() - 0.5) * 40,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 10,
+          col: colors[i % colors.length],
+          round: i % 3 === 0,
+        };
+      });
+      const start = performance.now();
+      let last = start;
+      const step = (now) => {
+        const elapsed = (now - start) / 1000;
+        const dt = Math.min((now - last) / 1000, 0.04);
+        last = now;
+        ctx.clearRect(0, 0, w, h);
+        const alpha = Math.max(0, 1 - elapsed / 2.6);
+        if (alpha <= 0) {
+          confettiRaf = 0;
+          return;
+        }
+        ctx.globalAlpha = alpha;
+        for (const p of parts) {
+          p.vy += 680 * dt;
+          p.vx *= 0.992;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.col;
+          if (p.round) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
+          }
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        confettiRaf = requestAnimationFrame(step);
+      };
+      confettiRaf = requestAnimationFrame(step);
+    }
+
+    function renderMascotPromoStrip() {
+      if (!state.fxPrefs?.mascotLoop) return '';
+      return `
+        <section class="mascot-stage" aria-label="ChillGo доставка без комісії">
+          <div class="mascot-stage-copy">
+            <b>ChillGo їде без поспіху</b>
+            <span>0% націнки на страви, чесні ціни закладів Рівного</span>
+          </div>
+          <div class="mascot-track" aria-hidden="true">
+            <div class="mascot-ground"></div>
+            <div class="mascot-walker">
+              <div class="mascot-walker-bob">
+                <div class="mascot-juggle-ring">
+                  <svg class="juggle-item j1" viewBox="0 0 28 28" fill="none">
+                    <path d="M5 13C5 7.5 9 5 14 5C19 5 23 7.5 23 13H5Z" fill="#f59e0b" stroke="var(--mc-stroke)" stroke-width="1.8"/>
+                    <rect x="4" y="14.5" width="20" height="3.8" rx="1.8" fill="#7c2d12" stroke="var(--mc-stroke)" stroke-width="1.4"/>
+                    <path d="M5.5 20H22.5C22 22.5 20 23.5 14 23.5C8 23.5 6 22.5 5.5 20Z" fill="#fbbf24" stroke="var(--mc-stroke)" stroke-width="1.6"/>
+                  </svg>
+                  <svg class="juggle-item j2" viewBox="0 0 28 28" fill="none">
+                    <rect x="8" y="4" width="3" height="10" rx="1.2" fill="#facc15" stroke="var(--mc-stroke)" stroke-width="1.2" transform="rotate(-10 9.5 9)"/>
+                    <rect x="12.5" y="3" width="3" height="11" rx="1.2" fill="#fde047" stroke="var(--mc-stroke)" stroke-width="1.2"/>
+                    <rect x="17" y="4" width="3" height="10" rx="1.2" fill="#facc15" stroke="var(--mc-stroke)" stroke-width="1.2" transform="rotate(10 18.5 9)"/>
+                    <path d="M6.5 11H21.5L19.5 24H8.5L6.5 11Z" fill="#ef4444" stroke="var(--mc-stroke)" stroke-width="1.6" stroke-linejoin="round"/>
+                    <circle cx="14" cy="17.5" r="2.2" fill="#fde047"/>
+                  </svg>
+                  <svg class="juggle-item j3" viewBox="0 0 28 28" fill="none">
+                    <path d="M14 4L24 22C20.5 23.8 17.3 24.6 14 24.6C10.7 24.6 7.5 23.8 4 22L14 4Z" fill="#fbbf24" stroke="var(--mc-stroke)" stroke-width="1.7" stroke-linejoin="round"/>
+                    <circle cx="14" cy="13" r="1.9" fill="#ef4444"/>
+                    <circle cx="10.5" cy="19" r="1.8" fill="#ef4444"/>
+                    <circle cx="17.5" cy="18.5" r="1.8" fill="#ef4444"/>
+                  </svg>
+                </div>
+                <svg viewBox="0 0 120 120" width="66" height="66" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M36 46L30 24L47 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="3" />
+                  <path d="M84 46L90 24L73 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="3" />
+                  <path d="M29 52C29 33 43 22 60 22C77 22 91 33 91 52L87 56H33L29 52Z" fill="var(--mc-helmet)" stroke="var(--mc-stroke)" stroke-width="3" />
+                  <path d="M37 40C43 34 77 34 83 40L80 48C72 44 48 44 40 48L37 40Z" fill="var(--mc-visor)" fill-opacity="0.9" stroke="var(--mc-stroke)" stroke-width="2.2" />
+                  <ellipse cx="60" cy="59" rx="22" ry="17" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+                  <path d="M47 57Q51 54 55 57" stroke="var(--mc-stroke)" stroke-width="2.8" />
+                  <path d="M65 57Q69 54 73 57" stroke="var(--mc-stroke)" stroke-width="2.8" />
+                  <path d="M55 68Q60 72 65 68" stroke="var(--mc-stroke)" stroke-width="2.2" />
+                  <path d="M36 96C36 80 46 73 60 73C74 73 84 80 84 96V102H36V96Z" fill="var(--mc-hoodie)" stroke="var(--mc-stroke)" stroke-width="3" />
+                  <rect x="42" y="83" width="36" height="21" rx="5" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="2.6" />
+                  <line x1="46" y1="102" x2="46" y2="112" stroke="var(--mc-stroke)" stroke-width="5" />
+                  <line x1="74" y1="102" x2="74" y2="112" stroke="var(--mc-stroke)" stroke-width="5" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderKitchenWaitCard(o) {
+      return `
+        <div class="kitchen-wait-card status-stage-enter">
+          <div class="radar-wrap" aria-hidden="true">
+            <span class="radar-ring"></span>
+            <span class="radar-ring r2"></span>
+            <span class="radar-ring r3"></span>
+            <div class="radar-core">
+              <svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Steam curls -->
+                <path class="pot-steam" d="M23 19C22 15 24 14 23 10" stroke="var(--accent)" stroke-width="2.2"/>
+                <path class="pot-steam s2" d="M32 18C31 14 33 12 32 8" stroke="var(--accent-2)" stroke-width="2.2"/>
+                <path class="pot-steam s3" d="M41 19C40 15 42 14 41 10" stroke="var(--accent)" stroke-width="2.2"/>
+                <!-- Simmering cooking pot -->
+                <rect x="14" y="25" width="36" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--mc-stroke)" stroke-width="2.8"/>
+                <path d="M10 29H14M50 29H54" stroke="var(--mc-stroke)" stroke-width="3"/>
+                <path d="M18 25C18 21 46 21 46 25" stroke="var(--mc-stroke)" stroke-width="2.6"/>
+                <circle cx="32" cy="20" r="2.2" fill="var(--accent)" stroke="var(--mc-stroke)" stroke-width="1.4"/>
+                <!-- Watch indicator badge -->
+                <circle cx="48" cy="44" r="9" fill="var(--bg-surface-strong)" stroke="var(--accent)" stroke-width="2.2"/>
+                <path d="M48 39V44L51 46" stroke="var(--accent)" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;font-size:14.5px;">Заклад отримує ваше замовлення...</div>
+            <div class="muted" style="font-size:12.5px;margin-top:3px;">Щойно кухня підтвердить і прибуде кур’єр, тут відкриються міні-ігри очікування.</div>
+            <div class="row-between flex-wrap" style="margin-top:8px;justify-content:flex-start;gap:8px;">
+              <span class="badge mono" data-timer-start="${orderTs(o)}">${ICONS.clock}<span>${formatElapsed(orderTs(o))}</span></span>
+              <span class="badge badge-success">Радар кухні активний</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInstallBanner() {
+      if (!canOfferInstall()) return '';
+      try { if (localStorage.getItem(INSTALL_DISMISS_KEY) === '1') return ''; } catch {}
+      return `
+        <div class="install-banner" id="home-install-banner">
+          <div class="install-banner-info">
+            <div class="install-banner-ico">CG</div>
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:13.5px;">Встановити додаток ChillGo</div>
+              <div class="muted" style="font-size:12px;">Швидкий доступ на весь екран без браузерної рамки.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn btn-primary btn-sm" id="btn-home-install" type="button">${ICONS.download}<span>Встановити</span></button>
+            <button class="btn btn-ghost btn-icon" id="btn-home-install-dismiss" type="button" aria-label="Сховати" style="padding:5px;">${ICONS.x}</button>
+          </div>
+        </div>
+      `;
+    }
     const ADDR_KEY = 'chillgo_addr';
     const ADDR_NOTE_KEY = 'chillgo_addr_note';
     const ADDR_COORDS_KEY = 'chillgo_addr_coords';
@@ -2520,7 +3237,12 @@
         if (old.status !== o.status) {
           if (o.status === 'courier_waiting') notifyCrossTab(`Кур'єр у закладі (№${o.num})`, 'Ігри очікування відкрито');
           else if (o.status === 'on_the_way') notifyCrossTab(`Замовлення №${o.num} у дорозі`, 'Кур’єр вирушив до вас');
-          else if (o.status === 'delivered') notifyCrossTab(`Замовлення №${o.num} доставлено`, 'Смачного!');
+          else if (o.status === 'delivered') {
+            notifyCrossTab(`Замовлення №${o.num} доставлено`, 'Смачного!');
+            if (state.role === 'order' || state.role === 'courier' || state.role === 'client') {
+              launchDeliveredConfetti();
+            }
+          }
         }
         const oldMsgs = old.chat?.messages?.length || 0;
         const newMsgs = o.chat?.messages?.length || 0;
@@ -2557,6 +3279,7 @@
       openChats: {},
       payoutOpen: false,
       notifEnabled: loadNotifEnabled(),
+      fxPrefs: loadFxPrefs(),
       cartPop: false,
       balanceJustUpdated: false,
     };
@@ -2571,6 +3294,7 @@
     $('btn-close-otp').innerHTML = ICONS.x;
     $('btn-close-account').innerHTML = ICONS.x;
     $('btn-close-cauth').innerHTML = ICONS.x;
+    $('btn-close-ios').innerHTML = ICONS.x;
 
     if (ch) ch.addEventListener('message', handleOrdersSync);
     window.addEventListener('storage', (e) => {
@@ -3560,6 +4284,9 @@
 
         <div id="home-content" class="stack-md">
           ${q ? renderHomeSearchResults(q) : `
+            ${renderInstallBanner()}
+            ${renderMascotPromoStrip()}
+
             <div class="filter-bar" role="tablist" aria-label="Категорії закладів">
               ${CATEGORIES.map((cat) => `<button class="btn btn-sm cat-chip ${state.categoryFilter === cat ? 'btn-primary' : 'btn-ghost'}" data-cat="${cat}" type="button">${cat}</button>`).join('')}
             </div>
@@ -3586,6 +4313,15 @@
 
       const addrMob = $('btn-addr-mobile');
       if (addrMob) addrMob.onclick = openAddrModal;
+
+      const homeInstBtn = $('btn-home-install');
+      if (homeInstBtn) homeInstBtn.onclick = triggerInstallApp;
+      const homeInstDis = $('btn-home-install-dismiss');
+      if (homeInstDis) homeInstDis.onclick = () => {
+        try { localStorage.setItem(INSTALL_DISMISS_KEY, '1'); } catch {}
+        const b = $('home-install-banner');
+        if (b) b.remove();
+      };
 
       const sInput = $('home-search');
       const sClear = $('btn-search-clear');
@@ -3696,6 +4432,19 @@
                 </div>
               `).join('')}
             </div>
+            ${o.status === 'new' ? renderKitchenWaitCard(o) : ''}
+            ${o.status === 'delivered' ? `
+              <div class="delivered-banner">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <span class="stat-icon" style="color:var(--success);">${ICONS.sparkles}</span>
+                  <div>
+                    <div style="font-weight:800;font-size:14.5px;">Замовлення доставлено! Смачного</div>
+                    <div class="muted" style="font-size:12px;">Дякуємо, що обираєте ChillGo без зайвих комісій.</div>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-confetti-replay" type="button">${ICONS.sparkles}<span>Салют</span></button>
+              </div>
+            ` : ''}
           </div>
         </section>
 
@@ -3729,6 +4478,17 @@
       `;
 
       $('back-menu').onclick = () => navigate('#/');
+      const repBtn = $('btn-confetti-replay');
+      if (repBtn) repBtn.onclick = launchDeliveredConfetti;
+      if (o.status === 'delivered') {
+        try {
+          const ck = DELIVERED_CELEB_KEY + o.id;
+          if (!sessionStorage.getItem(ck)) {
+            sessionStorage.setItem(ck, '1');
+            setTimeout(launchDeliveredConfetti, 120);
+          }
+        } catch {}
+      }
       bindGameHub();
       bindChatPanels();
     }
@@ -4264,7 +5024,7 @@
           </div>
         </div>
         ${statsHtml}
-        <div class="card" style="padding:12px;box-shadow:none;" class="stack-sm">
+        <div class="card" style="padding:12px;box-shadow:none;">
           <div class="field-label">Тема оформлення</div>
           <select class="input" id="drawer-theme-select">
             <option value="light" ${state.theme === 'light' ? 'selected' : ''}>Світла</option>
@@ -4273,8 +5033,28 @@
             <option value="2099" ${state.theme === '2099' ? 'selected' : ''}>2099</option>
           </select>
         </div>
+        <div class="card" style="padding:12px;box-shadow:none;">
+          <div class="field-label">Ефекти та анімації</div>
+          <div class="fx-toggle-row">
+            <div>
+              <div style="font-size:13px;font-weight:700;">Анімація маскота</div>
+              <div class="muted" style="font-size:11px;">Кіт-кур’єр жонглює їжею</div>
+            </div>
+            <button class="fx-switch" id="btn-fx-mascot" type="button" role="switch" aria-checked="${state.fxPrefs?.mascotLoop ? 'true' : 'false'}" aria-label="Анімація маскота"></button>
+          </div>
+          <div style="margin-top:6px;">
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Фонові ефекти</div>
+            <div class="fx-chips">
+              <button class="btn btn-sm fx-chip ${state.fxPrefs?.bgEffect === 'snow' ? 'btn-primary' : 'btn-ghost'}" data-fxbg="snow" type="button">Сніг</button>
+              <button class="btn btn-sm fx-chip ${state.fxPrefs?.bgEffect === 'food' ? 'btn-primary' : 'btn-ghost'}" data-fxbg="food" type="button">Бургери та фрі</button>
+              <button class="btn btn-sm fx-chip ${state.fxPrefs?.bgEffect === 'grid' ? 'btn-primary' : 'btn-ghost'}" data-fxbg="grid" type="button">Сітка міста</button>
+              <button class="btn btn-sm fx-chip ${state.fxPrefs?.bgEffect === 'off' ? 'btn-primary' : 'btn-ghost'}" data-fxbg="off" type="button">Вимкнено</button>
+            </div>
+          </div>
+        </div>
         <div class="stack-sm" style="margin-top:auto;">
-          ${!acc && rk === 'client' ? `<button class="btn btn-primary" id="btn-acc-login" type="button">${ICONS.user}<span>Увійти / Реєстрація</span></button>` : ''}
+          ${canOfferInstall() ? `<button class="btn btn-primary" id="btn-acc-install" type="button">${ICONS.download}<span>Встановити додаток ChillGo</span></button>` : ''}
+          ${!acc && rk === 'client' ? `<button class="btn btn-ghost" id="btn-acc-login" type="button">${ICONS.user}<span>Увійти / Реєстрація</span></button>` : ''}
           <button class="btn btn-ghost" id="btn-acc-support" type="button">${ICONS.help}<span>Служба підтримки</span></button>
           ${acc ? `<button class="btn btn-ghost" id="btn-acc-logout" type="button" style="color:var(--danger);border-color:var(--danger);">Вийти</button>` : ''}
         </div>
@@ -4285,6 +5065,32 @@
         try { localStorage.setItem(THEME_KEY, state.theme); } catch {}
         document.documentElement.setAttribute('data-theme', state.theme);
         render();
+      };
+      const mascotBtn = $('btn-fx-mascot');
+      if (mascotBtn) mascotBtn.onclick = () => {
+        state.fxPrefs = { ...state.fxPrefs, mascotLoop: !state.fxPrefs.mascotLoop };
+        saveFxPrefs(state.fxPrefs);
+        mascotBtn.setAttribute('aria-checked', state.fxPrefs.mascotLoop ? 'true' : 'false');
+        showToast(state.fxPrefs.mascotLoop ? 'Анімацію маскота увімкнено' : 'Анімацію маскота вимкнено');
+        render();
+      };
+      $('account-body').querySelectorAll('[data-fxbg]').forEach((b) => {
+        b.onclick = () => {
+          const val = b.dataset.fxbg;
+          state.fxPrefs = { ...state.fxPrefs, bgEffect: val };
+          saveFxPrefs(state.fxPrefs);
+          $('account-body').querySelectorAll('[data-fxbg]').forEach((x) => {
+            x.classList.toggle('btn-primary', x.dataset.fxbg === val);
+            x.classList.toggle('btn-ghost', x.dataset.fxbg !== val);
+          });
+          if (typeof window.__chillgoRedrawBg === 'function') window.__chillgoRedrawBg();
+          showToast('Фоновий ефект оновлено');
+        };
+      });
+      const accInstBtn = $('btn-acc-install');
+      if (accInstBtn) accInstBtn.onclick = () => {
+        $('account-overlay').classList.remove('open');
+        triggerInstallApp();
       };
       const loginBtn = $('btn-acc-login');
       if (loginBtn) loginBtn.onclick = () => {
@@ -4549,13 +5355,43 @@
       if (sp) sp.classList.add('hidden');
       try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch {}
     }
+    function showWelcomeOrFinish() {
+      let onboarded = false;
+      try { onboarded = localStorage.getItem(ONBOARD_KEY) === '1'; } catch {}
+      if (onboarded) {
+        hideSplash();
+        return;
+      }
+      const loadEl = $('splash-step-load');
+      const welEl = $('splash-step-welcome');
+      if (loadEl && welEl) {
+        loadEl.classList.add('hidden');
+        welEl.classList.remove('hidden');
+        const wi = $('btn-welcome-install');
+        if (wi && canOfferInstall()) wi.style.display = 'inline-flex';
+      } else {
+        hideSplash();
+      }
+    }
     try {
       if (state.role === 'client' && !sessionStorage.getItem(SPLASH_KEY)) {
         $('splash-screen').classList.remove('hidden');
-        const splashTimer = setTimeout(hideSplash, 1400);
-        $('btn-splash-skip').onclick = () => { clearTimeout(splashTimer); hideSplash(); };
+        const splashTimer = setTimeout(showWelcomeOrFinish, 1450);
+        $('btn-splash-skip').onclick = () => { clearTimeout(splashTimer); showWelcomeOrFinish(); };
       }
     } catch {}
+    const welStart = $('btn-welcome-start');
+    if (welStart) welStart.onclick = () => {
+      try { localStorage.setItem(ONBOARD_KEY, '1'); } catch {}
+      hideSplash();
+    };
+    const welInst = $('btn-welcome-install');
+    if (welInst) welInst.onclick = triggerInstallApp;
+    const closeIosModal = () => $('ios-install-overlay').classList.remove('open');
+    $('btn-close-ios').onclick = closeIosModal;
+    $('close-ios-x').onclick = closeIosModal;
+    $('btn-ios-done').onclick = closeIosModal;
+    $('ios-install-overlay').onclick = (e) => { if (e.target === $('ios-install-overlay')) closeIosModal(); };
 
     setInterval(() => {
       document.querySelectorAll('[data-timer-start]').forEach((el) => {
@@ -4741,6 +5577,28 @@
       let px = 0.5, py = 0.4;
       let t = 0, raf = 0;
 
+      // Pre-seeded snow particles (2 depth layers)
+      const snowFlakes = Array.from({ length: 58 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: i % 3 === 0 ? 2.6 : 1.3 + Math.random() * 1.1,
+        vy: (i % 3 === 0 ? 0.042 : 0.022) + Math.random() * 0.018,
+        drift: 0.008 + Math.random() * 0.012,
+        phase: Math.random() * Math.PI * 2,
+        layer: i % 3 === 0 ? 1 : 0,
+      }));
+
+      // Pre-seeded minimal vector food silhouettes
+      const foodBits = Array.from({ length: 18 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        size: 16 + (i % 4) * 5,
+        vy: 0.01 + Math.random() * 0.012,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.25,
+        kind: i % 3, // 0 = burger, 1 = fries, 2 = pizza slice
+      }));
+
       const resize = () => {
         dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         w = window.innerWidth;
@@ -4750,16 +5608,115 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       };
       resize();
-      window.addEventListener('resize', () => { resize(); drawFrame(); });
+      window.addEventListener('resize', () => { resize(); drawFrame(0); });
       window.addEventListener('pointermove', (e) => {
         px = e.clientX / Math.max(w, 1);
         py = e.clientY / Math.max(h, 1);
       }, { passive: true });
 
-      const drawFrame = () => {
+      const drawFoodSilhouette = (bit, stroke, fill) => {
+        const s = bit.size;
+        ctx.save();
+        ctx.translate(bit.x * w, bit.y * h);
+        ctx.rotate(bit.rot);
+        ctx.strokeStyle = stroke;
+        ctx.fillStyle = fill;
+        ctx.lineWidth = 1.6;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        if (bit.kind === 0) {
+          // Burger
+          ctx.beginPath();
+          ctx.arc(0, -s * 0.08, s * 0.42, Math.PI, 0, false);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillRect(-s * 0.44, s * 0.02, s * 0.88, s * 0.14);
+          ctx.strokeRect(-s * 0.44, s * 0.02, s * 0.88, s * 0.14);
+          ctx.beginPath();
+          ctx.roundRect(-s * 0.42, s * 0.22, s * 0.84, s * 0.14, 3);
+          ctx.stroke();
+        } else if (bit.kind === 1) {
+          // Fries carton
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.3, -s * 0.1);
+          ctx.lineTo(s * 0.3, -s * 0.1);
+          ctx.lineTo(s * 0.22, s * 0.4);
+          ctx.lineTo(-s * 0.22, s * 0.4);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.16, -s * 0.1); ctx.lineTo(-s * 0.22, -s * 0.42);
+          ctx.moveTo(0, -s * 0.1); ctx.lineTo(0, -s * 0.48);
+          ctx.moveTo(s * 0.16, -s * 0.1); ctx.lineTo(s * 0.22, -s * 0.4);
+          ctx.stroke();
+        } else {
+          // Pizza slice
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.45);
+          ctx.lineTo(s * 0.38, s * 0.34);
+          ctx.quadraticCurveTo(0, s * 0.48, -s * 0.38, s * 0.34);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, s * 0.02, s * 0.07, 0, Math.PI * 2);
+          ctx.arc(-s * 0.12, s * 0.22, s * 0.06, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      const drawFrame = (dt) => {
         const th = document.documentElement.getAttribute('data-theme') || 'light';
+        const mode = state.fxPrefs?.bgEffect || 'grid';
+        const scan = $('bg-scanlines');
+        if (scan) scan.style.display = (mode === 'off') ? 'none' : '';
         ctx.clearRect(0, 0, w, h);
 
+        if (mode === 'off') return;
+
+        if (mode === 'snow') {
+          const isDark = (th === 'dark' || th === '2099');
+          for (const f of snowFlakes) {
+            if (dt > 0) {
+              f.y = (f.y + f.vy * dt) % 1.04;
+              f.x = (f.x + Math.sin(t * 0.9 + f.phase) * f.drift * dt + 1) % 1;
+            }
+            const sx = f.x * w + (px - 0.5) * (f.layer ? 16 : 6);
+            const sy = (f.y - 0.02) * h;
+            ctx.fillStyle = isDark
+              ? (f.layer ? 'rgba(255,255,255,0.48)' : 'rgba(255,255,255,0.24)')
+              : (f.layer ? 'rgba(13,148,136,0.28)' : 'rgba(100,116,139,0.22)');
+            ctx.beginPath();
+            ctx.arc(sx, sy, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          return;
+        }
+
+        if (mode === 'food') {
+          const stroke = th === '2099'
+            ? 'rgba(184,255,0,0.24)'
+            : th === '1998'
+              ? 'rgba(0,80,179,0.22)'
+              : th === 'dark'
+                ? 'rgba(45,212,191,0.2)'
+                : 'rgba(13,148,136,0.2)';
+          const fill = th === '2099'
+            ? 'rgba(184,255,0,0.05)'
+            : th === 'dark'
+              ? 'rgba(45,212,191,0.05)'
+              : 'rgba(13,148,136,0.06)';
+          for (const b of foodBits) {
+            if (dt > 0) {
+              b.y = (b.y - b.vy * dt + 1.08) % 1.08;
+              b.rot += b.vr * dt;
+            }
+            drawFoodSilhouette(b, stroke, fill);
+          }
+          return;
+        }
+
+        // Default 'grid' mode (theme-aware animated city grid)
         if (th === '2099') {
           const step = 64;
           const ox = (px - 0.5) * 14;
@@ -4774,11 +5731,9 @@
             ctx.moveTo(0, y); ctx.lineTo(w, y);
           }
           ctx.stroke();
-          // Moving lime / orange delivery pulses
           for (let i = 0; i < 6; i++) {
             const horiz = i % 2 === 0;
-            const col = i % 3 === 0 ? 'rgba(255, 77, 0, 0.55)' : 'rgba(184, 255, 0, 0.55)';
-            ctx.strokeStyle = col;
+            ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 77, 0, 0.55)' : 'rgba(184, 255, 0, 0.55)';
             ctx.lineWidth = 2;
             ctx.beginPath();
             if (horiz) {
@@ -4824,7 +5779,6 @@
             }
           }
         } else {
-          // Light theme: faint drifting geometric street lines
           const step = 96;
           const drift = (t * 10) % step;
           ctx.strokeStyle = 'rgba(13, 148, 136, 0.07)';
@@ -4840,17 +5794,18 @@
         }
       };
 
-      const mo = new MutationObserver(drawFrame);
+      window.__chillgoRedrawBg = () => drawFrame(0);
+      const mo = new MutationObserver(() => drawFrame(0));
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-      drawFrame();
+      drawFrame(0);
       if (!reduced) {
         let last = performance.now();
         const tick = (now) => {
           const dt = Math.min((now - last) / 1000, 0.05);
           last = now;
           t += dt;
-          drawFrame();
+          drawFrame(dt);
           raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
