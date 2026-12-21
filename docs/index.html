@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChillGo — Без поспіху і без 30% комісії</title>
-  <meta name="description" content="ChillGo — локальна доставка їжі без 30% комісії. Чесні ціни закладів, трекер замовлення та гра «Битва змін» під час очікування." />
+  <meta name="description" content="ChillGo — локальна доставка їжі без 30% комісії. Чесні ціни закладів, трекер замовлення та інтерактивний Чіл-Кіт під час очікування." />
   <meta name="theme-color" content="#0d9488" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3091,6 +3091,183 @@
       color: var(--accent-fg);
     }
 
+    /* === Tamagotchi Чіл-Кіт, Catch Burger Mini-Game, Referral & Bonus Store === */
+    @keyframes cgFloatUp {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+      75% { opacity: 1; }
+      100% { transform: translate(-50%, -54px) scale(1.25); opacity: 0; }
+    }
+    @keyframes cgCatBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.12, 0.90); }
+      65% { transform: scale(0.94, 1.08); }
+      100% { transform: scale(1); }
+    }
+    .tama-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tama-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 12px 10px;
+      border-radius: var(--r-card);
+      border: var(--border-w) solid var(--border-color);
+      background: radial-gradient(circle at 50% 35%, var(--accent-soft), var(--bg-canvas) 72%);
+      overflow: hidden;
+      min-height: 166px;
+    }
+    .tama-cat-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tama-cat-btn.is-bouncing {
+      animation: cgCatBounce 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tama-fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .tama-float-fx {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 13px;
+      color: var(--accent);
+      animation: cgFloatUp 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .tama-bars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tama-bar-box {
+      padding: 8px 10px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+      font-size: 11.5px;
+    }
+    .tama-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-color);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .tama-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tama-bar-fill.mood { background: var(--accent-2); }
+    .tama-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .catch-arena {
+      position: relative;
+      width: 100%;
+      height: 215px;
+      border-radius: var(--r-card);
+      border: 2px solid var(--accent);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg-canvas) 100%);
+      overflow: hidden;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .catch-hud {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .catch-item {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 4;
+      will-change: transform;
+    }
+    .catch-item:active { transform: scale(1.25) !important; }
+    .ref-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--r-btn);
+      border: 1.5px dashed var(--accent);
+      background: var(--accent-soft);
+    }
+    .store-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .store-perk-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+    }
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .skin-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+      text-align: center;
+    }
+    .skin-card.equipped {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
     /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce) {
       #bg-fx { opacity: 0.35; }
@@ -3502,8 +3679,22 @@
     </div>
   </div>
 
+  <div class="overlay" id="tamagotchi-overlay" role="dialog" aria-modal="true" aria-label="Чіл-Кіт Тамагочі">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="winbar"><span>CHILL_CAT.EXE</span><span id="close-tama-x" style="cursor:pointer;">[X]</span></div>
+      <div class="row-between" style="padding:14px 16px 0;">
+        <h3 style="margin:0;font-family:var(--font-display);font-size:18px;">Чіл-Кіт</h3>
+        <button class="btn btn-ghost btn-icon" id="btn-close-tama" type="button" aria-label="Закрити"></button>
+      </div>
+      <div id="tamagotchi-modal-body" style="padding:12px 16px 20px;"></div>
+    </div>
+  </div>
+
   <script>
     const ICONS = {
+      heart: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      gift: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
+      copy: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
       menu: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>',
       crosshair: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/></svg>',
       home: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
@@ -3718,13 +3909,436 @@
       confettiRaf = requestAnimationFrame(step);
     }
 
+    /* === Tamagotchi Чіл-Кіт, Cosmetic Skins, Referral & Bonus Store === */
+    const CAT_KEY = 'chillgo_cat_v1';
+    const AI_CFG_KEY = 'chillgo_ai_cfg_v1';
+
+    const CAT_SKINS = [
+      { id: 'none', name: 'Класичний', cost: 0 },
+      { id: 'sunglasses', name: 'Сонцезахисні окуляри', cost: 35 },
+      { id: 'headphones', name: 'Навушники', cost: 45 },
+      { id: 'neon_helmet', name: 'Неоновий шолом', cost: 55 },
+      { id: 'crown', name: 'Корона', cost: 90 },
+    ];
+    const BONUS_PERKS = [
+      { id: 'free_delivery', name: 'Безкоштовна доставка', desc: '0 ₴ доставка у наступному кошику', cost: 80 },
+      { id: 'discount_30', name: 'Знижка -30 ₴', desc: 'Мінус 30 ₴ на наступне замовлення', cost: 60 },
+      { id: 'free_sauce', name: 'Соус у подарунок', desc: 'Фірмовий соус за 0 ₴ до замовлення', cost: 40 },
+    ];
+
+    function genRefCode() {
+      return 'CHILL-' + Math.floor(1000 + Math.random() * 9000);
+    }
+    function loadCatState() {
+      const def = {
+        hunger: 74,
+        mood: 82,
+        xp: 25,
+        level: 1,
+        coins: 45,
+        ownedSkins: ['none'],
+        activeSkin: 'none',
+        refCode: genRefCode(),
+        invitedCount: 0,
+        activePerks: [],
+        bestCatch: 0,
+        lastTick: Date.now(),
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem(CAT_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') {
+          localStorage.setItem(CAT_KEY, JSON.stringify(def));
+          return def;
+        }
+        const elapsedMin = Math.max(0, Math.floor((Date.now() - (Number(raw.lastTick) || Date.now())) / 60000));
+        const decay = Math.min(25, Math.floor(elapsedMin / 12));
+        return {
+          ...def,
+          ...raw,
+          hunger: Math.max(15, Math.min(100, (Number(raw.hunger) || 70) - decay)),
+          mood: Math.max(15, Math.min(100, (Number(raw.mood) || 75) - Math.floor(decay * 0.7))),
+          ownedSkins: Array.isArray(raw.ownedSkins) && raw.ownedSkins.length ? raw.ownedSkins : ['none'],
+          activePerks: Array.isArray(raw.activePerks) ? raw.activePerks : [],
+          refCode: raw.refCode || def.refCode,
+          lastTick: Date.now(),
+        };
+      } catch {
+        return def;
+      }
+    }
+    function saveCatState(c) {
+      const next = { ...c, lastTick: Date.now() };
+      state.cat = next;
+      try { localStorage.setItem(CAT_KEY, JSON.stringify(next)); } catch {}
+      syncSplashMascotSkin();
+    }
+    function addCatRewards(coinsDelta, xpDelta) {
+      const c = { ...(state.cat || loadCatState()) };
+      c.coins = Math.max(0, (Number(c.coins) || 0) + (coinsDelta || 0));
+      c.xp = (Number(c.xp) || 0) + (xpDelta || 0);
+      while (c.xp >= c.level * 100) {
+        c.xp -= c.level * 100;
+        c.level += 1;
+        c.coins += 15;
+        showToast(`Чіл-Кіт досяг ${c.level} рівня (+15 Чіл-балів)`);
+      }
+      saveCatState(c);
+      return c;
+    }
+    function getCatMoodInfo(c) {
+      if ((c.hunger || 0) < 35) return { key: 'hungry', label: 'Голодний' };
+      if ((c.mood || 0) < 40) return { key: 'sleepy', label: 'Сонний' };
+      if ((c.hunger || 0) >= 85 && (c.mood || 0) >= 85) return { key: 'excited', label: 'В захваті' };
+      return { key: 'happy', label: 'Щасливий' };
+    }
+
+    function playCatSound(kind) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        if (kind === 'purr') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.linearRampToValueAtTime(190, now + 0.12);
+          osc.frequency.linearRampToValueAtTime(155, now + 0.24);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.07, now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.28);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(kind === 'catch' ? 540 : 420, now);
+          osc.frequency.exponentialRampToValueAtTime(kind === 'catch' ? 880 : 660, now + 0.09);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.08, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.12);
+        }
+      } catch {}
+    }
+
+    function renderCatMascotSvg(skinId, moodKey = 'happy', size = 112) {
+      const helmetFill = skinId === 'neon_helmet' ? '#b8ff00' : 'var(--mc-helmet)';
+      const visorFill = skinId === 'neon_helmet' ? '#ff4d00' : 'var(--mc-visor)';
+      let eyesSvg = '<path d="M47 57Q51 54 55 57" stroke="var(--mc-stroke)" stroke-width="2.6" /><path d="M65 57Q69 54 73 57" stroke="var(--mc-stroke)" stroke-width="2.6" />';
+      let mouthSvg = '<path d="M55 68Q60 72 65 68" stroke="var(--mc-stroke)" stroke-width="2.2" />';
+      if (moodKey === 'excited') {
+        eyesSvg = '<circle cx="51" cy="56" r="3.2" fill="var(--mc-stroke)"/><circle cx="69" cy="56" r="3.2" fill="var(--mc-stroke)"/><circle cx="52" cy="55" r="1" fill="#fff"/><circle cx="70" cy="55" r="1" fill="#fff"/>';
+        mouthSvg = '<path d="M53 66Q60 74 67 66" stroke="var(--mc-stroke)" stroke-width="2.4" fill="var(--mc-bag)" fill-opacity="0.35"/>';
+      } else if (moodKey === 'hungry') {
+        eyesSvg = '<circle cx="51" cy="57" r="3" fill="var(--mc-stroke)"/><circle cx="69" cy="57" r="3" fill="var(--mc-stroke)"/>';
+        mouthSvg = '<ellipse cx="60" cy="69" rx="4" ry="3" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="1.8"/>';
+      } else if (moodKey === 'sleepy') {
+        eyesSvg = '<path d="M46 58H56M64 58H74" stroke="var(--mc-stroke)" stroke-width="2.6"/>';
+        mouthSvg = '<path d="M56 69H64" stroke="var(--mc-stroke)" stroke-width="2"/>';
+      }
+
+      let skinOverlay = '';
+      if (skinId === 'sunglasses') {
+        skinOverlay = `
+          <rect x="41" y="51" width="16" height="10" rx="3" fill="#09090b" stroke="var(--accent)" stroke-width="1.8"/>
+          <rect x="63" y="51" width="16" height="10" rx="3" fill="#09090b" stroke="var(--accent)" stroke-width="1.8"/>
+          <path d="M57 55H63M44 54L49 54M66 54L71 54" stroke="#ffffff" stroke-width="1.6"/>`;
+      } else if (skinId === 'crown') {
+        skinOverlay = `
+          <path d="M42 25L46 11L55 19L60 8L65 19L74 11L78 25Z" fill="#facc15" stroke="var(--mc-stroke)" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="60" cy="18" r="2.2" fill="#ef4444"/>`;
+      } else if (skinId === 'headphones') {
+        skinOverlay = `
+          <path d="M26 56C26 30 40 18 60 18C80 18 94 30 94 56" stroke="var(--accent)" stroke-width="4.2" fill="none"/>
+          <rect x="21" y="48" width="9" height="18" rx="4" fill="var(--accent)" stroke="var(--mc-stroke)" stroke-width="2"/>
+          <rect x="90" y="48" width="9" height="18" rx="4" fill="var(--accent)" stroke="var(--mc-stroke)" stroke-width="2"/>`;
+      } else if (skinId === 'neon_helmet') {
+        skinOverlay = `<path d="M36 30Q60 22 84 30" stroke="#ffffff" stroke-width="2.2" opacity="0.8"/>`;
+      }
+
+      return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M36 46L30 24L47 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+        <path d="M84 46L90 24L73 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+        <path d="M29 52C29 33 43 22 60 22C77 22 91 33 91 52L87 56H33L29 52Z" fill="${helmetFill}" stroke="var(--mc-stroke)" stroke-width="2.8" />
+        <path d="M37 40C43 34 77 34 83 40L80 48C72 44 48 44 40 48L37 40Z" fill="${visorFill}" fill-opacity="0.88" stroke="var(--mc-stroke)" stroke-width="2.2" />
+        <ellipse cx="60" cy="59" rx="22" ry="17" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.6" />
+        <circle cx="44" cy="64" r="3.4" fill="#fb7185" fill-opacity="0.35" />
+        <circle cx="76" cy="64" r="3.4" fill="#fb7185" fill-opacity="0.35" />
+        ${eyesSvg}
+        <path d="M34 60L42 61M35 65L42 64M86 60L78 61M85 65L78 64" stroke="var(--mc-stroke)" stroke-width="1.9" />
+        <path d="M58 62H62L60 65L58 62Z" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="1.4" />
+        ${mouthSvg}
+        <path d="M34 98C34 80 45 73 60 73C75 73 86 80 86 98V104H34V98Z" fill="var(--mc-hoodie)" stroke="var(--mc-stroke)" stroke-width="2.8" />
+        <rect x="40" y="84" width="40" height="24" rx="5" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="2.6" />
+        <path d="M53 96H67" stroke="#ffffff" stroke-width="2.4" />
+        <circle cx="41" cy="95" r="5" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.2" />
+        <circle cx="79" cy="95" r="5" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.2" />
+        ${skinOverlay}
+      </svg>`;
+    }
+
+    function syncSplashMascotSkin() {
+      const c = state?.cat;
+      if (!c) return;
+      const sm = document.querySelector('#splash-step-load .splash-mascot');
+      if (sm) sm.innerHTML = renderCatMascotSvg(c.activeSkin, getCatMoodInfo(c).key, 136);
+    }
+
+    let catchLoopId = 0;
+    let catchCountdownId = null;
+    function stopCatchGame() {
+      if (catchLoopId) { cancelAnimationFrame(catchLoopId); catchLoopId = 0; }
+      if (catchCountdownId) { clearInterval(catchCountdownId); catchCountdownId = null; }
+    }
+
+    function spawnTamaFloat(stageEl, html, xPct = 50, yPct = 42) {
+      const fx = stageEl?.querySelector('.tama-fx-layer');
+      if (!fx) return;
+      const el = document.createElement('div');
+      el.className = 'tama-float-fx';
+      el.style.left = `${xPct}%`;
+      el.style.top = `${yPct}%`;
+      el.innerHTML = html;
+      fx.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
+
+    function renderTamagotchiWidget(uid, opts = {}) {
+      const c = state.cat || loadCatState();
+      const mood = getCatMoodInfo(c);
+      const xpNeed = c.level * 100;
+      const xpPct = Math.min(100, Math.round((c.xp / xpNeed) * 100));
+      if (opts.roadLocked) {
+        return `
+          <section class="card tama-card">
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:8px;font-weight:800;">${ICONS.shieldAlert}<span>Чіл-Кіт на паузі</span></div>
+              <span class="badge">Безпека на дорозі</span>
+            </div>
+            <p class="muted" style="font-size:12.5px;">Кур’єр уже везе ваше замовлення! Чіл-Кіт відпочиває заради безпеки на дорозі — повертайтесь до нього у Профілі або після доставки.</p>
+          </section>
+        `;
+      }
+      return `
+        <section class="card tama-card" data-tama-root="${uid}">
+          <div class="row-between flex-wrap" style="gap:6px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <b style="font-family:var(--font-display);font-size:15.5px;">Чіл-Кіт</b>
+              <span class="badge badge-accent">${mood.label}</span>
+              <span class="badge mono">Рівень ${c.level}</span>
+            </div>
+            <span class="badge badge-success mono" data-tama-coins>${ICONS.coins}<span>${c.coins} балів</span></span>
+          </div>
+
+          <div class="tama-stage" data-tama-stage>
+            <div class="tama-fx-layer" aria-hidden="true"></div>
+            <button class="tama-cat-btn" data-tama-pet type="button" aria-label="Погладити Чіл-Кота">
+              ${renderCatMascotSvg(c.activeSkin, mood.key, 118)}
+            </button>
+            <div class="muted" style="font-size:11.5px;margin-top:4px;">Торкніться кота, щоб погладити</div>
+          </div>
+
+          <div class="tama-bars">
+            <div class="tama-bar-box">
+              <div class="row-between"><span>Ситість</span><b class="mono">${c.hunger}%</b></div>
+              <div class="tama-bar-track"><div class="tama-bar-fill" style="width:${c.hunger}%;"></div></div>
+            </div>
+            <div class="tama-bar-box">
+              <div class="row-between"><span>Настрій</span><b class="mono">${c.mood}%</b></div>
+              <div class="tama-bar-track"><div class="tama-bar-fill mood" style="width:${c.mood}%;"></div></div>
+            </div>
+          </div>
+          <div class="muted mono" style="font-size:11px;display:flex;justify-content:space-between;">
+            <span>XP: ${c.xp} / ${xpNeed} (${xpPct}%)</span>
+            <span>Рекорд «Злови бургер»: ${c.bestCatch || 0}</span>
+          </div>
+
+          <div class="tama-actions">
+            <button class="btn btn-primary btn-sm" data-tama-feed="pizza" type="button" style="justify-content:center;">Погодувати</button>
+            <button class="btn btn-ghost btn-sm" data-tama-pet-btn type="button" style="justify-content:center;">${ICONS.heart}<span>Погладити</span></button>
+            <button class="btn btn-ghost btn-sm" data-tama-catch type="button" style="justify-content:center;">${ICONS.gamepad}<span>Злови бургер</span></button>
+          </div>
+
+          <div data-catch-slot style="display:none;"></div>
+        </section>
+      `;
+    }
+
+    function startCatchBurgerMiniGame(slotEl, onFinish) {
+      stopCatchGame();
+      let timeLeft = 15;
+      let score = 0;
+      const items = [];
+      let lastSpawn = 0;
+      let lastTs = performance.now();
+
+      slotEl.style.display = 'block';
+      slotEl.innerHTML = `
+        <div class="catch-arena" data-catch-arena>
+          <div class="catch-hud">
+            <span class="badge badge-accent mono" data-catch-score>Зловлено: 0</span>
+            <span class="badge mono" data-catch-time>15 с</span>
+          </div>
+        </div>
+      `;
+      const arena = slotEl.querySelector('[data-catch-arena]');
+      const scoreEl = slotEl.querySelector('[data-catch-score]');
+      const timeEl = slotEl.querySelector('[data-catch-time]');
+
+      const burgerSvg = '<svg viewBox="0 0 36 36" width="40" height="40" fill="none"><path d="M6 17C6 10 11 7 18 7C25 7 30 10 30 17H6Z" fill="#f59e0b" stroke="#111" stroke-width="2"/><rect x="5" y="18.5" width="26" height="5" rx="2.5" fill="#7c2d12" stroke="#111" stroke-width="1.6"/><path d="M7 25H29C28.4 28.5 25.5 30 18 30C10.5 30 7.6 28.5 7 25Z" fill="#fbbf24" stroke="#111" stroke-width="1.8"/></svg>';
+      const friesSvg = '<svg viewBox="0 0 36 36" width="38" height="38" fill="none"><rect x="10" y="6" width="4" height="13" rx="1.4" fill="#facc15" stroke="#111" stroke-width="1.4" transform="rotate(-10 12 12)"/><rect x="16" y="4" width="4" height="14" rx="1.4" fill="#fde047" stroke="#111" stroke-width="1.4"/><rect x="22" y="6" width="4" height="13" rx="1.4" fill="#facc15" stroke="#111" stroke-width="1.4" transform="rotate(10 24 12)"/><path d="M8 15H28L25 31H11L8 15Z" fill="#ef4444" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+      const spawnItem = () => {
+        const isBurger = Math.random() > 0.35;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'catch-item';
+        btn.setAttribute('aria-label', isBurger ? 'Зловити бургер' : 'Зловити картоплю');
+        btn.innerHTML = isBurger ? burgerSvg : friesSvg;
+        const maxX = Math.max(40, (arena.clientWidth || 280) - 52);
+        const obj = {
+          el: btn,
+          x: 6 + Math.random() * (maxX - 12),
+          y: -44,
+          vy: 115 + Math.random() * 85,
+          caught: false,
+        };
+        btn.style.transform = `translate3d(${obj.x}px, ${obj.y}px, 0)`;
+        btn.onpointerdown = (e) => {
+          e.stopPropagation();
+          if (obj.caught) return;
+          obj.caught = true;
+          score += 1;
+          scoreEl.textContent = `Зловлено: ${score}`;
+          playCatSound('catch');
+          btn.remove();
+        };
+        arena.appendChild(btn);
+        items.push(obj);
+      };
+
+      catchCountdownId = setInterval(() => {
+        timeLeft -= 1;
+        if (timeEl) timeEl.textContent = `${Math.max(0, timeLeft)} с`;
+        if (timeLeft <= 0) {
+          stopCatchGame();
+          const earned = Math.max(4, score * 2);
+          const c = addCatRewards(earned, score * 4 + 8);
+          c.mood = Math.min(100, c.mood + 12);
+          if (score > (c.bestCatch || 0)) c.bestCatch = score;
+          saveCatState(c);
+          slotEl.innerHTML = `
+            <div class="banner" style="justify-content:space-between;align-items:center;">
+              <div>
+                <b>Раунд завершено! Зловлено: ${score}</b>
+                <div class="muted" style="font-size:12px;">Нараховано +${earned} Чіл-балів</div>
+              </div>
+              <button class="btn btn-primary btn-sm" data-catch-again type="button">Ще раз</button>
+            </div>
+          `;
+          const ag = slotEl.querySelector('[data-catch-again]');
+          if (ag) ag.onclick = () => startCatchBurgerMiniGame(slotEl, onFinish);
+          showToast(`+${earned} Чіл-балів за гру «Злови бургер»`);
+          if (typeof onFinish === 'function') onFinish();
+        }
+      }, 1000);
+
+      const frame = (now) => {
+        const dt = Math.min((now - lastTs) / 1000, 0.05);
+        lastTs = now;
+        if (now - lastSpawn > 540) {
+          lastSpawn = now;
+          spawnItem();
+        }
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          if (it.caught) { items.splice(i, 1); continue; }
+          it.y += it.vy * dt;
+          it.el.style.transform = `translate3d(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px, 0)`;
+          if (it.y > 235) {
+            it.el.remove();
+            items.splice(i, 1);
+          }
+        }
+        catchLoopId = requestAnimationFrame(frame);
+      };
+      catchLoopId = requestAnimationFrame(frame);
+    }
+
+    function bindTamagotchi(container = document, onMutate = null) {
+      container.querySelectorAll('[data-tama-root]').forEach((root) => {
+        const stage = root.querySelector('[data-tama-stage]');
+        const catBtn = root.querySelector('[data-tama-pet]');
+        const bounceCat = () => {
+          if (!catBtn) return;
+          catBtn.classList.remove('is-bouncing');
+          void catBtn.offsetWidth;
+          catBtn.classList.add('is-bouncing');
+        };
+        const refreshAll = () => {
+          if (typeof onMutate === 'function') onMutate();
+          else render();
+        };
+        const doPet = () => {
+          const c = addCatRewards(3, 12);
+          c.mood = Math.min(100, (c.mood || 70) + 14);
+          saveCatState(c);
+          playCatSound('purr');
+          bounceCat();
+          spawnTamaFloat(stage, `${ICONS.heart} +3`, 38 + Math.random() * 24, 38);
+          setTimeout(refreshAll, 240);
+        };
+        if (catBtn) catBtn.onclick = doPet;
+        const petBtn = root.querySelector('[data-tama-pet-btn]');
+        if (petBtn) petBtn.onclick = doPet;
+
+        const feedBtn = root.querySelector('[data-tama-feed]');
+        if (feedBtn) feedBtn.onclick = () => {
+          const c = addCatRewards(5, 16);
+          c.hunger = Math.min(100, (c.hunger || 60) + 22);
+          c.mood = Math.min(100, (c.mood || 70) + 6);
+          saveCatState(c);
+          playCatSound('pop');
+          bounceCat();
+          spawnTamaFloat(stage, 'Піца! +5', 45 + Math.random() * 14, 34);
+          setTimeout(refreshAll, 240);
+        };
+
+        const catchBtn = root.querySelector('[data-tama-catch]');
+        const catchSlot = root.querySelector('[data-catch-slot]');
+        if (catchBtn && catchSlot) {
+          catchBtn.onclick = () => {
+            startCatchBurgerMiniGame(catchSlot, () => {
+              const badge = root.querySelector('[data-tama-coins] span');
+              if (badge) badge.textContent = `${state.cat?.coins || 0} балів`;
+            });
+          };
+        }
+      });
+    }
+
+    function openTamagotchiModal() {
+      const body = $('tamagotchi-modal-body');
+      if (!body) return;
+      const drawModal = () => {
+        body.innerHTML = renderTamagotchiWidget('modal');
+        bindTamagotchi(body, drawModal);
+      };
+      drawModal();
+      $('tamagotchi-overlay').classList.add('open');
+    }
+
     function renderMascotPromoStrip() {
       if (!state.fxPrefs?.mascotLoop) return '';
+      const c = state.cat || loadCatState();
+      const mood = getCatMoodInfo(c);
       return `
-        <section class="mascot-stage" aria-label="ChillGo доставка без комісії">
+        <section class="mascot-stage dish-clickable" id="home-mascot-widget" role="button" tabindex="0" aria-label="Відкрити Чіл-Кота">
           <div class="mascot-stage-copy">
-            <b>ChillGo їде без поспіху</b>
-            <span>0% націнки на страви, чесні ціни закладів Рівного</span>
+            <b>Чіл-Кіт чекає на тебе</b>
+            <span>${mood.label}, ${c.coins} Чіл-балів. Натисни, щоб погодувати або пограти!</span>
           </div>
           <div class="mascot-track" aria-hidden="true">
             <div class="mascot-ground"></div>
@@ -3741,7 +4355,6 @@
                     <rect x="12.5" y="3" width="3" height="11" rx="1.2" fill="#fde047" stroke="var(--mc-stroke)" stroke-width="1.2"/>
                     <rect x="17" y="4" width="3" height="10" rx="1.2" fill="#facc15" stroke="var(--mc-stroke)" stroke-width="1.2" transform="rotate(10 18.5 9)"/>
                     <path d="M6.5 11H21.5L19.5 24H8.5L6.5 11Z" fill="#ef4444" stroke="var(--mc-stroke)" stroke-width="1.6" stroke-linejoin="round"/>
-                    <circle cx="14" cy="17.5" r="2.2" fill="#fde047"/>
                   </svg>
                   <svg class="juggle-item j3" viewBox="0 0 28 28" fill="none">
                     <path d="M14 4L24 22C20.5 23.8 17.3 24.6 14 24.6C10.7 24.6 7.5 23.8 4 22L14 4Z" fill="#fbbf24" stroke="var(--mc-stroke)" stroke-width="1.7" stroke-linejoin="round"/>
@@ -3750,20 +4363,7 @@
                     <circle cx="17.5" cy="18.5" r="1.8" fill="#ef4444"/>
                   </svg>
                 </div>
-                <svg viewBox="0 0 120 120" width="80" height="80" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M36 46L30 24L47 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="3" />
-                  <path d="M84 46L90 24L73 34" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="3" />
-                  <path d="M29 52C29 33 43 22 60 22C77 22 91 33 91 52L87 56H33L29 52Z" fill="var(--mc-helmet)" stroke="var(--mc-stroke)" stroke-width="3" />
-                  <path d="M37 40C43 34 77 34 83 40L80 48C72 44 48 44 40 48L37 40Z" fill="var(--mc-visor)" fill-opacity="0.9" stroke="var(--mc-stroke)" stroke-width="2.2" />
-                  <ellipse cx="60" cy="59" rx="22" ry="17" fill="var(--mc-fur)" stroke="var(--mc-stroke)" stroke-width="2.8" />
-                  <path d="M47 57Q51 54 55 57" stroke="var(--mc-stroke)" stroke-width="2.8" />
-                  <path d="M65 57Q69 54 73 57" stroke="var(--mc-stroke)" stroke-width="2.8" />
-                  <path d="M55 68Q60 72 65 68" stroke="var(--mc-stroke)" stroke-width="2.2" />
-                  <path d="M36 96C36 80 46 73 60 73C74 73 84 80 84 96V102H36V96Z" fill="var(--mc-hoodie)" stroke="var(--mc-stroke)" stroke-width="3" />
-                  <rect x="42" y="83" width="36" height="21" rx="5" fill="var(--mc-bag)" stroke="var(--mc-stroke)" stroke-width="2.6" />
-                  <line x1="46" y1="102" x2="46" y2="112" stroke="var(--mc-stroke)" stroke-width="5" />
-                  <line x1="74" y1="102" x2="74" y2="112" stroke="var(--mc-stroke)" stroke-width="5" />
-                </svg>
+                ${renderCatMascotSvg(c.activeSkin, mood.key, 82)}
               </div>
             </div>
           </div>
@@ -3797,7 +4397,7 @@
           </div>
           <div style="min-width:0;flex:1;">
             <div style="font-weight:800;font-size:14.5px;">Заклад отримує ваше замовлення...</div>
-            <div class="muted" style="font-size:12.5px;margin-top:3px;">Щойно кухня підтвердить і прибуде кур’єр, тут відкриються міні-ігри очікування.</div>
+            <div class="muted" style="font-size:12.5px;margin-top:3px;">Поки кухня готує, ви вже можете пограти з Чіл-Котом нижче і заробити Чіл-бали.</div>
             <div class="row-between flex-wrap" style="margin-top:8px;justify-content:flex-start;gap:8px;">
               <span class="badge mono" data-timer-start="${orderTs(o)}">${ICONS.clock}<span>${formatElapsed(orderTs(o))}</span></span>
               <span class="badge badge-success">Радар кухні активний</span>
@@ -4379,6 +4979,7 @@
       return { role: 'client', storeId: null };
     }
     function closeAllModals() {
+      stopCatchGame();
       document.querySelectorAll('.overlay.open').forEach((el) => el.classList.remove('open'));
     }
     function navigate(hash) {
@@ -4536,7 +5137,35 @@
       });
     }
 
-    /* === Two-Tier Support Chat (Isolated AISupportAdapter -> Live Moderator #/admin) === */
+    /* === Two-Tier Support Chat (Isolated AISupportAdapter + Optional DeepSeek/OpenRouter -> Live Moderator #/admin) === */
+    function loadAiCfg() {
+      const def = {
+        apiKey: '',
+        endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+        model: 'deepseek/deepseek-chat',
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') return def;
+        return {
+          apiKey: String(raw.apiKey || '').trim(),
+          endpoint: String(raw.endpoint || def.endpoint).trim() || def.endpoint,
+          model: String(raw.model || def.model).trim() || def.model,
+        };
+      } catch {
+        return def;
+      }
+    }
+    function saveAiCfg(cfg) {
+      const clean = {
+        apiKey: String(cfg?.apiKey || '').trim(),
+        endpoint: String(cfg?.endpoint || 'https://openrouter.ai/api/v1/chat/completions').trim() || 'https://openrouter.ai/api/v1/chat/completions',
+        model: String(cfg?.model || 'deepseek/deepseek-chat').trim() || 'deepseek/deepseek-chat',
+      };
+      try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(clean)); } catch {}
+      return clean;
+    }
+
     function loadTickets() {
       try { return JSON.parse(localStorage.getItem(SUPPORT_KEY) || '[]'); } catch { return []; }
     }
@@ -4545,19 +5174,40 @@
       postSync('support');
     }
     const ESCALATE_KEYWORDS = ['оператор', 'людина', 'скарга', 'гроші', 'поломка'];
-    const SUPPORT_CHIPS = [
-      'Де моє замовлення?',
-      'Не вистачає страви',
-      'Проблеми з оплатою',
-      'Поломка транспорту',
-      "Під'єднати живого агента",
-    ];
+    const SUPPORT_CHIPS_BY_ROLE = {
+      client: [
+        'Де моє замовлення?',
+        'Проблеми з оплатою',
+        'Змінити адресу',
+        'Скасувати замовлення',
+        'Питання по бонусах',
+      ],
+      courier: [
+        'Заклад затримує',
+        'Поломка транспорту',
+        'Питання по виплаті',
+      ],
+      partner: [
+        'Проблема із замовленням',
+        'Затримка кур’єра',
+        "Під'єднати живого агента",
+      ],
+    };
+
     const AISupportAdapter = {
+      isPaymentIntent(lower) {
+        return lower.includes('оплат') || lower.includes('списан') || lower.includes('картк');
+      },
+      wantsHuman(lower) {
+        return ESCALATE_KEYWORDS.some((kw) => lower.includes(kw)) || lower.includes('живого агента');
+      },
       reply(ticket, text, order) {
-        const lower = String(text || '').toLowerCase();
-        const wantsHuman = ESCALATE_KEYWORDS.some((kw) => lower.includes(kw)) || lower.includes('живого агента');
-        const userMsgsCount = (ticket.messages || []).filter((m) => m.sender === 'user').length;
-        if (lower.includes('оплат') || lower.includes('списан') || lower.includes('картк')) {
+        const lower = String(text || '').toLowerCase().trim();
+        const role = ticket?.role || 'client';
+        const userMsgsCount = (ticket?.messages || []).filter((m) => m.sender === 'user').length;
+
+        // 1. Payment issue — ALWAYS show 3 structured interactive buttons
+        if (this.isPaymentIntent(lower)) {
           return {
             escalate: false,
             text: 'Розумію, давайте швидко вирішимо питання з оплатою. Що саме сталося?',
@@ -4568,31 +5218,263 @@
             ],
           };
         }
-        if (wantsHuman) {
+
+        // 2. Courier breakdown / explicit human escalation
+        if (lower.includes('поломк') && role === 'courier') {
+          return {
+            escalate: true,
+            text: 'Зафіксував поломку транспорту! Терміново під’єдную живого диспетчера ChillGo у #/admin, щоб перепризначити замовлення без штрафу.',
+          };
+        }
+        if (this.wantsHuman(lower)) {
           return {
             escalate: true,
             text: 'Зрозумів! Передаю ваше звернення живому оператору ChillGo. Оператор відповість найближчим часом у цьому чаті.',
           };
         }
-        let replyText = 'Прийняв ваше повідомлення. Підкажіть, будь ласка, трохи детальніше або натисніть «Під’єднати живого агента».';
-        if (lower.includes('де моє') || lower.includes('статус') || lower.includes('довго')) {
+
+        // 3. Greetings
+        if (/^(привіт|добр|вітаю|хай|здоров|hello|hi|алло)/i.test(lower)) {
+          if (role === 'courier') {
+            return {
+              escalate: false,
+              text: 'Вітаю! Я ChillBot для кур’єрів. Підкажу по виплатах, затримках у закладах або одразу викличу диспетчера. Оберіть тему:',
+              actions: [
+                { id: 'ask_courier_payout', label: 'Питання по виплаті' },
+                { id: 'open_balance', label: 'Відкрити баланс' },
+                { id: 'call_agent', label: 'Покликати оператора' },
+              ],
+            };
+          }
+          return {
+            escalate: false,
+            text: order
+              ? `Привіт! Я ChillBot. Бачу ваше замовлення №${order.num} (${order.venueName}). Оберіть швидку дію або напишіть, що потрібно:`
+              : 'Привіт! Я ChillBot. Допоможу зі статусом замовлення, оплатою, адресою чи Чіл-балами. Оберіть тему:',
+            actions: [
+              { id: 'ask_status', label: 'Де моє замовлення?' },
+              { id: 'ask_payment', label: 'Проблеми з оплатою' },
+              { id: 'ask_bonuses', label: 'Питання по бонусах' },
+            ],
+          };
+        }
+
+        // 4. App error / bug report
+        if (lower.includes('помилк') || lower.includes('не працює') || lower.includes('баг') || lower.includes('завис') || lower.includes('збій') || lower.includes('глюк')) {
+          return {
+            escalate: false,
+            text: 'Вибачте за технічний збій! Спробуйте оновити екран — усі ваші дані, замовлення та Чіл-бали збережено. Якщо проблема залишиться, під’єднаю живого оператора.',
+            actions: [
+              { id: 'reload_page', label: 'Оновити сторінку' },
+              { id: 'call_agent', label: 'Покликати живого оператора' },
+            ],
+          };
+        }
+
+        // 5. Courier-specific operational intents
+        if (role === 'courier' && (lower.includes('заклад затримує') || lower.includes('затрим') || lower.includes('кухн'))) {
+          return {
+            escalate: false,
+            text: 'Якщо заклад затримує видачу понад 10 хвилин, зателефонуйте закладу з картки замовлення або повідомте оператора — ми попередимо клієнта і зафіксуємо час очікування.',
+            actions: [
+              { id: 'call_agent', label: 'Повідомити оператора' },
+            ],
+          };
+        }
+        if (role === 'courier' && (lower.includes('виплат') || lower.includes('баланс') || lower.includes('дохід') || lower.includes('зарплат'))) {
+          const ledger = loadLedger();
+          const bal = ledger.reduce((a, x) => a + (Number(x.fee) || 0), 0);
+          return {
+            escalate: false,
+            text: `Ваш поточний баланс: ${bal} ₴ (${ledger.length} записів у історії). Виплати зараховуються автоматично після статусу «Доставлено» без комісій.`,
+            actions: [
+              { id: 'open_balance', label: 'Відкрити баланс і історію' },
+              { id: 'call_agent', label: 'Уточнити в оператора' },
+            ],
+          };
+        }
+
+        // 6. Order status
+        if (lower.includes('де моє') || lower.includes('статус') || lower.includes('довго') || lower.includes('коли приїд')) {
           if (order) {
             const st = STATUSES.find((s) => s.key === order.status);
-            replyText = `Ваше замовлення №${order.num} (${order.venueName}) зараз у статусі: «${st?.title || statusLabelUa(order.status)}». Ви можете бачити кур’єра на мапі у реальному часі.`;
-          } else {
-            replyText = 'Активних замовлень не знайдено. Перевірте розділ «Замовлення» у нижньому меню.';
+            return {
+              escalate: false,
+              text: `Замовлення №${order.num} (${order.venueName}) зараз у статусі «${st?.title || statusLabelUa(order.status)}». Ви можете стежити за рухом кур’єра на живій мапі.`,
+              actions: [
+                { id: 'open_order', label: 'Відкрити мапу замовлення' },
+                { id: 'call_agent', label: 'Покликати оператора' },
+              ],
+            };
           }
-        } else if (lower.includes('не вистачає') || lower.includes('страв')) {
-          replyText = 'Мені шкода через незручності! Перевірте, будь ласка, чек і зателефонуйте закладу напряму. Якщо питання не вирішиться — одразу під’єднаю оператора для компенсації.';
-        } else if (lower.includes('телефон') || lower.includes('подзвонити')) {
-          replyText = 'Ви можете зателефонувати закладу, кур’єру або клієнту прямо кнопкою з трубкою у картці активного замовлення.';
+          return {
+            escalate: false,
+            text: 'Активного замовлення зараз немає. Оберіть заклад на головній сторінці або перевірте розділ «Замовлення».',
+            actions: [
+              { id: 'open_order', label: 'Перейти в Замовлення' },
+            ],
+          };
+        }
+
+        // 7. Address change
+        if (lower.includes('адрес') || lower.includes('вулиц') || lower.includes('куди')) {
+          if (order && order.status === 'on_the_way') {
+            return {
+              escalate: false,
+              text: `Кур’єр уже везе замовлення №${order.num} до вас. Щоб скоригувати точку видачі, напишіть кур’єру в чат замовлення або під’єднайте оператора.`,
+              actions: [
+                { id: 'open_order', label: 'Відкрити замовлення' },
+                { id: 'call_agent', label: 'Покликати оператора' },
+              ],
+            };
+          }
+          return {
+            escalate: false,
+            text: 'Ви можете оновити адресу доставки в Рівному прямо на інтерактивній мапі — координати застосуються одразу.',
+            actions: [
+              { id: 'open_addr', label: 'Змінити адресу на мапі' },
+              { id: 'call_agent', label: 'Покликати оператора' },
+            ],
+          };
+        }
+
+        // 8. Cancel order
+        if (lower.includes('скасув') || lower.includes('відмін') || lower.includes('передумав')) {
+          if (!order || order.status === 'delivered') {
+            return {
+              escalate: false,
+              text: 'Активного замовлення для скасування зараз немає.',
+              actions: [{ id: 'open_order', label: 'Перевірити Замовлення' }],
+            };
+          }
+          if (order.status === 'new' || order.status === 'heading_to_venue') {
+            return {
+              escalate: false,
+              text: `Замовлення №${order.num} ще не передано кур’єру на руки — ви можете скасувати його безкоштовно одним натисканням.`,
+              actions: [
+                { id: 'confirm_cancel', label: 'Підтвердити скасування' },
+                { id: 'call_agent', label: 'Покликати оператора' },
+              ],
+            };
+          }
+          return {
+            escalate: false,
+            text: `Замовлення №${order.num} уже готується або в дорозі. Для скасування та повернення коштів потрібен живий оператор.`,
+            actions: [{ id: 'call_agent', label: 'Під’єднати оператора' }],
+          };
+        }
+
+        // 9. Bonuses / ChillCoins / Referral / Cat
+        if (lower.includes('бонус') || lower.includes('бал') || lower.includes('чіл') || lower.includes('реферал') || lower.includes('знижк') || lower.includes('кіт')) {
+          const c = state.cat || loadCatState();
+          return {
+            escalate: false,
+            text: `У вас зараз ${c.coins} Чіл-балів (код для друзів: ${c.refCode}). Заробляйте бали в Чіл-Кота, за кожне замовлення (+15) та за друзів (+50), і обмінюйте на безкоштовну доставку, знижку -30 ₴ чи скіни в Магазині бонусів.`,
+            actions: [
+              { id: 'open_profile', label: 'Відкрити Магазин бонусів' },
+              { id: 'ask_payment', label: 'Питання по оплаті' },
+            ],
+          };
+        }
+
+        // 10. Missing dish / phone
+        if (lower.includes('не вистачає') || lower.includes('страв')) {
+          return {
+            escalate: false,
+            text: 'Мені шкода через незручності! Перевірте чек і зателефонуйте закладу напряму або натисніть нижче — оператор оформить компенсацію.',
+            actions: [
+              { id: 'call_agent', label: 'Покликати оператора для компенсації' },
+            ],
+          };
+        }
+        if (lower.includes('телефон') || lower.includes('подзвонити')) {
+          return {
+            escalate: false,
+            text: 'Кнопки прямого дзвінка закладу та кур’єру розташовані просто в картці активного замовлення.',
+            actions: [{ id: 'open_order', label: 'Відкрити замовлення' }],
+          };
+        }
+
+        // 11. Smart context-aware fallback (never dead-end)
+        const shouldEscalate = userMsgsCount >= 2;
+        if (shouldEscalate) {
+          return {
+            escalate: true,
+            text: 'Хочу вирішити це якнайшвидше, тому вже передаю ваш чат живому оператору ChillGo. Оператор підключиться за хвилину.',
+          };
         }
         return {
-          escalate: userMsgsCount >= 2,
-          text: userMsgsCount >= 2
-            ? `${replyText} Оскільки питання ще не вирішено, я автоматично передаю чат живому оператору ChillGo.`
-            : replyText,
+          escalate: false,
+          text: role === 'courier'
+            ? 'Уточніть, будь ласка, деталі по доставці або оберіть швидку дію нижче:'
+            : 'Я можу допомогти зі статусом замовлення, оплатою, адресою, скасуванням або Чіл-балами. Оберіть зручний варіант нижче:',
+          actions: role === 'courier'
+            ? [
+                { id: 'ask_courier_payout', label: 'Питання по виплаті' },
+                { id: 'call_agent', label: 'Покликати оператора' },
+              ]
+            : [
+                { id: 'ask_status', label: 'Де моє замовлення?' },
+                { id: 'ask_payment', label: 'Проблеми з оплатою' },
+                { id: 'ask_bonuses', label: 'Питання по бонусах' },
+                { id: 'call_agent', label: 'Покликати оператора' },
+              ],
         };
+      },
+
+      async replyAsync(ticket, text, order) {
+        const lower = String(text || '').toLowerCase().trim();
+        // Always keep structured interactive flows instant & guaranteed
+        if (this.isPaymentIntent(lower) || this.wantsHuman(lower)) {
+          return this.reply(ticket, text, order);
+        }
+        const cfg = loadAiCfg();
+        if (!cfg.apiKey) {
+          return this.reply(ticket, text, order);
+        }
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 9000);
+          const role = ticket?.role || 'client';
+          const c = state.cat || loadCatState();
+          const orderCtx = order
+            ? `Активне замовлення №${order.num}, заклад: ${order.venueName}, статус: ${statusLabelUa(order.status)}, сума: ${order.total} грн, адреса: ${order.customer?.address || 'Рівне'}.`
+            : 'Активних замовлень зараз немає.';
+          const sysPrompt = `Ти — ChillBot, дружній та лаконічний AI-помічник сервісу доставки їжі ChillGo у місті Рівне (0% комісії, чесні ціни). Відповідай виключно чистою українською мовою без емодзі, коротко (2-4 речення), по суті. Роль користувача: ${role}. ${orderCtx} Баланс Чіл-балів: ${c.coins}. Якщо питання потребує людини (повернення коштів, серйозна скарга, поломка), запропонуй натиснути «Під’єднати живого агента».`;
+          const history = (ticket.messages || []).slice(-6).map((m) => ({
+            role: m.sender === 'user' ? 'user' : 'assistant',
+            content: String(m.text || ''),
+          }));
+          const res = await fetch(cfg.endpoint, {
+            method: 'POST',
+            signal: ctrl.signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${cfg.apiKey}`,
+            },
+            body: JSON.stringify({
+              model: cfg.model,
+              temperature: 0.4,
+              max_tokens: 240,
+              messages: [{ role: 'system', content: sysPrompt }, ...history],
+            }),
+          });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const aiText = String(data?.choices?.[0]?.message?.content || '').trim();
+          if (!aiText) throw new Error('Empty AI reply');
+          return {
+            escalate: false,
+            text: aiText,
+            label: 'ChillBot (DeepSeek)',
+            actions: [
+              { id: 'call_agent', label: 'Покликати живого оператора' },
+            ],
+          };
+        } catch {
+          return this.reply(ticket, text, order);
+        }
       },
     };
 
@@ -4620,8 +5502,8 @@
               sender: 'ai',
               label: 'ChillBot AI',
               text: order
-                ? `Вітаю! Я ChillBot. Бачу ваше замовлення №${order.num} (${order.venueName}). Чим можу допомогти?`
-                : 'Вітаю! Я ChillBot AI. Опишіть проблему або оберіть швидкий варіант нижче.',
+                ? `Вітаю! Я ChillBot. Бачу замовлення №${order.num} (${order.venueName}). Чим можу допомогти?`
+                : 'Вітаю! Я ChillBot AI. Опишіть питання або оберіть швидкий варіант нижче.',
               ts: Date.now(),
             },
           ],
@@ -4643,25 +5525,30 @@
       $('support-overlay').classList.add('open');
     }
 
+    let supportAiBusy = false;
     function renderSupportDrawer() {
       if (!activeSupportTicketId) return;
       const tickets = loadTickets();
       const t = tickets.find((x) => x.id === activeSupportTicketId);
       if (!t) return;
+      const aiCfg = loadAiCfg();
+      const roleChips = SUPPORT_CHIPS_BY_ROLE[t.role] || SUPPORT_CHIPS_BY_ROLE.client;
       const sub = $('sup-status-sub');
       if (sub) {
         sub.textContent = t.status === 'pending_agent'
           ? 'Очікує або відповідає оператор ChillGo'
           : t.status === 'resolved'
             ? 'Звернення вирішено'
-            : 'ChillBot AI відповідає миттєво';
+            : aiCfg.apiKey
+              ? 'ChillBot AI (DeepSeek) відповідає миттєво'
+              : 'ChillBot AI відповідає миттєво';
       }
       const body = $('support-body');
       if (!body) return;
       body.innerHTML = `
         <div class="row-between flex-wrap">
           <span class="badge ${t.status === 'pending_agent' ? 'badge-warn' : t.status === 'resolved' ? 'badge-success' : 'badge-accent'}">
-            ${t.status === 'pending_agent' ? 'Живий оператор' : t.status === 'resolved' ? 'Вирішено' : 'ChillBot AI'}
+            ${t.status === 'pending_agent' ? 'Живий оператор' : t.status === 'resolved' ? 'Вирішено' : (aiCfg.apiKey ? 'DeepSeek AI' : 'ChillBot AI')}
           </span>
           ${t.orderNum ? `<span class="badge mono">Замовлення №${t.orderNum}</span>` : ''}
         </div>
@@ -4677,14 +5564,15 @@
               ` : ''}
             </div>
           `).join('')}
+          ${supportAiBusy ? `<div class="sup-msg is-ai"><div class="sup-msg-meta">ChillBot AI</div><div class="muted">Друкує відповідь...</div></div>` : ''}
         </div>
         ${t.status !== 'resolved' ? `
           <div class="sup-chips">
-            ${SUPPORT_CHIPS.map((c) => `<button class="btn btn-ghost btn-sm" style="font-size:11.5px;padding:5px 8px;" data-sup-chip="${escHtml(c)}" type="button">${escHtml(c)}</button>`).join('')}
+            ${roleChips.map((c) => `<button class="btn btn-ghost btn-sm" style="font-size:11.5px;padding:5px 8px;" data-sup-chip="${escHtml(c)}" type="button">${escHtml(c)}</button>`).join('')}
           </div>
           <form id="f-sup-send" style="display:flex;gap:8px;">
             <input class="input" id="sup-input" placeholder="Опишіть питання..." maxlength="260" autocomplete="off" style="flex:1;" />
-            <button class="btn btn-primary btn-icon" type="submit" aria-label="Надіслати">${ICONS.send}</button>
+            <button class="btn btn-primary btn-icon" type="submit" aria-label="Надіслати" ${supportAiBusy ? 'disabled' : ''}>${ICONS.send}</button>
           </form>
           ${t.status === 'ai' ? `<button class="btn btn-ghost btn-sm" id="btn-sup-escalate" type="button" style="width:100%;">${ICONS.headphones}<span>Під’єднати живого агента</span></button>` : ''}
         ` : `<div class="muted" style="text-align:center;font-size:12.5px;">Цей тікет закрито. Якщо з’явиться нове питання — відкрийте підтримку ще раз.</div>`}
@@ -4692,32 +5580,45 @@
       const scrollEl = $('sup-msg-scroll');
       if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
 
-      const sendSupportText = (rawText) => {
+      const sendSupportText = async (rawText) => {
         const text = String(rawText || '').trim();
-        if (!text) return;
+        if (!text || supportAiBusy) return;
         const list = loadTickets();
         const cur = list.find((x) => x.id === t.id);
         if (!cur) return;
         cur.messages.push({ sender: 'user', label: 'Ви', text, ts: Date.now() });
         cur.updatedAt = Date.now();
+        saveTickets(list);
+        state.tickets = list;
+
         if (cur.status === 'ai') {
-          const order = cur.orderId ? state.orders.find((o) => o.id === cur.orderId) : null;
-          const aiRes = AISupportAdapter.reply(cur, text, order);
-          cur.messages.push({
+          const order = cur.orderId ? state.orders.find((o) => o.id === cur.orderId) : (state.orders.find((o) => o.status !== 'delivered') || null);
+          const hasRemoteKey = Boolean(loadAiCfg().apiKey) && !AISupportAdapter.isPaymentIntent(text.toLowerCase()) && !AISupportAdapter.wantsHuman(text.toLowerCase());
+          if (hasRemoteKey) {
+            supportAiBusy = true;
+            renderSupportDrawer();
+          }
+          const aiRes = await AISupportAdapter.replyAsync(cur, text, order);
+          supportAiBusy = false;
+          const freshList = loadTickets();
+          const freshCur = freshList.find((x) => x.id === t.id);
+          if (!freshCur) return;
+          freshCur.messages.push({
             sender: 'ai',
-            label: 'ChillBot AI',
+            label: aiRes.label || 'ChillBot AI',
             text: aiRes.text,
             actions: aiRes.actions || null,
             ts: Date.now() + 1,
           });
+          freshCur.updatedAt = Date.now();
           if (aiRes.escalate) {
-            cur.status = 'pending_agent';
+            freshCur.status = 'pending_agent';
             playNotifChime();
             showToast('Тікет передано живому оператору');
           }
+          saveTickets(freshList);
+          state.tickets = freshList;
         }
-        saveTickets(list);
-        state.tickets = list;
         renderSupportDrawer();
       };
 
@@ -4725,14 +5626,26 @@
         b.onclick = () => {
           const actId = b.dataset.supAct;
           const actLabel = b.dataset.supActLabel || '';
+          // Shortcut intents that trigger sendSupportText directly
+          if (actId === 'ask_status') { sendSupportText('Де моє замовлення?'); return; }
+          if (actId === 'ask_payment') { sendSupportText('Проблеми з оплатою'); return; }
+          if (actId === 'ask_bonuses') { sendSupportText('Питання по бонусах'); return; }
+          if (actId === 'ask_courier_payout') { sendSupportText('Питання по виплаті'); return; }
+          // Navigation / modal shortcuts
+          if (actId === 'open_addr') { $('support-overlay').classList.remove('open'); openAddrModal(); return; }
+          if (actId === 'open_profile') { $('support-overlay').classList.remove('open'); navigate('#/profile'); return; }
+          if (actId === 'open_order') { $('support-overlay').classList.remove('open'); navigate('#/order'); return; }
+          if (actId === 'open_balance') { $('support-overlay').classList.remove('open'); openBalanceModal(); return; }
+          if (actId === 'reload_page') { window.location.reload(); return; }
+
           const list = loadTickets();
           const cur = list.find((x) => x.id === t.id);
           if (!cur) return;
-          // Clear buttons on that AI message so user cannot double-trigger
           const mi = Number(b.dataset.supMi);
           if (cur.messages[mi]) delete cur.messages[mi].actions;
           cur.messages.push({ sender: 'user', label: 'Ви', text: actLabel, ts: Date.now() });
           cur.updatedAt = Date.now();
+
           if (actId === 'switch_cash') {
             const targetOrd = (cur.orderId && state.orders.find((o) => o.id === cur.orderId))
               || state.orders.find((o) => o.status !== 'delivered')
@@ -4754,6 +5667,31 @@
                 ts: Date.now() + 1,
               });
               showToast('Обрано оплату готівкою');
+            }
+          } else if (actId === 'confirm_cancel') {
+            const targetOrd = (cur.orderId && state.orders.find((o) => o.id === cur.orderId))
+              || state.orders.find((o) => o.status === 'new' || o.status === 'heading_to_venue');
+            if (targetOrd && (targetOrd.status === 'new' || targetOrd.status === 'heading_to_venue')) {
+              state.orders = state.orders.filter((o) => o.id !== targetOrd.id);
+              if (state.activeOrderId === targetOrd.id) state.activeOrderId = state.orders[0]?.id || null;
+              saveOrders(state.orders);
+              cur.messages.push({
+                sender: 'ai',
+                label: 'ChillBot AI',
+                text: `Замовлення №${targetOrd.num} успішно скасовано без штрафу. Будемо раді новим замовленням!`,
+                ts: Date.now() + 1,
+              });
+              showToast(`Замовлення №${targetOrd.num} скасовано`);
+              render();
+            } else {
+              cur.status = 'pending_agent';
+              cur.messages.push({
+                sender: 'ai',
+                label: 'ChillBot AI',
+                text: 'Замовлення вже на етапі видачі або доставки — під’єдную оператора для ручного скасування.',
+                ts: Date.now() + 1,
+              });
+              playNotifChime();
             }
           } else if (actId === 'double_charge') {
             cur.status = 'pending_agent';
@@ -4942,7 +5880,7 @@
         }
         if (old.status !== o.status) {
           if (o.status === 'heading_to_venue') notifyCrossTab(`Кур’єр їде до закладу (№${o.num})`, o.venueName || '');
-          else if (o.status === 'courier_waiting') notifyCrossTab(`Кур’єр у закладі (№${o.num})`, 'Ігри очікування відкрито');
+          else if (o.status === 'courier_waiting') notifyCrossTab(`Кур’єр у закладі (№${o.num})`, 'Чіл-Кіт чекає на вас у замовленні');
           else if (o.status === 'on_the_way') notifyCrossTab(`Замовлення №${o.num} у дорозі`, 'Забрав замовлення, вирушаю до вас');
           else if (o.status === 'delivered') {
             notifyCrossTab(`Замовлення №${o.num} доставлено`, 'Смачного!');
@@ -4975,6 +5913,7 @@
       state.accounts = loadAccounts();
       state.courierLoc = loadCourierLoc();
       state.tickets = nextTickets;
+      state.cat = loadCatState();
       if ($('support-overlay')?.classList.contains('open')) {
         renderSupportDrawer();
       }
@@ -5002,6 +5941,7 @@
       accounts: loadAccounts(),
       courierLoc: loadCourierLoc(),
       tickets: loadTickets(),
+      cat: loadCatState(),
       adminTab: 'overview', // 'overview' | 'support' | 'orders'
       adminSupFilter: 'pending_agent', // 'pending_agent' | 'ai' | 'resolved'
       pendingAddId: null,
@@ -5029,10 +5969,29 @@
     $('btn-close-call').innerHTML = ICONS.x;
     $('btn-close-sup').innerHTML = ICONS.x;
     $('btn-close-cmenu').innerHTML = ICONS.x;
+    if ($('btn-close-tama')) $('btn-close-tama').innerHTML = ICONS.x;
+    syncSplashMascotSkin();
+
+    // Detect ?ref=CHILL-XXXX referral param on visit
+    (function applyIncomingReferral() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const ref = (params.get('ref') || '').trim().toUpperCase();
+        if (ref && ref.startsWith('CHILL-') && ref !== state.cat?.refCode) {
+          const appliedKey = 'chillgo_ref_applied_v1';
+          if (!localStorage.getItem(appliedKey)) {
+            localStorage.setItem(appliedKey, ref);
+            const c = { ...state.cat, coins: (Number(state.cat?.coins) || 0) + 25 };
+            saveCatState(c);
+            setTimeout(() => showToast(`Вітальний бонус за запрошенням ${ref}: +25 Чіл-балів`), 1500);
+          }
+        }
+      } catch {}
+    })();
 
     if (ch) ch.addEventListener('message', handleOrdersSync);
     window.addEventListener('storage', (e) => {
-      if ([ORDERS_KEY, LEDGER_KEY, ACCOUNTS_KEY, COURIER_LOC_KEY, SUPPORT_KEY].includes(e.key)) handleOrdersSync();
+      if ([ORDERS_KEY, LEDGER_KEY, ACCOUNTS_KEY, COURIER_LOC_KEY, SUPPORT_KEY, CAT_KEY].includes(e.key)) handleOrdersSync();
     });
     window.addEventListener('hashchange', () => {
       closeAllModals();
@@ -5111,7 +6070,14 @@
         sub += e.linePrice;
         agg += (e.m.agg + e.extrasSum) * e.qty;
       }
-      return { count, sub, saved: Math.max(0, agg - sub), total: count ? sub + DELIVERY_FEE : 0 };
+      const perks = Array.isArray(state.cat?.activePerks) ? state.cat.activePerks : [];
+      const hasFreeDelivery = perks.includes('free_delivery');
+      const discount = count && perks.includes('discount_30') ? Math.min(sub, 30) : 0;
+      const hasFreeSauce = perks.includes('free_sauce');
+      const fee = count ? (hasFreeDelivery ? 0 : DELIVERY_FEE) : 0;
+      const total = count ? Math.max(0, sub - discount) + fee : 0;
+      const saved = Math.max(0, agg - sub) + discount + (count && hasFreeDelivery ? DELIVERY_FEE : 0);
+      return { count, sub, fee, discount, hasFreeDelivery, hasFreeSauce, saved, total };
     }
 
     function getCartVenueId() {
@@ -5335,7 +6301,8 @@
       const fb = $('floating-cart');
       if ((state.role === 'client' || state.role === 'store' || state.role === 'search') && s.count > 0) {
         fb.classList.add('show');
-        fb.innerHTML = `<span style="display:flex;align-items:center;gap:8px;">${ICONS.bag}<span>Кошик (${s.count})</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;"><span class="mono" style="font-weight:800;">${s.sub} ₴</span><span style="font-size:10px;font-weight:600;opacity:0.88;">+ ${DELIVERY_FEE} ₴ доставка</span></span>`;
+        const delivNote = s.hasFreeDelivery ? '0 ₴ доставка (Бонус)' : `+ ${DELIVERY_FEE} ₴ доставка`;
+        fb.innerHTML = `<span style="display:flex;align-items:center;gap:8px;">${ICONS.bag}<span>Кошик (${s.count})</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;"><span class="mono" style="font-weight:800;">${s.sub} ₴</span><span style="font-size:10px;font-weight:600;opacity:0.88;">${delivNote}</span></span>`;
       } else {
         fb.classList.remove('show');
       }
@@ -5373,6 +6340,27 @@
           note,
         });
       }
+      const perks = Array.isArray(state.cat?.activePerks) ? [...state.cat.activePerks] : [];
+      const hasFreeDelivery = perks.includes('free_delivery');
+      const discount = perks.includes('discount_30') ? Math.min(sub, 30) : 0;
+      const hasFreeSauce = perks.includes('free_sauce');
+      if (hasFreeSauce) {
+        items.push({
+          name: 'Соус у подарунок (Чіл-бали)',
+          qty: 1,
+          unit: 0,
+          line: 0,
+          img: '',
+          art: 'grill',
+          removed: [],
+          extras: [],
+          note: 'Бонус ChillGo',
+        });
+      }
+      const appliedFee = hasFreeDelivery ? 0 : DELIVERY_FEE;
+      const finalTotal = Math.max(0, sub - discount) + appliedFee;
+      const savedTotal = Math.max(0, agg - sub) + discount + (hasFreeDelivery ? DELIVERY_FEE : 0);
+
       const primaryVenue = VENUES.find((v) => v.id === MENU.find((m) => m.id === itemsPayload[0]?.id)?.v) || VENUES[0];
       const id = 'ord_' + Date.now();
       const nowTs = Date.now();
@@ -5389,12 +6377,19 @@
         venueAddr: primaryVenue.addr,
         venueCoords: { lat: primaryVenue.lat, lng: primaryVenue.lng },
         customerCoords: { ...(state.addrCoords || RIVNE_CENTER) },
-        customer, items, sub, fee: DELIVERY_FEE, total: sub + DELIVERY_FEE,
-        saved: Math.max(0, agg - sub),
+        customer, items, sub, discount, fee: appliedFee, total: finalTotal,
+        saved: savedTotal,
+        appliedPerks: perks,
         gameState: createBattleState('bot'),
         routeState: createRouteState('bot'),
         chat: { messages: [], readClientAt: nowTs, readCourierAt: nowTs },
       };
+      // Consume applied perks and award +15 ChillCoins for placing order
+      if (state.cat) {
+        const nextCat = { ...state.cat, activePerks: [] };
+        saveCatState(nextCat);
+        addCatRewards(15, 25);
+      }
       state.orders.unshift(order);
       state.activeOrderId = id;
       saveOrders(state.orders);
@@ -5663,387 +6658,15 @@
     }
 
     function renderGameHub(order, playerRole) {
-      const unlocked = order.status === 'courier_waiting';
-      const view = state.gameView || 'invite'; // 'invite' | 'picker' | 'battle' | 'routes'
-      const b = order.gameState || createBattleState('bot');
-      const r = order.routeState || createRouteState('bot');
-      const oppRole = playerRole === 'client' ? 'courier' : 'client';
-      const myPick = b.picks?.[playerRole] || null;
-      const oppPick = b.picks?.[oppRole] || null;
-      const cCard = b.picks?.client ? getCard(b.picks.client) : null;
-      const kCard = b.picks?.courier ? getCard(b.picks.courier) : null;
-
-      if (order.status === 'new') {
-        return `<section class="card" style="padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-secondary);">${ICONS.lock}<span>Заклад готує. Ігри відкриються, щойно кур'єр прибуде на видачу</span></section>`;
-      }
+      if (!order || playerRole === 'courier') return '';
       if (order.status === 'on_the_way') {
-        return `<section class="card banner-warn" style="padding:14px 16px;display:flex;align-items:center;gap:12px;">${ICONS.shieldAlert}<div><b>Замовлення готове, кур'єр забрав його і вирушив до вас. Ігри вимкнено заради безпеки на дорозі</b></div></section>`;
+        return renderTamagotchiWidget('order', { roadLocked: true });
       }
-      if (order.status === 'delivered') {
-        return `<section class="card banner-ok" style="padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;">${ICONS.check}<span>Замовлення доставлено</span></section>`;
-      }
-
-      if (view === 'invite') {
-        return `
-          <section class="card">
-            <div class="winbar"><span>COURIER_WAITING.EXE</span><span>[OPT-IN]</span></div>
-            <div style="padding:14px 16px;" class="row-between flex-wrap">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span class="stat-icon">${ICONS.gamepad}</span>
-                <b style="font-size:14px;">Кур'єр чекає видачу. Можна зіграти, поки страви готуються</b>
-              </div>
-              <button class="btn btn-primary btn-sm" data-gview="picker" type="button">Спробувати гру</button>
-            </div>
-          </section>
-        `;
-      }
-
-      if (view === 'picker') {
-        return `
-          <section class="card">
-            <div class="winbar"><span>GAME_PICKER.EXE</span><span>[2 GAMES]</span></div>
-            <div style="padding:18px;" class="stack-md">
-              <div class="row-between">
-                <h3 style="margin:0;font-family:var(--font-display);font-size:15.5px;">Обери гру очікування</h3>
-                <button class="btn btn-ghost btn-sm" data-gview="invite" type="button">Сховати</button>
-              </div>
-              <div class="game-picker-grid">
-                <button class="card card-interactive" data-gview="battle" type="button" style="padding:15px;text-align:left;cursor:pointer;font-family:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;">
-                  <div class="row-between" style="width:100%;">
-                    <span class="stat-icon">${ICONS.swords}</span>
-                    <span class="badge">1 на 1</span>
-                  </div>
-                  <div>
-                    <div style="font-weight:800;font-size:14.5px;">Битва змін</div>
-                    <div class="muted" style="font-size:12px;margin-top:2px;">Тактична дуель карт до 3 перемог</div>
-                  </div>
-                </button>
-                <button class="card card-interactive" data-gview="routes" type="button" style="padding:15px;text-align:left;cursor:pointer;font-family:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;">
-                  <div class="row-between" style="width:100%;">
-                    <span class="stat-icon" style="color:var(--accent-2);">${ICONS.map}</span>
-                    <span class="badge badge-success">5×6</span>
-                  </div>
-                  <div>
-                    <div style="font-weight:800;font-size:14.5px;">Дуель маршрутів</div>
-                    <div class="muted" style="font-size:12px;margin-top:2px;">Дістанься замовлення та блокуй шлях</div>
-                  </div>
-                </button>
-              </div>
-            </div>
-          </section>
-        `;
-      }
-
-      const showRules = view === 'battle' ? Boolean(state.showBattleRules) : Boolean(state.showRouteRules);
-
-      return `
-        <section class="card">
-          <div class="winbar"><span>${view === 'battle' ? 'SHIFT_BATTLE.EXE' : 'ROUTE_DUEL.EXE'}</span><span>[ACTIVE]</span></div>
-          <div style="padding:18px;" class="stack-md">
-            <div class="row-between flex-wrap">
-              <button class="btn btn-ghost btn-sm" data-gview="picker" type="button">${ICONS.arrowLeft}<span>До вибору гри</span></button>
-              <b style="font-family:var(--font-display);font-size:14.5px;">${view === 'battle' ? 'Битва змін' : 'Дуель маршрутів'}</b>
-            </div>
-
-            ${view === 'battle' ? (() => {
-              const focusId = state.sbFocus || myPick || (b.revealed && b.lastRound ? b.lastRound.clientCardId : null);
-              return `
-              <div class="stack-md">
-                <div class="row-between flex-wrap">
-                  <div style="display:flex;gap:6px;" class="mono">
-                    <span class="badge">Ви: ${b.scores.client}/${SB_TARGET}</span>
-                    <span class="badge">Кур’єр: ${b.scores.courier}/${SB_TARGET}</span>
-                    <span class="badge">Раунд ${b.round}</span>
-                  </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                    <button class="btn btn-sm ${showRules ? 'btn-primary' : 'btn-ghost'}" data-toggle-rules="battle" type="button">${ICONS.help}<span>Правила</span></button>
-                    <button class="btn btn-sm ${b.mode === 'bot' ? 'btn-primary' : 'btn-ghost'}" data-sbmode="bot" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.bot}<span>Бот-кур’єр</span></button>
-                    <button class="btn btn-sm ${b.mode === 'pvp' ? 'btn-primary' : 'btn-ghost'}" data-sbmode="pvp" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.users}<span>1 на 1 (Демо)</span></button>
-                  </div>
-                </div>
-
-                ${showRules ? `
-                  <div class="stack-sm" style="padding:12px;border-radius:var(--r-btn);border:var(--border-w) solid var(--border-color);background:var(--bg-surface-strong);">
-                    <ul class="rules-list" style="border:none;padding:0 0 0 18px;background:transparent;">
-                      <li><b>Цикл 5 елементів:</b> кожна карта б’є 2 наступні за годинниковою стрілкою і програє 2 іншим.</li>
-                      <li><b>Одночасний хід:</b> обидва гравці обирають карту всліпу, потім карти роздаються з колоди і відкриваються.</li>
-                      <li><b>Перемога:</b> перший, хто виграє 3 раунди, отримує бонус (безкоштовний соус або -10 грн).</li>
-                    </ul>
-                    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                      ${renderPentagonSvg(focusId, 'rules')}
-                      <div class="sb-pentagon-legend">
-                        <span><span class="sb-dot-win"></span>Перемагає</span>
-                        <span><span class="sb-dot-lose"></span>Програє</span>
-                      </div>
-                    </div>
-                  </div>
-                ` : ''}
-
-                <div class="sb-top-row">
-                  <div class="sb-arena-wrap" style="flex:1;">
-                    <div class="sb-deck-row" aria-hidden="true">
-                      <div class="sb-deck-stack">
-                        <div class="sb-deck-layer"></div>
-                        <div class="sb-deck-layer"></div>
-                        <div class="sb-deck-layer">${ICONS.layers}</div>
-                      </div>
-                      <span>Колода (5 карт)</span>
-                    </div>
-                    <div class="sb-arena">
-                      ${renderFlipCard(
-                        cCard,
-                        b.revealed && Boolean(cCard),
-                        'Клієнт',
-                        b.revealed && b.lastRound ? (b.lastRound.winner === 'client' ? 'win' : b.lastRound.winner === 'courier' ? 'lose' : 'draw') : null,
-                        'left'
-                      )}
-                      ${renderFlipCard(
-                        kCard,
-                        b.revealed && Boolean(kCard),
-                        'Кур’єр',
-                        b.revealed && b.lastRound ? (b.lastRound.winner === 'courier' ? 'win' : b.lastRound.winner === 'client' ? 'lose' : 'draw') : null,
-                        'right'
-                      )}
-                    </div>
-                  </div>
-                  <div class="sb-pentagon-card">
-                    ${renderPentagonSvg(focusId, 'main')}
-                    <div class="sb-pentagon-legend">
-                      <span><span class="sb-dot-win"></span>Б’є (2)</span>
-                      <span><span class="sb-dot-lose"></span>Програє (2)</span>
-                    </div>
-                  </div>
-                </div>
-
-                ${b.revealed && b.lastRound ? `
-                  <div class="banner" style="flex-direction:column;gap:8px;border-color:${b.lastRound.winner === 'courier' ? 'var(--accent-2)' : 'var(--accent)'};background:${b.lastRound.winner === 'draw' ? 'var(--bg-surface-strong)' : 'var(--accent-soft)'};">
-                    <div class="row-between flex-wrap" style="width:100%;">
-                      <div>
-                        <b>${b.lastRound.winner === 'client' ? 'Раунд за клієнтом' : b.lastRound.winner === 'courier' ? 'Раунд за кур’єром' : 'Нічия у раунді'}</b>
-                        <div class="muted" style="font-size:12.5px;font-weight:600;color:var(--text-primary);">${b.lastRound.reason}</div>
-                      </div>
-                      ${!b.matchWinner && unlocked ? `<button class="btn btn-primary btn-sm" data-sbnext="${order.id}" type="button">Наступний раунд</button>` : ''}
-                    </div>
-                    ${b.matchWinner ? `
-                      <div class="row-between flex-wrap" style="width:100%;padding-top:8px;border-top:var(--border-w) solid var(--border-color);">
-                        <span style="display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;">
-                          ${ICONS.award}
-                          <span>${b.matchWinner === 'client' ? 'Перемога! ' : 'Переміг кур’єр. '}Бонус: безкоштовний соус або -10 грн</span>
-                        </span>
-                        <button class="btn btn-ghost btn-sm" data-sbreset="${order.id}" type="button">${ICONS.refresh}<span>Нова гра</span></button>
-                      </div>
-                    ` : ''}
-                  </div>
-                ` : ''}
-
-                ${!b.matchWinner ? `
-                  <div class="stack-sm">
-                    <div class="row-between" style="font-size:12px;color:var(--text-secondary);">
-                      <span>${myPick && !b.revealed ? (oppPick ? 'Розкриваємо карти...' : 'Очікуємо хід суперника у порталі «' + (oppRole === 'courier' ? 'Кур’єр' : 'Клієнт') + '».') : 'Наведіть на карту для підказки або оберіть всліпу:'}</span>
-                      ${unlocked && b.round > 1 ? `<button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11px;" data-sbreset="${order.id}" type="button">${ICONS.refresh}<span>Скинути</span></button>` : ''}
-                    </div>
-                    <div class="sb-hand ${(!unlocked || b.revealed) ? 'locked' : ''}">
-                      ${BATTLE_CARDS.map((card) => {
-                        const sel = myPick === card.id;
-                        return `
-                          <button class="sb-pick-btn ${sel ? 'selected' : ''}" data-sbpick="${card.id}" data-sbhover="${card.id}" data-oid="${order.id}" data-role="${playerRole}" ${(!unlocked || myPick || b.revealed) ? 'disabled' : ''} type="button">
-                            <div class="sb-art-sm">${battleCardSvg(card.id)}</div>
-                            <b style="font-size:12.5px;line-height:1.15;">${card.name}</b>
-                            <span style="font-size:10px;color:var(--text-secondary);line-height:1.2;">${card.ability}</span>
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
-                  </div>
-                ` : ''}
-              </div>`;
-            })() : `
-              <div class="stack-md">
-                <div class="row-between flex-wrap">
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;" class="mono">
-                    <span class="badge">Клієнт: ${r.blocksLeft.client} бл.</span>
-                    <span class="badge">Кур’єр: ${r.blocksLeft.courier} бл.</span>
-                    <span class="badge">${r.winner ? 'Фінал' : (r.turn === playerRole ? 'Ваш хід' : 'Хід суперника')}</span>
-                  </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                    <button class="btn btn-sm ${showRules ? 'btn-primary' : 'btn-ghost'}" data-toggle-rules="routes" type="button">${ICONS.help}<span>Правила</span></button>
-                    <button class="btn btn-sm ${r.mode === 'bot' ? 'btn-primary' : 'btn-ghost'}" data-rdmode="bot" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.bot}<span>Бот-кур’єр</span></button>
-                    <button class="btn btn-sm ${r.mode === 'pvp' ? 'btn-primary' : 'btn-ghost'}" data-rdmode="pvp" data-oid="${order.id}" ${!unlocked ? 'disabled' : ''} type="button">${ICONS.users}<span>1 на 1 (Демо)</span></button>
-                  </div>
-                </div>
-
-                ${showRules ? `
-                  <ul class="rules-list">
-                    <li><b>Мета:</b> першим дістатися гарячого замовлення в центрі поля 5×6.</li>
-                    <li><b>Дія на хід:</b> оберіть «Рух» (1 клітинка по вертикалі/горизонталі) або «Перешкода» (до 3 блоків на гравця).</li>
-                    <li><b>Чесний маршрут:</b> перешкода не може повністю перекрити шлях до замовлення (перевіряється алгоритмом BFS).</li>
-                  </ul>
-                ` : ''}
-
-                <div class="row-between flex-wrap" style="gap:8px;">
-                  <div style="display:flex;gap:6px;">
-                    <button class="btn btn-sm ${(r.action || 'move') === 'move' ? 'btn-primary' : 'btn-ghost'}" data-rdact="move" data-oid="${order.id}" ${(!unlocked || r.winner) ? 'disabled' : ''} type="button">${ICONS.nav}<span>Рух</span></button>
-                    <button class="btn btn-sm ${r.action === 'block' ? 'btn-primary' : 'btn-ghost'}" data-rdact="block" data-oid="${order.id}" ${(!unlocked || r.winner || (r.blocksLeft?.[playerRole] || 0) <= 0) ? 'disabled' : ''} type="button">${ICONS.octagonAlert}<span>Перешкода (${r.blocksLeft?.[playerRole] || 0})</span></button>
-                  </div>
-                  <button class="btn btn-ghost btn-sm" data-rdreset="${order.id}" type="button">${ICONS.refresh}<span>Нова партія</span></button>
-                </div>
-
-                ${r.notice ? `<div class="muted" style="font-size:12px;text-align:center;font-weight:600;color:${r.winner ? 'var(--success)' : 'var(--text-secondary)'};">${r.notice}</div>` : ''}
-
-                ${renderRouteBoard(order, playerRole, unlocked)}
-
-                <div class="rd-legend">
-                  <span class="rd-legend-item">${rdSvg('client')}<span>Клієнт</span></span>
-                  <span class="rd-legend-item">${rdSvg('courier')}<span>Кур’єр</span></span>
-                  <span class="rd-legend-item">${rdSvg('target')}<span>Замовлення</span></span>
-                  <span class="rd-legend-item">${rdSvg('block')}<span>Перешкода</span></span>
-                </div>
-              </div>
-            `}
-          </div>
-        </section>
-      `;
+      return renderTamagotchiWidget('order');
     }
 
     function bindGameHub() {
-      app.querySelectorAll('[data-gview]').forEach((b) => {
-        b.onclick = () => { state.gameView = b.dataset.gview; render(); };
-      });
-      app.querySelectorAll('[data-toggle-rules]').forEach((b) => {
-        b.onclick = () => {
-          if (b.dataset.toggleRules === 'battle') state.showBattleRules = !state.showBattleRules;
-          else state.showRouteRules = !state.showRouteRules;
-          render();
-        };
-      });
-      app.querySelectorAll('[data-sbmode]').forEach((b) => {
-        b.onclick = () => updateOrder(b.dataset.oid, { gameState: createBattleState(b.dataset.sbmode) });
-      });
-      app.querySelectorAll('[data-sbreset]').forEach((b) => {
-        b.onclick = () => {
-          const o = state.orders.find((x) => x.id === b.dataset.sbreset);
-          if (!o) return;
-          updateOrder(o.id, { gameState: createBattleState(o.gameState?.mode || 'bot') });
-        };
-      });
-      app.querySelectorAll('[data-sbnext]').forEach((b) => {
-        b.onclick = () => {
-          const o = state.orders.find((x) => x.id === b.dataset.sbnext);
-          if (!o || o.gameState?.matchWinner) return;
-          const prev = o.gameState || createBattleState('bot');
-          updateOrder(o.id, { gameState: { ...prev, round: prev.round + 1, picks: { client: null, courier: null }, revealed: false } });
-        };
-      });
-      const refreshPentagons = (focusId) => {
-        state.sbFocus = focusId || null;
-        const mainWrap = app.querySelector('.sb-pentagon-card');
-        if (mainWrap) {
-          const oldSvg = mainWrap.querySelector('.sb-pentagon-svg');
-          if (oldSvg) {
-            const tmp = document.createElement('div');
-            tmp.innerHTML = renderPentagonSvg(state.sbFocus, 'main');
-            const nextSvg = tmp.firstElementChild;
-            if (nextSvg) oldSvg.replaceWith(nextSvg);
-          }
-        }
-        const rulesSvg = app.querySelectorAll('.sb-pentagon-svg')[1];
-        if (rulesSvg) {
-          const tmp = document.createElement('div');
-          tmp.innerHTML = renderPentagonSvg(state.sbFocus, 'rules');
-          const nextSvg = tmp.firstElementChild;
-          if (nextSvg) rulesSvg.replaceWith(nextSvg);
-        }
-        bindPentagonNodes();
-      };
-      const bindPentagonNodes = () => {
-        app.querySelectorAll('[data-sbnode]').forEach((g) => {
-          g.onclick = () => refreshPentagons(state.sbFocus === g.dataset.sbnode ? null : g.dataset.sbnode);
-        });
-      };
-      bindPentagonNodes();
-      app.querySelectorAll('[data-sbhover]').forEach((b) => {
-        b.addEventListener('pointerenter', () => refreshPentagons(b.dataset.sbhover));
-        b.addEventListener('focus', () => refreshPentagons(b.dataset.sbhover));
-      });
-      const sbHand = app.querySelector('.sb-hand');
-      if (sbHand) {
-        sbHand.addEventListener('pointerleave', () => refreshPentagons(null));
-      }
-
-      app.querySelectorAll('[data-sbpick]').forEach((b) => {
-        b.onclick = () => {
-          const o = state.orders.find((x) => x.id === b.dataset.oid);
-          const role = b.dataset.role;
-          if (!o || o.status !== 'courier_waiting') return;
-          const prev = o.gameState || createBattleState('bot');
-          if (prev.revealed || prev.matchWinner || prev.picks?.[role]) return;
-          state.sbFocus = b.dataset.sbpick;
-          const nextPicks = { ...(prev.picks || { client: null, courier: null }), [role]: b.dataset.sbpick };
-          if (prev.mode === 'bot' && role === 'client') nextPicks.courier = pickBotCard();
-          if (nextPicks.client && nextPicks.courier) {
-            const res = resolveRound(nextPicks.client, nextPicks.courier, prev.round);
-            const scores = { ...prev.scores };
-            if (res.winner === 'client') scores.client += 1;
-            else if (res.winner === 'courier') scores.courier += 1;
-            const matchWinner = scores.client >= SB_TARGET ? 'client' : scores.courier >= SB_TARGET ? 'courier' : null;
-            updateOrder(o.id, { gameState: { ...prev, picks: nextPicks, revealed: true, lastRound: res, scores, matchWinner, history: [res, ...(prev.history || [])].slice(0, 6) } });
-          } else {
-            updateOrder(o.id, { gameState: { ...prev, picks: nextPicks, revealed: false } });
-          }
-        };
-      });
-
-      // Route Duel bindings
-      app.querySelectorAll('[data-rdmode]').forEach((b) => {
-        b.onclick = () => updateOrder(b.dataset.oid, { routeState: createRouteState(b.dataset.rdmode) });
-      });
-      app.querySelectorAll('[data-rdreset]').forEach((b) => {
-        b.onclick = () => {
-          const o = state.orders.find((x) => x.id === b.dataset.rdreset);
-          if (!o) return;
-          updateOrder(o.id, { routeState: createRouteState(o.routeState?.mode || 'bot') });
-        };
-      });
-      app.querySelectorAll('[data-rdact]').forEach((b) => {
-        b.onclick = () => {
-          const o = state.orders.find((x) => x.id === b.dataset.oid);
-          if (!o || o.status !== 'courier_waiting') return;
-          const prev = o.routeState || createRouteState('bot');
-          updateOrder(o.id, { routeState: { ...prev, action: b.dataset.rdact, notice: '' } });
-        };
-      });
-      app.querySelectorAll('[data-rdcell]').forEach((b) => {
-        b.onclick = () => {
-          const o = state.orders.find((x) => x.id === b.dataset.oid);
-          const role = b.dataset.role;
-          if (!o || o.status !== 'courier_waiting') return;
-          const prev = o.routeState || createRouteState('bot');
-          if (prev.winner || prev.turn !== role) return;
-          const [x, y] = b.dataset.rdcell.split(',').map(Number);
-          let nextState = null;
-          if ((prev.action || 'move') === 'move') {
-            nextState = rdApplyMove(prev, role, x, y);
-            if (!nextState) return;
-          } else {
-            const br = rdApplyBlock(prev, role, x, y);
-            if (br.error) {
-              updateOrder(o.id, { routeState: { ...prev, notice: br.error } });
-              return;
-            }
-            nextState = { ...br.state, action: 'move' };
-          }
-          updateOrder(o.id, { routeState: nextState });
-          if (nextState.mode === 'bot' && !nextState.winner && nextState.turn === 'courier') {
-            setTimeout(() => {
-              const latest = state.orders.find((x) => x.id === o.id);
-              if (!latest || latest.status !== 'courier_waiting') return;
-              const lr = latest.routeState;
-              if (!lr || lr.winner || lr.turn !== 'courier') return;
-              updateOrder(o.id, { routeState: rdBotStep(lr) });
-            }, 260);
-          }
-        };
-      });
+      bindTamagotchi(app);
     }
 
     function renderVenueCard(v) {
@@ -6255,7 +6878,7 @@
                 ? `<button class="btn btn-primary btn-sm" id="btn-open-active" type="button">${ICONS.clock}<span>Активне замовлення №${activeOrder.num}</span></button>`
                 : `<span></span>`
               }
-              <button class="btn btn-ghost btn-sm" id="btn-try-game" type="button">${ICONS.gamepad}<span>Спробувати ігри очікування</span></button>
+              <button class="btn btn-ghost btn-sm" id="btn-try-game" type="button">${ICONS.gamepad}<span>Пограти з Чіл-Котом</span></button>
             </div>
           `}
         </div>
@@ -6304,14 +6927,13 @@
       if (openAct && activeOrder) {
         openAct.onclick = () => { state.activeOrderId = activeOrder.id; navigate('#/order'); };
       }
-      const tryGame = $('btn-try-game');
-      if (tryGame) {
-        tryGame.onclick = () => createOrder(
-          { name: 'Тестовий клієнт', phone: '+380991234567', address: state.addr, comment: '' },
-          [{ id: 'ps-1', qty: 1 }],
-          'courier_waiting'
-        );
+      const homeMascot = $('home-mascot-widget');
+      if (homeMascot) {
+        homeMascot.onclick = openTamagotchiModal;
+        homeMascot.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTamagotchiModal(); } };
       }
+      const tryGame = $('btn-try-game');
+      if (tryGame) tryGame.onclick = openTamagotchiModal;
       bindHomeResults();
     }
 
@@ -6408,6 +7030,7 @@
 
     function renderProfilePage() {
       const acc = state.accounts?.client;
+      const c = state.cat || loadCatState();
       const savedSum = state.orders.reduce((a, o) => a + (Number(o.saved) || 0), 0);
       const themes = [
         { id: 'light', label: 'Світла', bg: 'linear-gradient(135deg,#ffffff 50%,#0d9488 50%)' },
@@ -6415,6 +7038,7 @@
         { id: '1998', label: '1998', bg: 'linear-gradient(135deg,#f4efe2 50%,#0050b3 50%)' },
         { id: '2099', label: '2099', bg: 'linear-gradient(135deg,#09090b 50%,#b8ff00 50%)' },
       ];
+      const baseShareUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(c.refCode)}`;
       app.innerHTML = `
         <div class="stack-md">
           <h1 style="margin:0;font-family:var(--font-display);font-size:21px;font-weight:800;">Профіль</h1>
@@ -6424,17 +7048,94 @@
             <div style="min-width:0;flex:1;">
               <div style="font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${acc ? escHtml(acc.name) : 'Гість'}</div>
               <div class="muted mono" style="font-size:12px;">${acc?.phone ? escHtml(formatUaPhoneInput(acc.phone)) : 'Увійдіть для швидких замовлень'}</div>
-              <div style="margin-top:5px;">
+              <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;">
                 <span class="badge ${acc?.verified ? 'badge-success' : ''}">${acc?.verified ? 'Верифіковано' : 'Гість'}</span>
+                <span class="badge badge-accent mono">${ICONS.coins}<span>${c.coins} Чіл-балів</span></span>
               </div>
             </div>
             ${!acc ? `<button class="btn btn-primary btn-sm" id="btn-prof-login" type="button">Увійти</button>` : ''}
           </section>
 
-          <div class="ops-kpi-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="ops-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
             <div class="ops-kpi"><span class="ops-kpi-label">Замовлень</span><span class="ops-kpi-val">${state.orders.length}</span></div>
             <div class="ops-kpi"><span class="ops-kpi-label">Економія</span><span class="ops-kpi-val" style="color:var(--success);">${savedSum} ₴</span></div>
+            <div class="ops-kpi"><span class="ops-kpi-label">Чіл-бали</span><span class="ops-kpi-val" style="color:var(--accent);">${c.coins}</span></div>
           </div>
+
+          ${renderTamagotchiWidget('profile')}
+
+          <section class="card" style="padding:14px;" id="prof-referral-card">
+            <div class="row-between flex-wrap" style="margin-bottom:8px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="stat-icon" style="width:32px;height:32px;">${ICONS.gift}</span>
+                <div>
+                  <div style="font-weight:800;font-size:14.5px;">Реферальна програма</div>
+                  <div class="muted" style="font-size:11.5px;">Друг отримує +25 балів, ви +50 балів за замовлення</div>
+                </div>
+              </div>
+              <span class="badge badge-success mono">Запрошено: ${c.invitedCount || 0}</span>
+            </div>
+            <div class="ref-code-box">
+              <div style="min-width:0;">
+                <div class="muted" style="font-size:10.5px;font-weight:700;text-transform:uppercase;">Ваш реферальний код</div>
+                <div class="mono" style="font-size:16px;font-weight:800;letter-spacing:0.06em;">${escHtml(c.refCode)}</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-copy-ref" type="button">${ICONS.copy}<span>Копіювати посилання</span></button>
+            </div>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="muted" style="font-size:11.5px;">Посилання з параметром <span class="mono">?ref=${escHtml(c.refCode)}</span></span>
+              <button class="btn btn-ghost btn-sm" id="btn-demo-ref" type="button" style="font-size:11.5px;">Демо: друг зробив замовлення (+50 балів)</button>
+            </div>
+          </section>
+
+          <section class="card" style="padding:14px;" id="prof-bonus-store">
+            <div class="row-between flex-wrap" style="margin-bottom:10px;">
+              <div>
+                <div style="font-weight:800;font-size:15px;">Магазин бонусів</div>
+                <div class="muted" style="font-size:11.5px;">Обмінюйте Чіл-бали на знижки у наступному кошику та скіни</div>
+              </div>
+              <span class="badge badge-accent mono">${ICONS.coins}<span>${c.coins} балів</span></span>
+            </div>
+
+            <div class="field-label" style="margin-bottom:6px;">Перки на наступне замовлення</div>
+            <div class="store-grid" style="margin-bottom:14px;">
+              ${BONUS_PERKS.map((pk) => {
+                const isActive = (c.activePerks || []).includes(pk.id);
+                const canAfford = c.coins >= pk.cost;
+                return `
+                  <div class="store-perk-card">
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-weight:800;font-size:13px;">${escHtml(pk.name)}</div>
+                      <div class="muted" style="font-size:11.5px;">${escHtml(pk.desc)}</div>
+                    </div>
+                    ${isActive
+                      ? `<span class="badge badge-success">Активовано</span>`
+                      : `<button class="btn btn-sm ${canAfford ? 'btn-primary' : 'btn-ghost'}" data-buy-perk="${pk.id}" type="button" ${canAfford ? '' : 'disabled'}>${pk.cost} балів</button>`}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="field-label" style="margin-bottom:6px;">Скіни Чіл-Кота (відображаються у всьому додатку)</div>
+            <div class="skin-grid">
+              ${CAT_SKINS.map((sk) => {
+                const owned = (c.ownedSkins || ['none']).includes(sk.id);
+                const equipped = (c.activeSkin || 'none') === sk.id;
+                const canAfford = c.coins >= sk.cost;
+                return `
+                  <div class="skin-card ${equipped ? 'equipped' : ''}">
+                    ${renderCatMascotSvg(sk.id, 'happy', 64)}
+                    <div style="font-weight:800;font-size:12.5px;line-height:1.2;">${escHtml(sk.name)}</div>
+                    ${equipped
+                      ? `<span class="badge badge-success">Одягнено</span>`
+                      : owned
+                        ? `<button class="btn btn-ghost btn-sm" data-equip-skin="${sk.id}" type="button" style="width:100%;justify-content:center;">Одягнути</button>`
+                        : `<button class="btn btn-sm ${canAfford ? 'btn-primary' : 'btn-ghost'}" data-buy-skin="${sk.id}" type="button" style="width:100%;justify-content:center;" ${canAfford ? '' : 'disabled'}>Купити (${sk.cost})</button>`}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
 
           <section class="card" style="padding:14px;">
             <div class="field-label" style="margin-bottom:8px;">Тема оформлення</div>
@@ -6485,6 +7186,73 @@
           </section>
         </div>
       `;
+
+      bindTamagotchi(app);
+
+      const copyRefBtn = $('btn-copy-ref');
+      if (copyRefBtn) copyRefBtn.onclick = () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(baseShareUrl)
+            .then(() => showToast('Реферальне посилання скопійовано'))
+            .catch(() => showToast(`Код: ${c.refCode}`));
+        } else {
+          showToast(`Посилання: ?ref=${c.refCode}`);
+        }
+      };
+
+      const demoRefBtn = $('btn-demo-ref');
+      if (demoRefBtn) demoRefBtn.onclick = () => {
+        const cur = { ...(state.cat || loadCatState()) };
+        cur.invitedCount = (Number(cur.invitedCount) || 0) + 1;
+        saveCatState(cur);
+        addCatRewards(50, 35);
+        playCatSound('catch');
+        showToast('Друг зробив замовлення! Нараховано +50 Чіл-балів');
+        render();
+      };
+
+      app.querySelectorAll('[data-buy-perk]').forEach((b) => {
+        b.onclick = () => {
+          const pk = BONUS_PERKS.find((x) => x.id === b.dataset.buyPerk);
+          const cur = { ...(state.cat || loadCatState()) };
+          if (!pk || cur.coins < pk.cost) return;
+          if ((cur.activePerks || []).includes(pk.id)) return;
+          cur.coins -= pk.cost;
+          cur.activePerks = [...(cur.activePerks || []), pk.id];
+          saveCatState(cur);
+          playCatSound('pop');
+          showToast(`Активовано бонус: ${pk.name} (діє у наступному кошику)`);
+          render();
+        };
+      });
+
+      app.querySelectorAll('[data-buy-skin]').forEach((b) => {
+        b.onclick = () => {
+          const sk = CAT_SKINS.find((x) => x.id === b.dataset.buySkin);
+          const cur = { ...(state.cat || loadCatState()) };
+          if (!sk || cur.coins < sk.cost) return;
+          cur.coins -= sk.cost;
+          cur.ownedSkins = Array.from(new Set([...(cur.ownedSkins || ['none']), sk.id]));
+          cur.activeSkin = sk.id;
+          saveCatState(cur);
+          playCatSound('catch');
+          showToast(`Скін «${sk.name}» придбано та одягнено`);
+          render();
+        };
+      });
+
+      app.querySelectorAll('[data-equip-skin]').forEach((b) => {
+        b.onclick = () => {
+          const sk = CAT_SKINS.find((x) => x.id === b.dataset.equipSkin);
+          const cur = { ...(state.cat || loadCatState()) };
+          if (!sk || !(cur.ownedSkins || ['none']).includes(sk.id)) return;
+          cur.activeSkin = sk.id;
+          saveCatState(cur);
+          playCatSound('pop');
+          showToast(`Скін «${sk.name}» одягнено`);
+          render();
+        };
+      });
 
       const loginBtn = $('btn-prof-login');
       if (loginBtn) loginBtn.onclick = () => openClientAuthModal();
@@ -6764,13 +7532,14 @@
               <p class="muted">Оберіть улюблену страву, щоб відстежувати кур’єра на живій мапі Рівного.</p>
               <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
                 <a class="btn btn-primary btn-sm" href="#/">До закладів</a>
-                <button class="btn btn-ghost btn-sm" id="btn-ord-demo-game" type="button">${ICONS.gamepad}<span>Спробувати гру</span></button>
+                <button class="btn btn-ghost btn-sm" id="btn-ord-demo-game" type="button">${ICONS.gamepad}<span>Відкрити Чіл-Кота</span></button>
               </div>
             </section>
           </div>
         `;
         const dg = $('btn-ord-demo-game');
-        if (dg) dg.onclick = () => createOrder(
+        if (dg) dg.onclick = openTamagotchiModal;
+        const _unusedDemo = () => createOrder(
           { name: 'Тестовий клієнт', phone: '+380671234567', address: state.addr, comment: '' },
           [{ id: 'ps-1', qty: 1 }],
           'courier_waiting'
@@ -6829,9 +7598,9 @@
               <div class="game-invite-bar">
                 <div style="min-width:0;flex:1;">
                   <div style="font-weight:800;font-size:13.5px;">Кур’єр чекає у закладі</div>
-                  <div class="muted" style="font-size:12px;">Зіграйте в міні-гру, поки страви готуються.</div>
+                  <div class="muted" style="font-size:12px;">Пограйте з Чіл-Котом і заробіть Чіл-бали, поки страви готуються.</div>
                 </div>
-                <button class="btn btn-primary btn-sm" id="btn-scroll-games" type="button">${ICONS.gamepad}<span>Спробувати гру</span></button>
+                <button class="btn btn-primary btn-sm" id="btn-scroll-games" type="button">${ICONS.gamepad}<span>Відкрити Чіл-Кота</span></button>
               </div>
             ` : ''}
             ${o.status === 'delivered' ? `
@@ -6863,7 +7632,8 @@
                     <b class="mono">${it.line} ₴</b>
                   </div>
                 `).join('')}
-                <div class="row-between" style="border-top:var(--border-w) solid var(--border-color);padding-top:6px;font-size:12.5px;"><span>Доставка (100% кур’єру)</span><span class="mono">${o.fee} ₴</span></div>
+                <div class="row-between" style="border-top:var(--border-w) solid var(--border-color);padding-top:6px;font-size:12.5px;"><span>Доставка (100% кур’єру)</span><span class="mono">${o.fee === 0 ? '0 ₴ (Бонус)' : `${o.fee} ₴`}</span></div>
+                ${o.discount > 0 ? `<div class="row-between" style="font-size:12.5px;color:var(--success);"><span>Бонус-знижка (Чіл-бали)</span><span class="mono">-${o.discount} ₴</span></div>` : ''}
                 <div class="row-between" style="font-size:12.5px;"><span>Оплата</span><b>${o.paymentMethod === 'cash' ? 'Готівка при отриманні' : 'Онлайн / при отриманні'}</b></div>
                 <div class="row-between" style="font-weight:800;font-size:14.5px;"><span>Разом</span><span class="mono">${o.total} ₴</span></div>
                 ${o.saved > 0 ? `<div><span class="savings-pill">${ICONS.percent}<span>Ви економите ${o.saved} ₴</span></span></div>` : ''}
@@ -7732,6 +8502,39 @@
               </div>
             </div>
           </section>
+
+          ${(() => {
+            const aiCfg = loadAiCfg();
+            return `
+              <section class="card" style="padding:16px;" id="admin-ai-config">
+                <div class="row-between flex-wrap" style="margin-bottom:10px;">
+                  <div>
+                    <div style="font-weight:800;font-size:15px;">Налаштування AI-бота (DeepSeek / OpenRouter)</div>
+                    <div class="muted" style="font-size:11.5px;">Ключ зберігається тільки у вашому локальному браузері (localStorage) і не потрапляє в репозиторій.</div>
+                  </div>
+                  <span class="badge ${aiCfg.apiKey ? 'badge-success' : ''}">${aiCfg.apiKey ? 'Активний: DeepSeek' : 'Локальний ChillBot'}</span>
+                </div>
+                <form id="f-admin-ai-cfg" class="stack-sm" novalidate>
+                  <div>
+                    <label class="field-label" for="adm-ai-key">API-ключ (OpenRouter / DeepSeek)</label>
+                    <input class="input mono" id="adm-ai-key" type="password" value="${escHtml(aiCfg.apiKey)}" placeholder="sk-or-v1-..." autocomplete="off" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="adm-ai-endpoint">Endpoint URL</label>
+                    <input class="input mono" id="adm-ai-endpoint" type="url" value="${escHtml(aiCfg.endpoint)}" placeholder="https://openrouter.ai/api/v1/chat/completions" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="adm-ai-model">Модель</label>
+                    <input class="input mono" id="adm-ai-model" type="text" value="${escHtml(aiCfg.model)}" placeholder="deepseek/deepseek-chat" />
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" type="submit">Зберегти налаштування</button>
+                    <button class="btn btn-ghost btn-sm" id="btn-adm-ai-clear" type="button">Очистити ключ</button>
+                  </div>
+                </form>
+              </section>
+            `;
+          })()}
         ` : ''}
 
         ${state.adminTab === 'support' ? `
@@ -7803,6 +8606,23 @@
       $('a-back').onclick = () => navigate('#/');
       app.querySelectorAll('[data-atab]').forEach((b) => b.onclick = () => { state.adminTab = b.dataset.atab; render(); });
       app.querySelectorAll('[data-sflt]').forEach((b) => b.onclick = () => { state.adminSupFilter = b.dataset.sflt; render(); });
+      const aiCfgForm = $('f-admin-ai-cfg');
+      if (aiCfgForm) aiCfgForm.onsubmit = (e) => {
+        e.preventDefault();
+        const saved = saveAiCfg({
+          apiKey: $('adm-ai-key').value,
+          endpoint: $('adm-ai-endpoint').value,
+          model: $('adm-ai-model').value,
+        });
+        showToast(saved.apiKey ? 'AI-бота DeepSeek активовано локально' : 'Налаштування збережено (локальний ChillBot)');
+        render();
+      };
+      const aiClearBtn = $('btn-adm-ai-clear');
+      if (aiClearBtn) aiClearBtn.onclick = () => {
+        saveAiCfg({ apiKey: '', endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: 'deepseek/deepseek-chat' });
+        showToast('API-ключ очищено (працює локальний ChillBot)');
+        render();
+      };
       app.querySelectorAll('[data-approve]').forEach((b) => {
         b.onclick = () => {
           const rk = b.dataset.approve;
@@ -8057,7 +8877,9 @@
           </div>
           <div class="card" style="padding:12px;font-size:13px;">
             <div class="row-between"><span>Страви</span><span class="mono">${s.sub} ₴</span></div>
-            <div class="row-between" style="margin-top:4px;"><span>Доставка (100% кур’єру)</span><span class="mono">${DELIVERY_FEE} ₴</span></div>
+            <div class="row-between" style="margin-top:4px;"><span>Доставка (100% кур’єру)</span><span class="mono" style="${s.hasFreeDelivery ? 'color:var(--success);font-weight:800;' : ''}">${s.hasFreeDelivery ? '0 ₴ (Бонус)' : `${DELIVERY_FEE} ₴`}</span></div>
+            ${s.discount > 0 ? `<div class="row-between" style="margin-top:4px;color:var(--success);"><span>Бонус-знижка (Чіл-бали)</span><span class="mono">-${s.discount} ₴</span></div>` : ''}
+            ${s.hasFreeSauce ? `<div class="row-between" style="margin-top:4px;color:var(--success);"><span>Соус у подарунок (Чіл-бали)</span><span class="mono">0 ₴</span></div>` : ''}
             <div class="row-between" style="margin-top:8px;padding-top:8px;border-top:var(--border-w) solid var(--border-color);font-weight:800;font-size:15px;"><span>До сплати</span><span class="mono">${s.total} ₴</span></div>
             ${s.saved > 0 ? `<div style="margin-top:8px;"><span class="savings-pill">${ICONS.percent}<span>Ви економите ${s.saved} ₴</span></span></div>` : ''}
           </div>
@@ -8698,6 +9520,13 @@
     $('prestart-overlay').onclick = (e) => { if (e.target === $('prestart-overlay')) $('prestart-overlay').classList.remove('open'); };
     $('close-cdel-x').onclick = () => $('c-deliveries-overlay').classList.remove('open');
     $('c-deliveries-overlay').onclick = (e) => { if (e.target === $('c-deliveries-overlay')) $('c-deliveries-overlay').classList.remove('open'); };
+    const closeTamaModal = () => {
+      stopCatchGame();
+      $('tamagotchi-overlay')?.classList.remove('open');
+    };
+    if ($('btn-close-tama')) $('btn-close-tama').onclick = closeTamaModal;
+    if ($('close-tama-x')) $('close-tama-x').onclick = closeTamaModal;
+    if ($('tamagotchi-overlay')) $('tamagotchi-overlay').onclick = (e) => { if (e.target === $('tamagotchi-overlay')) closeTamaModal(); };
     $('btn-cart').onclick = openCart;
     $('floating-cart').onclick = openCart;
     $('btn-close-cart').onclick = () => $('cart-overlay').classList.remove('open');
