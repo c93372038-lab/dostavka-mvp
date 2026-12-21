@@ -1490,11 +1490,13 @@
     .leaflet-container { z-index: 10 !important; }
     .leaflet-pane { z-index: 10; }
     .leaflet-top, .leaflet-bottom { z-index: 15; }
+    html[data-theme="dark"] .leaflet-tile-pane,
+    html[data-theme="2099"] .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+    }
     html[data-theme="1998"] .leaflet-tile-pane {
       filter: contrast(1.12) saturate(0.72) sepia(0.18);
     }
-    html[data-theme="dark"] .leaflet-tile-pane,
-    html[data-theme="2099"] .leaflet-tile-pane,
     html[data-theme="light"] .leaflet-tile-pane {
       filter: none;
     }
@@ -2981,13 +2983,123 @@
     }
     .cfs-drawer-item:hover { border-color: var(--accent); color: var(--accent); }
 
+    /* === 60fps GPU Tactile Press, Ripple, Scroll-Reveal, Fly-to-Cart & Sheet Springs === */
+    @keyframes cgBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes cgSheetUp {
+      0% { transform: translateY(100%); opacity: 0.5; }
+      72% { transform: translateY(-4px); opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes cgRippleOut {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.42; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+    }
+    @keyframes cgTabSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .overlay.open {
+      animation: cgBackdropIn 180ms ease-out both;
+    }
+    .cfs-sheet {
+      animation: cgSheetUp 340ms cubic-bezier(0.34, 1.25, 0.64, 1) both;
+    }
+    .order-sheet {
+      animation: cgSheetUp 340ms cubic-bezier(0.34, 1.25, 0.64, 1) both;
+    }
+    .btn, .bnav-item, .cfs-fab, .cfs-online-pill, .cfs-drawer-item, .theme-swatch-btn, .btn-call {
+      position: relative;
+      overflow: hidden;
+      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), background 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+    .btn:active:not(:disabled),
+    .bnav-item:active,
+    .cfs-fab:active,
+    .cfs-online-pill:active:not(:disabled),
+    .cfs-drawer-item:active,
+    .theme-swatch-btn:active,
+    .btn-call:active,
+    .venue-card:active,
+    .dish:active {
+      transform: scale(0.95) !important;
+    }
+    .cg-ripple {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+      width: 90px;
+      height: 90px;
+      background: currentColor;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+      animation: cgRippleOut 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .cg-reveal {
+      opacity: 0;
+      transform: translateY(26px) scale(0.97);
+      transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.34, 1.25, 0.64, 1);
+      will-change: transform, opacity;
+    }
+    .cg-reveal.is-in {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .cg-fly-dot {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 18px var(--accent), 0 6px 14px rgba(0, 0, 0, 0.32);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      z-index: 1500;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .sup-actions-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .sup-action-btn {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      font-size: 12px;
+      padding: 8px 10px;
+      border: var(--border-w) solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      border-radius: var(--r-btn);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sup-action-btn:hover {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
     /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce) {
       #bg-fx { opacity: 0.35; }
       .mascot-walker, .mascot-walker-bob, .mascot-juggle-ring, .juggle-item,
-      .mascot-ground, .radar-ring, .pot-steam, .splash-emblem-ring, .splash-wave-paw {
+      .mascot-ground, .radar-ring, .pot-steam, .splash-emblem-ring, .splash-wave-paw,
+      .cfs-sheet, .order-sheet, .cg-ripple, .pin-courier-live {
         animation: none !important;
       }
+      .cg-reveal { opacity: 1 !important; transform: none !important; }
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
@@ -4436,7 +4548,7 @@
     const SUPPORT_CHIPS = [
       'Де моє замовлення?',
       'Не вистачає страви',
-      'Проблема з оплатою',
+      'Проблеми з оплатою',
       'Поломка транспорту',
       "Під'єднати живого агента",
     ];
@@ -4445,6 +4557,17 @@
         const lower = String(text || '').toLowerCase();
         const wantsHuman = ESCALATE_KEYWORDS.some((kw) => lower.includes(kw)) || lower.includes('живого агента');
         const userMsgsCount = (ticket.messages || []).filter((m) => m.sender === 'user').length;
+        if (lower.includes('оплат') || lower.includes('списан') || lower.includes('картк')) {
+          return {
+            escalate: false,
+            text: 'Розумію, давайте швидко вирішимо питання з оплатою. Що саме сталося?',
+            actions: [
+              { id: 'double_charge', label: 'Помилка списання / зняло двічі' },
+              { id: 'switch_cash', label: 'Змінити оплату на готівку' },
+              { id: 'call_agent', label: 'Покликати живого оператора' },
+            ],
+          };
+        }
         if (wantsHuman) {
           return {
             escalate: true,
@@ -4455,14 +4578,12 @@
         if (lower.includes('де моє') || lower.includes('статус') || lower.includes('довго')) {
           if (order) {
             const st = STATUSES.find((s) => s.key === order.status);
-            replyText = `Ваше замовлення №${order.num} (${order.venueName}) зараз у статусі: «${st?.title || order.status}». Ви можете бачити кур’єра на мапі у реальному часі.`;
+            replyText = `Ваше замовлення №${order.num} (${order.venueName}) зараз у статусі: «${st?.title || statusLabelUa(order.status)}». Ви можете бачити кур’єра на мапі у реальному часі.`;
           } else {
-            replyText = 'Активних замовлень не знайдено. Перевірте розділ «Активне замовлення» на головній сторінці.';
+            replyText = 'Активних замовлень не знайдено. Перевірте розділ «Замовлення» у нижньому меню.';
           }
         } else if (lower.includes('не вистачає') || lower.includes('страв')) {
           replyText = 'Мені шкода через незручності! Перевірте, будь ласка, чек і зателефонуйте закладу напряму. Якщо питання не вирішиться — одразу під’єднаю оператора для компенсації.';
-        } else if (lower.includes('оплат') || lower.includes('чек') || lower.includes('бонус')) {
-          replyText = 'Усі ціни в ChillGo — це ціни закладу без 30% комісії, а доставка 55 ₴ іде напряму кур’єру. Передаю оператору, якщо потрібна перевірка платежу.';
         } else if (lower.includes('телефон') || lower.includes('подзвонити')) {
           replyText = 'Ви можете зателефонувати закладу, кур’єру або клієнту прямо кнопкою з трубкою у картці активного замовлення.';
         }
@@ -4545,10 +4666,15 @@
           ${t.orderNum ? `<span class="badge mono">Замовлення №${t.orderNum}</span>` : ''}
         </div>
         <div class="sup-msg-list" id="sup-msg-scroll">
-          ${t.messages.map((m) => `
+          ${t.messages.map((m, mi) => `
             <div class="sup-msg ${m.sender === 'user' ? 'is-user' : m.sender === 'agent' ? 'is-agent' : 'is-ai'}">
               <div class="sup-msg-meta">${escHtml(m.label || (m.sender === 'user' ? 'Ви' : m.sender === 'agent' ? 'Оператор ChillGo' : 'ChillBot AI'))}, ${fmtClock(m.ts)}</div>
               <div>${escHtml(m.text)}</div>
+              ${Array.isArray(m.actions) && m.actions.length && t.status !== 'resolved' ? `
+                <div class="sup-actions-wrap">
+                  ${m.actions.map((act) => `<button class="sup-action-btn" type="button" data-sup-act="${escHtml(act.id)}" data-sup-act-label="${escHtml(act.label)}" data-sup-mi="${mi}">${escHtml(act.label)}</button>`).join('')}
+                </div>
+              ` : ''}
             </div>
           `).join('')}
         </div>
@@ -4577,7 +4703,13 @@
         if (cur.status === 'ai') {
           const order = cur.orderId ? state.orders.find((o) => o.id === cur.orderId) : null;
           const aiRes = AISupportAdapter.reply(cur, text, order);
-          cur.messages.push({ sender: 'ai', label: 'ChillBot AI', text: aiRes.text, ts: Date.now() + 1 });
+          cur.messages.push({
+            sender: 'ai',
+            label: 'ChillBot AI',
+            text: aiRes.text,
+            actions: aiRes.actions || null,
+            ts: Date.now() + 1,
+          });
           if (aiRes.escalate) {
             cur.status = 'pending_agent';
             playNotifChime();
@@ -4589,6 +4721,66 @@
         renderSupportDrawer();
       };
 
+      body.querySelectorAll('[data-sup-act]').forEach((b) => {
+        b.onclick = () => {
+          const actId = b.dataset.supAct;
+          const actLabel = b.dataset.supActLabel || '';
+          const list = loadTickets();
+          const cur = list.find((x) => x.id === t.id);
+          if (!cur) return;
+          // Clear buttons on that AI message so user cannot double-trigger
+          const mi = Number(b.dataset.supMi);
+          if (cur.messages[mi]) delete cur.messages[mi].actions;
+          cur.messages.push({ sender: 'user', label: 'Ви', text: actLabel, ts: Date.now() });
+          cur.updatedAt = Date.now();
+          if (actId === 'switch_cash') {
+            const targetOrd = (cur.orderId && state.orders.find((o) => o.id === cur.orderId))
+              || state.orders.find((o) => o.status !== 'delivered')
+              || state.orders[0];
+            if (targetOrd) {
+              updateOrder(targetOrd.id, { paymentMethod: 'cash' });
+              cur.messages.push({
+                sender: 'ai',
+                label: 'ChillBot AI',
+                text: `Готово! Спосіб оплати для замовлення №${targetOrd.num} змінено на готівку при отриманні. Кур’єр і заклад уже бачать оновлення.`,
+                ts: Date.now() + 1,
+              });
+              showToast(`Замовлення №${targetOrd.num}: оплата готівкою`);
+            } else {
+              cur.messages.push({
+                sender: 'ai',
+                label: 'ChillBot AI',
+                text: 'Активного замовлення зараз немає — ми запам’ятали оплату готівкою для вашого наступного замовлення.',
+                ts: Date.now() + 1,
+              });
+              showToast('Обрано оплату готівкою');
+            }
+          } else if (actId === 'double_charge') {
+            cur.status = 'pending_agent';
+            cur.messages.push({
+              sender: 'ai',
+              label: 'ChillBot AI',
+              text: 'Негайно передаю звернення про помилку списання живому модератору в #/admin. Оператор перевірить платіж та поверне кошти.',
+              ts: Date.now() + 1,
+            });
+            playNotifChime();
+            showToast('Ескальовано живому оператору');
+          } else {
+            cur.status = 'pending_agent';
+            cur.messages.push({
+              sender: 'ai',
+              label: 'ChillBot AI',
+              text: 'Під’єдную живого оператора ChillGo у цей чат. Оператор відповість найближчим часом.',
+              ts: Date.now() + 1,
+            });
+            playNotifChime();
+            showToast('Тікет передано оператору');
+          }
+          saveTickets(list);
+          state.tickets = list;
+          renderSupportDrawer();
+        };
+      });
       body.querySelectorAll('[data-sup-chip]').forEach((b) => {
         b.onclick = () => sendSupportText(b.dataset.supChip);
       });
@@ -4950,6 +5142,7 @@
         note: (entry.note || '').trim(),
       };
       state.cartPop = true;
+      flyToCart(lastAddSourceRect);
       showToast(`Додано: ${dish.name}`);
       render();
     }
@@ -5039,7 +5232,8 @@
       body.querySelectorAll('[data-cust-ext]').forEach((cb) => { cb.onchange = calcTotal; });
       $('cust-dec').onclick = () => { draftQty = Math.max(1, draftQty - 1); calcTotal(); };
       $('cust-inc').onclick = () => { draftQty = Math.min(20, draftQty + 1); calcTotal(); };
-      $('cust-submit').onclick = () => {
+      $('cust-submit').onclick = (ev) => {
+        lastAddSourceRect = ev.currentTarget.getBoundingClientRect();
         const removed = [];
         body.querySelectorAll('[data-cust-rem]:checked').forEach((cb) => removed.push(cb.dataset.custRem));
         const extras = [];
@@ -5366,7 +5560,7 @@
         if (!order || !state.openMaps[oid]) return;
         const { vCoords, cCoords } = getOrderCoords(order);
         const map = window.L.map(el, { zoomControl: false, attributionControl: false });
-        attachCartoTiles(map);
+        attachMapTiles(map);
         window.L.marker([vCoords.lat, vCoords.lng], { icon: makeMapPinIcon('#0d9488', 'Забрати') }).addTo(map);
         window.L.marker([cCoords.lat, cCoords.lng], { icon: makeMapPinIcon('#ea580c', 'Доставити') }).addTo(map);
         const line = window.L.polyline([[vCoords.lat, vCoords.lng], [cCoords.lat, cCoords.lng]], {
@@ -6443,7 +6637,7 @@
       destroyCourierHubMap();
       const loc = state.courierLoc || RIVNE_COURIER_FALLBACK;
       courierHubMap = window.L.map(el, { zoomControl: false, attributionControl: false }).setView([loc.lat, loc.lng], 13);
-      attachCartoTiles(courierHubMap);
+      attachMapTiles(courierHubMap);
 
       // Semi-transparent Rivne delivery zone polygon
       const th = document.documentElement.getAttribute('data-theme') || 'light';
@@ -6503,7 +6697,7 @@
       const loc = state.courierLoc || RIVNE_COURIER_FALLBACK;
       const cPos = o.status === 'courier_waiting' ? [vCoords.lat, vCoords.lng] : [loc.lat, loc.lng];
       clientTrackMap = window.L.map(el, { zoomControl: true, attributionControl: false }).setView([vCoords.lat, vCoords.lng], 14);
-      attachCartoTiles(clientTrackMap);
+      attachMapTiles(clientTrackMap);
       const vIcon = window.L.divIcon({ className: '', html: '<div class="pin-marker pin-venue">З</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
       const uIcon = window.L.divIcon({ className: '', html: '<div class="pin-marker pin-client">В</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
       window.L.marker([vCoords.lat, vCoords.lng], { icon: vIcon }).addTo(clientTrackMap).bindTooltip('Заклад: ' + o.venueName);
@@ -6670,6 +6864,7 @@
                   </div>
                 `).join('')}
                 <div class="row-between" style="border-top:var(--border-w) solid var(--border-color);padding-top:6px;font-size:12.5px;"><span>Доставка (100% кур’єру)</span><span class="mono">${o.fee} ₴</span></div>
+                <div class="row-between" style="font-size:12.5px;"><span>Оплата</span><b>${o.paymentMethod === 'cash' ? 'Готівка при отриманні' : 'Онлайн / при отриманні'}</b></div>
                 <div class="row-between" style="font-weight:800;font-size:14.5px;"><span>Разом</span><span class="mono">${o.total} ₴</span></div>
                 ${o.saved > 0 ? `<div><span class="savings-pill">${ICONS.percent}<span>Ви економите ${o.saved} ₴</span></span></div>` : ''}
               </div>
@@ -8026,35 +8221,47 @@
     let addrPickerMap = null;
     let pickerDraftCoords = null;
     let geocodeReqSeq = 0;
-    const activeCartoMaps = new Set();
-    function getCartoTileUrl() {
-      const th = document.documentElement.getAttribute('data-theme') || 'light';
-      return (th === 'dark' || th === '2099')
-        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-    }
-    function attachCartoTiles(map) {
+    const ESRI_STREET_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+    const OSM_FALLBACK_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const activeLeafletMaps = new Set();
+
+    function attachMapTiles(map) {
       if (!map || !window.L) return;
-      if (map._cartoLayer) {
-        try { map.removeLayer(map._cartoLayer); } catch {}
+      if (map._baseTileLayer) {
+        try { map.removeLayer(map._baseTileLayer); } catch {}
       }
-      map._cartoLayer = window.L.tileLayer(getCartoTileUrl(), {
-        subdomains: 'abcd',
-        maxZoom: 20,
-        detectRetina: true,
-        attribution: '&copy; CARTO',
-      }).addTo(map);
-      activeCartoMaps.add(map);
-      map.on('unload', () => activeCartoMaps.delete(map));
+      let fellBack = false;
+      let errCount = 0;
+      const primary = window.L.tileLayer(ESRI_STREET_URL, {
+        maxZoom: 19,
+        attribution: '&copy; Esri',
+      });
+      primary.on('tileerror', () => {
+        errCount += 1;
+        if (fellBack || errCount < 2) return;
+        fellBack = true;
+        try { map.removeLayer(primary); } catch {}
+        map._baseTileLayer = window.L.tileLayer(OSM_FALLBACK_URL, {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap',
+        }).addTo(map);
+      });
+      primary.addTo(map);
+      map._baseTileLayer = primary;
+      activeLeafletMaps.add(map);
+      map.on('unload', () => activeLeafletMaps.delete(map));
+      setTimeout(() => { try { map.invalidateSize(); } catch {} }, 80);
+      setTimeout(() => { try { map.invalidateSize(); } catch {} }, 300);
     }
-    function refreshAllCartoTiles() {
-      activeCartoMaps.forEach((m) => {
-        if (m && m._container) attachCartoTiles(m);
-        else activeCartoMaps.delete(m);
+    function invalidateActiveMaps() {
+      activeLeafletMaps.forEach((m) => {
+        if (m && m._container) {
+          try { m.invalidateSize(); } catch {}
+        } else {
+          activeLeafletMaps.delete(m);
+        }
       });
     }
-    const cartoThemeObs = new MutationObserver(refreshAllCartoTiles);
-    cartoThemeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     // Rivne Bounding Box & Real Street Autocomplete (Photon API + Nominatim Bounded Fallback)
     const RIVNE_BBOX = { minLat: 50.56, maxLat: 50.68, minLng: 26.15, maxLng: 26.36 };
@@ -8258,7 +8465,7 @@
         if (!el) return;
         if (!addrPickerMap) {
           addrPickerMap = window.L.map(el, { zoomControl: true, attributionControl: false }).setView([pickerDraftCoords.lat, pickerDraftCoords.lng], 15);
-          attachCartoTiles(addrPickerMap);
+          attachMapTiles(addrPickerMap);
           addrPickerMap.on('moveend', () => {
             if (pickerSkipNextMoveend) { pickerSkipNextMoveend = false; return; }
             const c = addrPickerMap.getCenter();
@@ -8270,6 +8477,7 @@
           addrPickerMap.invalidateSize();
         }
         setTimeout(() => { try { addrPickerMap.invalidateSize(); } catch {} }, 100);
+        setTimeout(() => { try { addrPickerMap.invalidateSize(); } catch {} }, 320);
       }, 60);
     }
 
@@ -8291,6 +8499,8 @@
           if (img.nextElementSibling) img.nextElementSibling.style.display = 'grid';
         }
       });
+      observeScrollReveals();
+      setTimeout(invalidateActiveMaps, 120);
     }
 
     function hideSplash() {
@@ -8583,6 +8793,89 @@
       }
     };
 
+    let lastAddSourceRect = null;
+    function flyToCart(fromRect) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const targetEl = ($('floating-cart')?.classList.contains('show') ? $('floating-cart') : $('btn-cart')) || $('btn-cart');
+      if (!targetEl) return;
+      const tRect = targetEl.getBoundingClientRect();
+      if (!tRect.width && !tRect.height) return;
+      const sx = fromRect ? (fromRect.left + fromRect.width / 2) : (window.innerWidth / 2);
+      const sy = fromRect ? (fromRect.top + fromRect.height / 2) : (window.innerHeight * 0.65);
+      const ex = tRect.left + tRect.width / 2;
+      const ey = tRect.top + tRect.height / 2;
+      const cx = (sx + ex) / 2;
+      const cy = Math.min(sy, ey) - 70;
+      const dot = document.createElement('div');
+      dot.className = 'cg-fly-dot';
+      dot.textContent = '+1';
+      document.body.appendChild(dot);
+      const dur = 460;
+      const t0 = performance.now();
+      const step = (now) => {
+        const u = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - u, 3);
+        const inv = 1 - ease;
+        const x = inv * inv * sx + 2 * inv * ease * cx + ease * ease * ex;
+        const y = inv * inv * sy + 2 * inv * ease * cy + ease * ease * ey;
+        const sc = 1 - ease * 0.45;
+        dot.style.transform = `translate3d(${(x - 12).toFixed(1)}px, ${(y - 12).toFixed(1)}px, 0) scale(${sc.toFixed(2)})`;
+        dot.style.opacity = String(u > 0.85 ? (1 - u) / 0.15 : 1);
+        if (u < 1) {
+          requestAnimationFrame(step);
+        } else {
+          dot.remove();
+          [targetEl, $('btn-cart'), $('floating-cart')].forEach((el) => {
+            if (!el) return;
+            el.classList.remove('cart-badge-pop');
+            void el.offsetWidth;
+            el.classList.add('cart-badge-pop');
+          });
+        }
+      };
+      requestAnimationFrame(step);
+    }
+
+    let revealObserver = null;
+    function observeScrollReveals() {
+      const els = Array.from(app.querySelectorAll('.venue-card, .dish, .search-dish-row, main#app > section.card'));
+      if (!els.length) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('is-in'));
+        return;
+      }
+      if (revealObserver) revealObserver.disconnect();
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+      els.forEach((el, idx) => {
+        el.classList.add('cg-reveal');
+        el.style.transitionDelay = `${Math.min(idx, 8) * 55}ms`;
+        revealObserver.observe(el);
+      });
+    }
+
+    function initTouchRipple() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.addEventListener('pointerdown', (e) => {
+        const target = e.target.closest('.btn, .bnav-item, .cfs-fab, .cfs-online-pill, .cfs-drawer-item, .theme-swatch-btn, .btn-call, .venue-card, .dish');
+        if (!target || target.disabled) return;
+        const rect = target.getBoundingClientRect();
+        const r = document.createElement('span');
+        r.className = 'cg-ripple';
+        r.style.left = `${e.clientX - rect.left}px`;
+        r.style.top = `${e.clientY - rect.top}px`;
+        target.appendChild(r);
+        setTimeout(() => r.remove(), 480);
+      }, { passive: true });
+    }
+    initTouchRipple();
+
     function initBgCanvas() {
       const canvas = $('bg-fx');
       if (!canvas) return;
@@ -8593,26 +8886,39 @@
       let px = 0.5, py = 0.4;
       let t = 0, raf = 0;
 
-      // Pre-seeded snow particles (2 depth layers)
-      const snowFlakes = Array.from({ length: 58 }, (_, i) => ({
+      // 3-layer crisp snowflakes
+      const snowFlakes = Array.from({ length: 78 }, (_, i) => {
+        const layer = i % 3; // 0 far, 1 mid, 2 near
+        return {
+          x: Math.random(),
+          y: Math.random(),
+          r: layer === 2 ? 3.2 + Math.random() * 1.4 : layer === 1 ? 2.1 + Math.random() * 0.9 : 1.2 + Math.random() * 0.6,
+          vy: (layer === 2 ? 0.055 : layer === 1 ? 0.036 : 0.02) + Math.random() * 0.015,
+          drift: (layer === 2 ? 0.022 : 0.012) + Math.random() * 0.01,
+          phase: Math.random() * Math.PI * 2,
+          layer,
+        };
+      });
+
+      // 24 stylized drifting/rotating vector silhouettes (burgers, fries, pizza slices)
+      const foodBits = Array.from({ length: 24 }, (_, i) => ({
         x: Math.random(),
         y: Math.random(),
-        r: i % 3 === 0 ? 2.6 : 1.3 + Math.random() * 1.1,
-        vy: (i % 3 === 0 ? 0.042 : 0.022) + Math.random() * 0.018,
-        drift: 0.008 + Math.random() * 0.012,
-        phase: Math.random() * Math.PI * 2,
-        layer: i % 3 === 0 ? 1 : 0,
+        size: 20 + (i % 4) * 6,
+        vy: 0.012 + Math.random() * 0.014,
+        vx: (Math.random() - 0.5) * 0.008,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.32,
+        kind: i % 3,
       }));
 
-      // Pre-seeded minimal vector food silhouettes
-      const foodBits = Array.from({ length: 18 }, (_, i) => ({
-        x: Math.random(),
-        y: Math.random(),
-        size: 16 + (i % 4) * 5,
-        vy: 0.01 + Math.random() * 0.012,
-        rot: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.25,
-        kind: i % 3, // 0 = burger, 1 = fries, 2 = pizza slice
+      // Moving city courier pulses with fading trails
+      const pulses = Array.from({ length: 8 }, (_, i) => ({
+        horiz: i % 2 === 0,
+        lane: i,
+        speed: 85 + (i % 4) * 26,
+        offset: i * 175,
+        alt: i % 3 === 0,
       }));
 
       const resize = () => {
@@ -8637,48 +8943,67 @@
         ctx.rotate(bit.rot);
         ctx.strokeStyle = stroke;
         ctx.fillStyle = fill;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         if (bit.kind === 0) {
           // Burger
           ctx.beginPath();
-          ctx.arc(0, -s * 0.08, s * 0.42, Math.PI, 0, false);
+          ctx.arc(0, -s * 0.08, s * 0.44, Math.PI, 0, false);
           ctx.closePath();
           ctx.fill(); ctx.stroke();
-          ctx.fillRect(-s * 0.44, s * 0.02, s * 0.88, s * 0.14);
-          ctx.strokeRect(-s * 0.44, s * 0.02, s * 0.88, s * 0.14);
+          ctx.fillRect(-s * 0.46, s * 0.02, s * 0.92, s * 0.14);
+          ctx.strokeRect(-s * 0.46, s * 0.02, s * 0.92, s * 0.14);
           ctx.beginPath();
-          ctx.roundRect(-s * 0.42, s * 0.22, s * 0.84, s * 0.14, 3);
-          ctx.stroke();
+          ctx.roundRect(-s * 0.44, s * 0.22, s * 0.88, s * 0.14, 3);
+          ctx.fill(); ctx.stroke();
         } else if (bit.kind === 1) {
           // Fries carton
           ctx.beginPath();
-          ctx.moveTo(-s * 0.3, -s * 0.1);
-          ctx.lineTo(s * 0.3, -s * 0.1);
-          ctx.lineTo(s * 0.22, s * 0.4);
-          ctx.lineTo(-s * 0.22, s * 0.4);
+          ctx.moveTo(-s * 0.32, -s * 0.08);
+          ctx.lineTo(s * 0.32, -s * 0.08);
+          ctx.lineTo(s * 0.23, s * 0.42);
+          ctx.lineTo(-s * 0.23, s * 0.42);
           ctx.closePath();
           ctx.fill(); ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(-s * 0.16, -s * 0.1); ctx.lineTo(-s * 0.22, -s * 0.42);
-          ctx.moveTo(0, -s * 0.1); ctx.lineTo(0, -s * 0.48);
-          ctx.moveTo(s * 0.16, -s * 0.1); ctx.lineTo(s * 0.22, -s * 0.4);
+          ctx.moveTo(-s * 0.18, -s * 0.08); ctx.lineTo(-s * 0.24, -s * 0.44);
+          ctx.moveTo(0, -s * 0.08); ctx.lineTo(0, -s * 0.50);
+          ctx.moveTo(s * 0.18, -s * 0.08); ctx.lineTo(s * 0.24, -s * 0.42);
           ctx.stroke();
         } else {
           // Pizza slice
           ctx.beginPath();
-          ctx.moveTo(0, -s * 0.45);
-          ctx.lineTo(s * 0.38, s * 0.34);
-          ctx.quadraticCurveTo(0, s * 0.48, -s * 0.38, s * 0.34);
+          ctx.moveTo(0, -s * 0.48);
+          ctx.lineTo(s * 0.40, s * 0.34);
+          ctx.quadraticCurveTo(0, s * 0.50, -s * 0.40, s * 0.34);
           ctx.closePath();
           ctx.fill(); ctx.stroke();
           ctx.beginPath();
-          ctx.arc(0, s * 0.02, s * 0.07, 0, Math.PI * 2);
-          ctx.arc(-s * 0.12, s * 0.22, s * 0.06, 0, Math.PI * 2);
+          ctx.arc(0, s * 0.02, s * 0.08, 0, Math.PI * 2);
+          ctx.arc(-s * 0.13, s * 0.22, s * 0.065, 0, Math.PI * 2);
+          ctx.arc(s * 0.12, s * 0.19, s * 0.06, 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.restore();
+      };
+
+      const drawPulseTrail = (x1, y1, x2, y2, rgb) => {
+        const g = ctx.createLinearGradient(x1, y1, x2, y2);
+        g.addColorStop(0, `rgba(${rgb}, 0)`);
+        g.addColorStop(0.75, `rgba(${rgb}, 0.55)`);
+        g.addColorStop(1, `rgba(${rgb}, 0.92)`);
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(${rgb}, 0.95)`;
+        ctx.beginPath();
+        ctx.arc(x2, y2, 3, 0, Math.PI * 2);
+        ctx.fill();
       };
 
       const drawFrame = (dt) => {
@@ -8687,21 +9012,23 @@
         const scan = $('bg-scanlines');
         if (scan) scan.style.display = (mode === 'off') ? 'none' : '';
         ctx.clearRect(0, 0, w, h);
-
         if (mode === 'off') return;
 
         if (mode === 'snow') {
           const isDark = (th === 'dark' || th === '2099');
           for (const f of snowFlakes) {
             if (dt > 0) {
-              f.y = (f.y + f.vy * dt) % 1.04;
-              f.x = (f.x + Math.sin(t * 0.9 + f.phase) * f.drift * dt + 1) % 1;
+              f.y = (f.y + f.vy * dt) % 1.06;
+              f.x = (f.x + Math.sin(t * 1.15 + f.phase) * f.drift * dt + 1) % 1;
             }
-            const sx = f.x * w + (px - 0.5) * (f.layer ? 16 : 6);
-            const sy = (f.y - 0.02) * h;
+            const sx = f.x * w + (px - 0.5) * (f.layer === 2 ? 22 : f.layer === 1 ? 11 : 5);
+            const sy = (f.y - 0.03) * h;
+            const alpha = isDark
+              ? (f.layer === 2 ? 0.86 : f.layer === 1 ? 0.62 : 0.38)
+              : (f.layer === 2 ? 0.62 : f.layer === 1 ? 0.44 : 0.28);
             ctx.fillStyle = isDark
-              ? (f.layer ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.38)')
-              : (f.layer ? 'rgba(13,148,136,0.45)' : 'rgba(71,85,105,0.32)');
+              ? `rgba(255, 255, 255, ${alpha})`
+              : `rgba(13, 148, 136, ${alpha})`;
             ctx.beginPath();
             ctx.arc(sx, sy, f.r, 0, Math.PI * 2);
             ctx.fill();
@@ -8711,20 +9038,23 @@
 
         if (mode === 'food') {
           const stroke = th === '2099'
-            ? 'rgba(184,255,0,0.42)'
+            ? 'rgba(184, 255, 0, 0.24)'
             : th === '1998'
-              ? 'rgba(0,80,179,0.36)'
+              ? 'rgba(0, 80, 179, 0.22)'
               : th === 'dark'
-                ? 'rgba(45,212,191,0.36)'
-                : 'rgba(13,148,136,0.36)';
+                ? 'rgba(45, 212, 191, 0.22)'
+                : 'rgba(13, 148, 136, 0.22)';
           const fill = th === '2099'
-            ? 'rgba(184,255,0,0.11)'
-            : th === 'dark'
-              ? 'rgba(45,212,191,0.10)'
-              : 'rgba(13,148,136,0.12)';
+            ? 'rgba(184, 255, 0, 0.08)'
+            : th === '1998'
+              ? 'rgba(0, 80, 179, 0.08)'
+              : th === 'dark'
+                ? 'rgba(45, 212, 191, 0.08)'
+                : 'rgba(13, 148, 136, 0.09)';
           for (const b of foodBits) {
             if (dt > 0) {
-              b.y = (b.y - b.vy * dt + 1.08) % 1.08;
+              b.y = (b.y - b.vy * dt + 1.10) % 1.10;
+              b.x = (b.x + b.vx * dt + 1) % 1;
               b.rot += b.vr * dt;
             }
             drawFoodSilhouette(b, stroke, fill);
@@ -8732,81 +9062,42 @@
           return;
         }
 
-        // Default 'grid' mode (theme-aware animated city grid)
-        if (th === '2099') {
-          const step = 64;
-          const ox = (px - 0.5) * 14;
-          const oy = (py - 0.5) * 14;
-          ctx.strokeStyle = 'rgba(184, 255, 0, 0.14)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          for (let x = (ox % step) - step; x < w + step; x += step) {
-            ctx.moveTo(x, 0); ctx.lineTo(x, h);
+        // 'grid' mode: crisp geometric street lines + bright moving courier pulses with fading trails
+        const step = th === 'dark' ? 56 : 64;
+        const ox = (px - 0.5) * 14;
+        const oy = (py - 0.5) * 14;
+        const lineCol = th === '2099'
+          ? 'rgba(184, 255, 0, 0.14)'
+          : th === '1998'
+            ? 'rgba(0, 80, 179, 0.20)'
+            : th === 'dark'
+              ? 'rgba(45, 212, 191, 0.12)'
+              : 'rgba(13, 148, 136, 0.14)';
+        const pulseRgb1 = th === '2099' ? '184, 255, 0' : th === '1998' ? '0, 80, 179' : th === 'dark' ? '45, 212, 191' : '13, 148, 136';
+        const pulseRgb2 = th === '2099' ? '255, 77, 0' : th === '1998' ? '194, 65, 12' : '249, 115, 22';
+
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = (ox % step) - step; x < w + step; x += step) {
+          ctx.moveTo(x, 0); ctx.lineTo(x, h);
+        }
+        for (let y = (oy % step) - step; y < h + step; y += step) {
+          ctx.moveTo(0, y); ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+
+        for (const p of pulses) {
+          const rgb = p.alt ? pulseRgb2 : pulseRgb1;
+          if (p.horiz) {
+            const rowY = ((p.lane * 2 + 1) * step) % Math.max(h, step * 2) + (oy % step);
+            const headX = ((t * p.speed + p.offset) % (w + 220)) - 110;
+            drawPulseTrail(headX - 78, rowY, headX, rowY, rgb);
+          } else {
+            const colX = ((p.lane * 2 + 1) * step) % Math.max(w, step * 2) + (ox % step);
+            const headY = ((t * p.speed + p.offset) % (h + 220)) - 110;
+            drawPulseTrail(colX, headY - 72, colX, headY, rgb);
           }
-          for (let y = (oy % step) - step; y < h + step; y += step) {
-            ctx.moveTo(0, y); ctx.lineTo(w, y);
-          }
-          ctx.stroke();
-          for (let i = 0; i < 6; i++) {
-            const horiz = i % 2 === 0;
-            ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 77, 0, 0.55)' : 'rgba(184, 255, 0, 0.55)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            if (horiz) {
-              const rowY = ((i * 2 + 1) * step) % Math.max(h, step * 2) + (oy % step);
-              const posX = ((t * (70 + i * 16) + i * 190) % (w + 180)) - 90;
-              ctx.moveTo(posX, rowY);
-              ctx.lineTo(posX + 54, rowY);
-            } else {
-              const colX = ((i * 3 + 1) * step) % Math.max(w, step * 2) + (ox % step);
-              const posY = ((t * (60 + i * 14) + i * 140) % (h + 180)) - 90;
-              ctx.moveTo(colX, posY);
-              ctx.lineTo(colX, posY + 48);
-            }
-            ctx.stroke();
-          }
-        } else if (th === '1998') {
-          const horizon = h * 0.62;
-          ctx.strokeStyle = 'rgba(0, 80, 179, 0.24)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          for (let i = -8; i <= 8; i++) {
-            ctx.moveTo(w / 2 + i * 26, horizon);
-            ctx.lineTo(w / 2 + i * 160, h);
-          }
-          const scroll = (t * 28) % 36;
-          for (let y = horizon + scroll; y < h; y += 36) {
-            ctx.moveTo(0, y);
-            ctx.lineTo(w, y);
-          }
-          ctx.stroke();
-        } else if (th === 'dark') {
-          const step = 36;
-          const mx = px * w;
-          const my = py * h;
-          for (let x = step / 2; x < w; x += step) {
-            for (let y = step / 2; y < h; y += step) {
-              const d = Math.hypot(x - mx, y - my);
-              const near = Math.max(0, 1 - d / 190);
-              ctx.fillStyle = near > 0.05
-                ? `rgba(45, 212, 191, ${(0.1 + near * 0.32).toFixed(3)})`
-                : 'rgba(255, 255, 255, 0.07)';
-              ctx.fillRect(x, y, near > 0.4 ? 2.4 : 1.6, near > 0.4 ? 2.4 : 1.6);
-            }
-          }
-        } else {
-          const step = 96;
-          const drift = (t * 10) % step;
-          ctx.strokeStyle = 'rgba(13, 148, 136, 0.16)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          for (let x = drift - step; x < w + step; x += step) {
-            ctx.moveTo(x, 0); ctx.lineTo(x + 40, h);
-          }
-          for (let y = drift - step; y < h + step; y += step) {
-            ctx.moveTo(0, y); ctx.lineTo(w, y - 24);
-          }
-          ctx.stroke();
         }
       };
 
