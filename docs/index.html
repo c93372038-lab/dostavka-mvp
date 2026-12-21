@@ -2609,6 +2609,232 @@
       flex-wrap: wrap;
     }
 
+    /* === Full-Screen 100dvh Courier Interface === */
+    body.courier-fs-mode {
+      overflow: hidden;
+    }
+    body.courier-fs-mode main#app {
+      padding: 0;
+      margin: 0;
+      max-width: 100%;
+      width: 100%;
+      height: 100dvh;
+    }
+    .cfs-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+    .cfs-map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .cfs-top-row {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 420;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .cfs-top-row > * { pointer-events: auto; }
+    .cfs-fab {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-surface-strong);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      transition: transform 120ms ease, border-color 140ms ease;
+    }
+    .cfs-fab:active { transform: scale(0.94); }
+    .cfs-fab:hover { border-color: var(--accent); }
+    .cfs-mult-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: var(--border-w) solid var(--accent);
+      background: var(--bg-surface-strong);
+      color: var(--text-primary);
+      font-weight: 900;
+      font-size: 13.5px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    .cfs-mult-pill .mult-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .cfs-pending-banner {
+      position: fixed;
+      top: calc(68px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 415;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      border-radius: var(--r-card);
+      border: 2px solid var(--accent-2);
+      background: var(--bg-surface-strong);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+    .cfs-gps-fab {
+      position: fixed;
+      right: 14px;
+      bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+      z-index: 420;
+    }
+    .cfs-cta-wrap {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      z-index: 420;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .cfs-online-pill {
+      pointer-events: auto;
+      min-width: 210px;
+      max-width: 340px;
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      transition: transform 140ms ease, background 180ms ease;
+    }
+    .cfs-online-pill:active { transform: scale(0.97); }
+    .cfs-online-pill.is-online {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+    .cfs-online-pill:disabled {
+      background: var(--bg-surface-strong);
+      border-color: var(--border-color);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+    .cfs-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 430;
+      max-width: 560px;
+      margin: 0 auto;
+      border-radius: 22px 22px 0 0;
+      border: var(--border-w) solid var(--border-color);
+      border-bottom: none;
+      background: var(--bg-surface-strong);
+      padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.28);
+      max-height: 76dvh;
+      overflow-y: auto;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="1998"] .cfs-sheet {
+      border-radius: 0;
+      border: 2px solid #000000;
+    }
+    .cfs-sheet.is-collapsed .cfs-sheet-extra {
+      display: none;
+    }
+    .cfs-sheet-handle-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 2px 0 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+    }
+    .cfs-sheet-handle-bar {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border-color);
+    }
+    .cfs-offer-sheet {
+      border-top: 3px solid var(--accent);
+    }
+    .mult-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .mult-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+    .mult-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+    .mult-bar-fill.peak {
+      background: var(--accent-2);
+    }
+    .cfs-drawer-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: var(--r-btn);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cfs-drawer-item:hover { border-color: var(--accent); color: var(--accent); }
+
     /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce) {
       #bg-fx-canvas { opacity: 0.35; }
@@ -2981,8 +3207,45 @@
     </div>
   </div>
 
+  <div class="overlay left" id="c-menu-overlay" role="dialog" aria-modal="true" aria-label="Меню кур’єра">
+    <aside class="drawer" style="margin-right:auto;margin-left:0;">
+      <div class="winbar"><span>COURIER_MENU.EXE</span><span id="close-cmenu-x" style="cursor:pointer;">[X]</span></div>
+      <div class="drawer-head">
+        <div>
+          <h2 style="margin:0;font-family:var(--font-display);font-size:19px;">Кабінет кур’єра</h2>
+          <div class="muted" id="cmenu-sub" style="font-size:12px;">ChillGo Рівне</div>
+        </div>
+        <button class="btn btn-ghost btn-icon" id="btn-close-cmenu" type="button" aria-label="Закрити"></button>
+      </div>
+      <div class="drawer-body stack-sm" id="cmenu-body"></div>
+    </aside>
+  </div>
+
+  <div class="overlay" id="mult-overlay" role="dialog" aria-modal="true" aria-label="Погодинні коефіцієнти">
+    <div class="modal-card" style="max-width:420px;max-height:86vh;overflow:auto;">
+      <div class="winbar"><span>SURGE_RIVNE.EXE</span><span id="close-mult-x" style="cursor:pointer;">[X]</span></div>
+      <div id="mult-body" style="padding:18px;" class="stack-md"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="prestart-overlay" role="dialog" aria-modal="true" aria-label="Перед тим як почати">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="winbar"><span>PRE_START.EXE</span><span id="close-prestart-x" style="cursor:pointer;">[X]</span></div>
+      <div id="prestart-body" style="padding:18px;" class="stack-md"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="c-deliveries-overlay" role="dialog" aria-modal="true" aria-label="Всі доставки">
+    <div class="modal-card" style="max-width:460px;max-height:86vh;overflow:auto;">
+      <div class="winbar"><span>DELIVERIES.EXE</span><span id="close-cdel-x" style="cursor:pointer;">[X]</span></div>
+      <div id="cdel-body" style="padding:18px;" class="stack-md"></div>
+    </div>
+  </div>
+
   <script>
     const ICONS = {
+      menu: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>',
+      crosshair: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/></svg>',
       home: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
       chevronDown: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
       phone: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
@@ -3825,7 +4088,26 @@
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function loadOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch { return []; } }
+    const LVIV_LEGACY_RE = /(франка|личаківськ|неаполь на районі|нічний токіо|львів|lviv|городоцьк|сихів)/i;
+    function isRivneOrder(o) {
+      if (!o || typeof o !== 'object') return false;
+      const hay = `${o.venueName || ''} ${o.venueAddr || ''} ${o.customer?.address || ''}`;
+      if (LVIV_LEGACY_RE.test(hay)) return false;
+      const vc = o.venueCoords;
+      if (vc && Number.isFinite(vc.lat) && (vc.lat < 50.52 || vc.lat > 50.72 || vc.lng < 26.10 || vc.lng > 26.40)) return false;
+      return true;
+    }
+    function loadOrders() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+        if (!Array.isArray(raw)) return [];
+        const cleaned = raw.filter(isRivneOrder);
+        if (cleaned.length !== raw.length) {
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(cleaned));
+        }
+        return cleaned;
+      } catch { return []; }
+    }
     function saveOrders(list) {
       try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list)); } catch {}
       if (ch) ch.postMessage({ type: 'orders', at: Date.now() });
@@ -4336,6 +4618,7 @@
     $('btn-close-ios').innerHTML = ICONS.x;
     $('btn-close-call').innerHTML = ICONS.x;
     $('btn-close-sup').innerHTML = ICONS.x;
+    $('btn-close-cmenu').innerHTML = ICONS.x;
 
     if (ch) ch.addEventListener('message', handleOrdersSync);
     window.addEventListener('storage', (e) => {
@@ -4564,16 +4847,23 @@
       const is2099 = state.theme === '2099';
       const isClientArea = ['client', 'search', 'order', 'store', 'profile'].includes(state.role);
       const isOrderWithData = state.role === 'order' && state.orders.length > 0;
+      const cAcc = state.accounts?.courier;
+      const isCourierFs = state.role === 'courier' && Boolean(cAcc && cAcc.verified);
 
       document.body.classList.toggle('has-bottom-nav', isClientArea);
       document.body.classList.toggle('order-map-view', isOrderWithData);
+      document.body.classList.toggle('courier-fs-mode', isCourierFs);
 
       const headerEl = $('site-header');
-      if (headerEl) headerEl.style.display = isOrderWithData ? 'none' : '';
+      if (headerEl) headerEl.style.display = (isOrderWithData || isCourierFs) ? 'none' : '';
+      const footerEl = $('site-footer');
+      if (footerEl) footerEl.style.display = isCourierFs ? 'none' : '';
       const clientBar = $('client-top-bar');
       const opsBar = $('ops-top-bar');
       if (clientBar) clientBar.style.display = isClientArea ? 'flex' : 'none';
-      if (opsBar) opsBar.style.display = isClientArea ? 'none' : 'flex';
+      if (opsBar) opsBar.style.display = (!isClientArea && !isCourierFs) ? 'flex' : 'none';
+      const cartBtnEl = $('btn-cart');
+      if (cartBtnEl) cartBtnEl.style.display = isClientArea ? '' : 'none';
 
       const sel = $('theme-select');
       if (sel && sel.value !== state.theme) sel.value = state.theme;
@@ -4601,7 +4891,9 @@
       const badgeFg = is1998 ? '#000' : is2099 ? '#b8ff00' : '#ffffff';
       const popCls = state.cartPop ? 'cart-badge-pop' : '';
       state.cartPop = false;
-      $('btn-cart').innerHTML = `${ICONS.bag}<span class="mono ${popCls}" style="padding:1px 6px;border-radius:3px;background:${badgeBg};color:${badgeFg};font-size:11px;">${s.count}</span>`;
+      if (cartBtnEl && isClientArea) {
+        cartBtnEl.innerHTML = `${ICONS.bag}<span class="mono ${popCls}" style="padding:1px 6px;border-radius:3px;background:${badgeBg};color:${badgeFg};font-size:11px;">${s.count}</span>`;
+      }
 
       const bnav = $('bottom-nav');
       if (bnav) {
@@ -4613,8 +4905,7 @@
         $('bnav-profile').innerHTML = `${ICONS.user}<span>Профіль</span>`;
         bnav.querySelectorAll('.bnav-item').forEach((el) => {
           const k = el.dataset.bnav;
-          const active = (k === 'client' && (state.role === 'client' || state.role === 'store'))
-            || k === state.role;
+          const active = (k === 'client' && (state.role === 'client' || state.role === 'store')) || k === state.role;
           el.classList.toggle('active', active);
         });
       }
@@ -5889,28 +6180,84 @@
       }
     }
 
-    function mountCourierHubMap(activeOrders) {
+    const RIVNE_ZONE_POLY = [
+      [50.6380, 26.2240],
+      [50.6410, 26.2650],
+      [50.6310, 26.2920],
+      [50.6060, 26.2860],
+      [50.6020, 26.2410],
+      [50.6160, 26.2200],
+    ];
+    const HOURLY_MULTS = [
+      { h: '09:00', m: 1.0 },
+      { h: '11:00', m: 1.1 },
+      { h: '12:00', m: 1.4 },
+      { h: '13:00', m: 1.4 },
+      { h: '15:00', m: 1.1 },
+      { h: '17:00', m: 1.2 },
+      { h: '18:00', m: 1.5 },
+      { h: '19:00', m: 1.5 },
+      { h: '20:00', m: 1.3 },
+      { h: '21:00', m: 1.2 },
+      { h: '22:00', m: 1.1 },
+    ];
+    function currentSurgeMult() {
+      const hr = new Date().getHours();
+      if (hr >= 18 && hr <= 20) return 1.5;
+      if (hr >= 12 && hr <= 14) return 1.4;
+      if (hr >= 21 && hr <= 22) return 1.2;
+      return 1.4; // demo peak highlight
+    }
+    function getNavPref() {
+      try { return localStorage.getItem('chillgo_courier_nav') === 'waze' ? 'waze' : 'gmaps'; } catch { return 'gmaps'; }
+    }
+    function externalNavUrl(coords) {
+      if (getNavPref() === 'waze') {
+        return `https://waze.com/ul?ll=${coords.lat},${coords.lng}&navigate=yes`;
+      }
+      return mapsNavTo(coords);
+    }
+
+    function mountCourierHubMap(activeOrders, highlightedOffer) {
       const el = $('courier-hub-map');
       if (!el || !window.L) return;
       destroyCourierHubMap();
       const loc = state.courierLoc || RIVNE_COURIER_FALLBACK;
-      courierHubMap = window.L.map(el, { zoomControl: true, attributionControl: false }).setView([loc.lat, loc.lng], 14);
+      courierHubMap = window.L.map(el, { zoomControl: false, attributionControl: false }).setView([loc.lat, loc.lng], 13);
       window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(courierHubMap);
+
+      // Semi-transparent Rivne delivery zone polygon
+      const th = document.documentElement.getAttribute('data-theme') || 'light';
+      const zoneCol = th === '2099' ? '#b8ff00' : th === '1998' ? '#0050b3' : '#0d9488';
+      window.L.polygon(RIVNE_ZONE_POLY, {
+        color: zoneCol,
+        weight: 2,
+        opacity: 0.72,
+        fillColor: zoneCol,
+        fillOpacity: 0.14,
+      }).addTo(courierHubMap);
+
       updateCourierHubPin(loc.lat, loc.lng);
       const pts = [[loc.lat, loc.lng]];
-      (activeOrders || []).forEach((o) => {
+      const ordersToDraw = highlightedOffer ? [highlightedOffer] : (activeOrders || []);
+      ordersToDraw.forEach((o) => {
         const { vCoords, cCoords } = getOrderCoords(o);
         const vIcon = window.L.divIcon({ className: '', html: '<div class="pin-marker pin-venue">З</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
         const cIcon = window.L.divIcon({ className: '', html: '<div class="pin-marker pin-client">К</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
         window.L.marker([vCoords.lat, vCoords.lng], { icon: vIcon }).addTo(courierHubMap).bindTooltip(o.venueName);
         window.L.marker([cCoords.lat, cCoords.lng], { icon: cIcon }).addTo(courierHubMap).bindTooltip(o.customer.address);
-        window.L.polyline([[vCoords.lat, vCoords.lng], [cCoords.lat, cCoords.lng]], { color: '#0d9488', weight: 3, dashArray: '6 6', opacity: 0.8 }).addTo(courierHubMap);
+        window.L.polyline([[loc.lat, loc.lng], [vCoords.lat, vCoords.lng], [cCoords.lat, cCoords.lng]], {
+          color: highlightedOffer ? '#ff4d00' : zoneCol,
+          weight: highlightedOffer ? 4 : 3.5,
+          dashArray: '7 7',
+          opacity: 0.9,
+        }).addTo(courierHubMap);
         pts.push([vCoords.lat, vCoords.lng], [cCoords.lat, cCoords.lng]);
       });
       if (pts.length > 1) {
-        try { courierHubMap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); } catch {}
+        try { courierHubMap.fitBounds(pts, { paddingTopLeft: [36, 80], paddingBottomRight: [36, 260], maxZoom: 15 }); } catch {}
       }
-      setTimeout(() => { try { courierHubMap?.invalidateSize(); } catch {} }, 100);
+      setTimeout(() => { try { courierHubMap?.invalidateSize(); } catch {} }, 80);
     }
 
     function updateClientTrackMapMarker() {
@@ -6141,12 +6488,26 @@
     }
 
     function orderTs(o) {
-      if (o.createdAt) return Number(o.createdAt);
-      const parsed = Number(String(o.id || '').split('_')[1]);
-      return Number.isFinite(parsed) && parsed > 0 ? parsed : Date.now();
+      const n = Number(o?.createdAt);
+      if (Number.isFinite(n) && n > 1600000000000 && n <= Date.now() + 60000) return n;
+      const parsed = Number(String(o?.id || '').split('_')[1]);
+      if (Number.isFinite(parsed) && parsed > 1600000000000 && parsed <= Date.now() + 60000) return parsed;
+      return Date.now();
     }
     function formatElapsed(ts) {
-      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      const n = Number(ts);
+      if (!Number.isFinite(n) || n <= 1600000000000) return '00:00';
+      const sec = Math.max(0, Math.floor((Date.now() - n) / 1000));
+      if (sec >= 86400) {
+        const d = Math.floor(sec / 86400);
+        return `${d} д тому`;
+      }
+      if (sec >= 3600) {
+        const h = Math.floor(sec / 3600);
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
       const m = String(Math.floor(sec / 60)).padStart(2, '0');
       const s = String(sec % 60).padStart(2, '0');
       return `${m}:${s}`;
@@ -6328,6 +6689,187 @@
       bindCallButtons();
     }
 
+    function openMultiplierSheet() {
+      const cur = currentSurgeMult();
+      $('mult-body').innerHTML = `
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <h3 style="margin:0;font-family:var(--font-display);font-size:19px;">Погодинні коефіцієнти</h3>
+            <p class="muted" style="margin:2px 0 0;font-size:12.5px;">Підвищений попит у центрі Рівного. Поточний: <b class="mono">${cur.toFixed(1)}x</b></p>
+          </div>
+          <button class="btn btn-ghost btn-icon" id="btn-close-mult" type="button" aria-label="Закрити">${ICONS.x}</button>
+        </div>
+        <div class="stack-sm">
+          ${HOURLY_MULTS.map((row) => `
+            <div class="mult-row">
+              <span class="mono muted">${row.h}</span>
+              <div class="mult-bar-track"><div class="mult-bar-fill ${row.m >= 1.4 ? 'peak' : ''}" style="width:${Math.round((row.m - 0.8) / 0.8 * 100)}%;"></div></div>
+              <b class="mono" style="text-align:right;color:${row.m >= 1.4 ? 'var(--accent-2)' : 'var(--text-primary)'};">${row.m.toFixed(1)}x</b>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-primary" id="btn-mult-ok" type="button" style="width:100%;">Зрозуміло</button>
+      `;
+      $('btn-close-mult').onclick = () => $('mult-overlay').classList.remove('open');
+      $('btn-mult-ok').onclick = () => $('mult-overlay').classList.remove('open');
+      $('mult-overlay').classList.add('open');
+    }
+
+    function openPreStartChecklist(cAcc, onConfirmOnline) {
+      let chosenTr = cAcc.transport || 'Електросамокат';
+      $('prestart-body').innerHTML = `
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <h3 style="margin:0;font-family:var(--font-display);font-size:19px;">Перед тим як почати</h3>
+            <p class="muted" style="margin:2px 0 0;font-size:12.5px;">Перевірте транспорт і геолокацію перед виходом на лінію</p>
+          </div>
+          <button class="btn btn-ghost btn-icon" id="btn-close-prestart" type="button" aria-label="Закрити">${ICONS.x}</button>
+        </div>
+        <div>
+          <div class="field-label">Транспорт</div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+            <button class="btn btn-sm ${chosenTr === 'Електросамокат' ? 'btn-primary' : 'btn-ghost'}" data-ps-tr="Електросамокат" type="button">Самокат</button>
+            <button class="btn btn-sm ${chosenTr === 'Велосипед' ? 'btn-primary' : 'btn-ghost'}" data-ps-tr="Велосипед" type="button">Велосипед</button>
+            <button class="btn btn-sm ${chosenTr === 'Авто' ? 'btn-primary' : 'btn-ghost'}" data-ps-tr="Авто" type="button">Авто</button>
+          </div>
+        </div>
+        <div class="card" style="padding:12px;box-shadow:none;background:var(--bg-canvas);display:flex;align-items:center;gap:10px;">
+          <span class="stat-icon" style="color:var(--success);width:34px;height:34px;">${ICONS.check}</span>
+          <div style="font-size:12.5px;">
+            <b>Перевірка GPS: готова</b>
+            <div class="muted" id="ps-gps-status">Центр Рівного (50.6199, 26.2516)</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" id="btn-ps-cancel" type="button" style="flex:1;">Скасувати</button>
+          <button class="btn btn-primary" id="btn-ps-confirm" type="button" style="flex:1;">Підтвердити</button>
+        </div>
+      `;
+      $('btn-close-prestart').onclick = () => $('prestart-overlay').classList.remove('open');
+      $('btn-ps-cancel').onclick = () => $('prestart-overlay').classList.remove('open');
+      $('prestart-body').querySelectorAll('[data-ps-tr]').forEach((b) => {
+        b.onclick = () => {
+          chosenTr = b.dataset.psTr;
+          $('prestart-body').querySelectorAll('[data-ps-tr]').forEach((x) => {
+            x.classList.toggle('btn-primary', x === b);
+            x.classList.toggle('btn-ghost', x !== b);
+          });
+        };
+      });
+      $('btn-ps-confirm').onclick = () => {
+        setRoleAccount('courier', { ...cAcc, transport: chosenTr });
+        $('prestart-overlay').classList.remove('open');
+        onConfirmOnline();
+      };
+      $('prestart-overlay').classList.add('open');
+    }
+
+    function openAllDeliveriesSheet() {
+      const done = state.ledger || [];
+      const active = state.orders.filter((o) => o.status !== 'delivered' && o.courierStatus !== 'unassigned');
+      $('cdel-body').innerHTML = `
+        <div class="row-between">
+          <h3 style="margin:0;font-family:var(--font-display);font-size:19px;">Всі доставки</h3>
+          <button class="btn btn-ghost btn-icon" id="btn-close-cdel" type="button" aria-label="Закрити">${ICONS.x}</button>
+        </div>
+        <div class="search-group-title">Активні (${active.length})</div>
+        ${active.length === 0 ? `<div class="muted" style="font-size:12.5px;">Немає активних доставок</div>` : active.map((o) => `
+          <div class="card" style="padding:10px 12px;box-shadow:none;background:var(--bg-canvas);font-size:12.5px;">
+            <div class="row-between"><b>№${o.num} — ${escHtml(o.venueName)}</b><span class="badge">${o.status}</span></div>
+            <div class="muted">${escHtml(o.customer.address)}</div>
+          </div>
+        `).join('')}
+        <div class="search-group-title" style="margin-top:6px;">Завершені (${done.length})</div>
+        ${done.length === 0 ? `<div class="muted" style="font-size:12.5px;">Ще немає виконаних доставок</div>` : done.map((e) => `
+          <div class="bal-history-row">
+            <div><b style="font-size:12.5px;">${escHtml(e.venueName)} (№${e.num})</b><div class="muted mono" style="font-size:11px;">${fmtClock(e.ts)}</div></div>
+            <b class="mono" style="color:var(--success);">+${e.fee} ₴</b>
+          </div>
+        `).join('')}
+      `;
+      $('btn-close-cdel').onclick = () => $('c-deliveries-overlay').classList.remove('open');
+      $('c-deliveries-overlay').classList.add('open');
+    }
+
+    function openCourierDrawer(cAcc) {
+      const ledger = state.ledger || [];
+      const todayKey = new Date().toDateString();
+      const now = Date.now();
+      const todaySum = ledger.filter((e) => new Date(e.ts || 0).toDateString() === todayKey).reduce((a, e) => a + (Number(e.fee) || 0), 0);
+      const weekSum = ledger.filter((e) => (now - (e.ts || 0)) <= 7 * 86400000).reduce((a, e) => a + (Number(e.fee) || 0), 0);
+      const monthSum = ledger.filter((e) => (now - (e.ts || 0)) <= 30 * 86400000).reduce((a, e) => a + (Number(e.fee) || 0), 0);
+      const navPref = getNavPref();
+      $('cmenu-sub').textContent = `${cAcc.name} (${cAcc.transport})`;
+      $('cmenu-body').innerHTML = `
+        <div class="card" style="padding:12px;box-shadow:none;display:flex;align-items:center;gap:10px;">
+          <span class="stat-icon">${cAcc.approvalStatus === 'approved' ? ICONS.shield : ICONS.shieldAlert}</span>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;font-size:15px;">${escHtml(cAcc.name)}</div>
+            <div class="muted mono" style="font-size:11.5px;">${escHtml(formatUaPhoneInput(cAcc.phone || ''))}</div>
+            <div style="margin-top:4px;"><span class="badge ${cAcc.approvalStatus === 'approved' ? 'badge-success' : 'badge-warn'}">${cAcc.approvalStatus === 'approved' ? 'Схвалено' : cAcc.approvalStatus === 'rejected' ? 'Відхилено' : 'На перевірці'}</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label" style="margin-bottom:6px;">Статистика</div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+            <div class="ops-kpi" style="padding:8px;"><span class="ops-kpi-label" style="font-size:10px;">Сьогодні</span><span class="ops-kpi-val" style="font-size:14px;">${todaySum} ₴</span></div>
+            <div class="ops-kpi" style="padding:8px;"><span class="ops-kpi-label" style="font-size:10px;">Тиждень</span><span class="ops-kpi-val" style="font-size:14px;">${weekSum} ₴</span></div>
+            <div class="ops-kpi" style="padding:8px;"><span class="ops-kpi-label" style="font-size:10px;">Місяць</span><span class="ops-kpi-val" style="font-size:14px;">${monthSum} ₴</span></div>
+          </div>
+        </div>
+
+        <button class="cfs-drawer-item" id="cm-deliveries" type="button">${ICONS.receipt}<span>Всі доставки</span></button>
+        <button class="cfs-drawer-item" id="cm-balance" type="button">${ICONS.coins}<span>Баланс і дохід</span></button>
+        <button class="cfs-drawer-item" id="cm-support" type="button">${ICONS.headphones}<span>Підтримка</span></button>
+
+        <div class="card" style="padding:12px;box-shadow:none;" class="stack-sm">
+          <div class="field-label">Налаштування</div>
+          <div style="margin-top:6px;">
+            <div class="muted" style="font-size:11.5px;margin-bottom:4px;">Тема оформлення</div>
+            <select class="input" id="cm-theme">
+              <option value="light" ${state.theme === 'light' ? 'selected' : ''}>Світла</option>
+              <option value="dark" ${state.theme === 'dark' ? 'selected' : ''}>Темна</option>
+              <option value="1998" ${state.theme === '1998' ? 'selected' : ''}>1998</option>
+              <option value="2099" ${state.theme === '2099' ? 'selected' : ''}>2099</option>
+            </select>
+          </div>
+          <div style="margin-top:8px;">
+            <div class="muted" style="font-size:11.5px;margin-bottom:4px;">Навігатор</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button class="btn btn-sm ${navPref === 'gmaps' ? 'btn-primary' : 'btn-ghost'}" id="cm-nav-gm" type="button">Google Maps</button>
+              <button class="btn btn-sm ${navPref === 'waze' ? 'btn-primary' : 'btn-ghost'}" id="cm-nav-wz" type="button">Waze</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost" id="cm-home" type="button" style="width:100%;">На вітрину клієнта</button>
+        <button class="btn btn-ghost" id="cm-logout" type="button" style="width:100%;color:var(--danger);border-color:var(--danger);">Вийти</button>
+      `;
+      $('cm-deliveries').onclick = () => { $('c-menu-overlay').classList.remove('open'); openAllDeliveriesSheet(); };
+      $('cm-balance').onclick = () => { $('c-menu-overlay').classList.remove('open'); openBalanceModal(); };
+      $('cm-support').onclick = () => { $('c-menu-overlay').classList.remove('open'); openSupportChat(); };
+      $('cm-theme').onchange = (e) => {
+        state.theme = e.target.value;
+        try { localStorage.setItem(THEME_KEY, state.theme); } catch {}
+        document.documentElement.setAttribute('data-theme', state.theme);
+        render();
+      };
+      $('cm-nav-gm').onclick = () => { try { localStorage.setItem('chillgo_courier_nav', 'gmaps'); } catch {} openCourierDrawer(cAcc); };
+      $('cm-nav-wz').onclick = () => { try { localStorage.setItem('chillgo_courier_nav', 'waze'); } catch {} openCourierDrawer(cAcc); };
+      $('cm-home').onclick = () => { $('c-menu-overlay').classList.remove('open'); navigate('#/'); };
+      $('cm-logout').onclick = () => {
+        const off = { ...(state.courierLoc || RIVNE_COURIER_FALLBACK), online: false, ts: Date.now() };
+        saveCourierLoc(off);
+        state.courierLoc = off;
+        setRoleAccount('courier', null);
+        $('c-menu-overlay').classList.remove('open');
+        showToast('Ви вийшли з кабінету кур’єра');
+        render();
+      };
+      $('c-menu-overlay').classList.add('open');
+    }
+
     function renderCourier() {
       const cAcc = state.accounts?.courier;
       if (!cAcc || !cAcc.verified) {
@@ -6353,7 +6895,7 @@
               </div>
               <div>
                 <label class="field-label" for="ca-phone">Телефон (+380)</label>
-                <input class="input mono" id="ca-phone" value="+380" placeholder="+380671234567" maxlength="17" />
+                <input class="input mono" id="ca-phone" value="+380" placeholder="+380 67 123 45 67" maxlength="17" />
               </div>
               <div>
                 <div class="field-label">Транспорт</div>
@@ -6380,7 +6922,8 @@
             </form>
           </section>
         `;
-        attachUaPhoneMask($('ca-phone')); $('c-back-auth').onclick = () => navigate('#/');
+        attachUaPhoneMask($('ca-phone'));
+        $('c-back-auth').onclick = () => navigate('#/');
         app.querySelectorAll('[data-ctrans]').forEach((b) => {
           b.onclick = () => {
             chosenTransport = b.dataset.ctrans;
@@ -6429,152 +6972,131 @@
       const isApproved = cAcc.approvalStatus === 'approved';
       const isRejected = cAcc.approvalStatus === 'rejected';
       const isOnline = isApproved && Boolean(state.courierLoc?.online);
-      const ledger = state.ledger || [];
-      const totalBal = ledger.reduce((a, e) => a + (Number(e.fee) || 0), 0);
+      const mult = currentSurgeMult();
+      const offerPayout = Math.round(DELIVERY_FEE * (mult >= 1.4 ? 1.18 : 1));
       const rejected = loadRejectedOffers();
-      const offers = isOnline
+      // NEVER show incoming or active orders until approved AND online!
+      const myActive = isApproved
+        ? state.orders.filter((o) => o.status !== 'delivered' && o.courierStatus !== 'unassigned')
+        : [];
+      const activeOrder = myActive[0] || null;
+      const offers = (isApproved && isOnline && !activeOrder)
         ? state.orders.filter((o) => o.status === 'new' && o.courierStatus === 'unassigned' && !rejected.includes(o.id))
         : [];
-      const myActive = state.orders.filter((o) => o.status !== 'delivered' && o.courierStatus !== 'unassigned');
+      const curOffer = offers[0] || null;
+      const collapsed = Boolean(state.courierSheetCollapsed);
 
       app.innerHTML = `
-        <div class="courier-top-bar">
-          <button class="online-toggle-btn ${isOnline ? 'is-online' : ''}" id="btn-courier-online" type="button" ${!isApproved ? 'disabled' : ''}>
-            <span class="status-dot"></span>
-            <span>${isOnline ? 'Ви онлайн' : 'Вийти онлайн'}</span>
-          </button>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <button class="btn btn-ghost btn-sm" id="btn-c-bal" type="button">${ICONS.coins}<span class="mono">${totalBal} ₴</span></button>
-            <button class="btn btn-ghost btn-sm" id="btn-c-sup" type="button">${ICONS.headphones}<span>Підтримка</span></button>
-          </div>
-        </div>
+        <div class="cfs-shell">
+          <div class="cfs-map" id="courier-hub-map" aria-label="Повноекранна мапа доставки Рівне"></div>
 
-        ${!isApproved ? `
-          <section class="banner banner-warn">
-            ${ICONS.shieldAlert}
-            <div>
-              <b>${isRejected ? 'Заявку кур’єра відхилено' : 'Заявка на перевірці модератора'}</b>
-              <div style="font-size:12px;margin-top:2px;">${isRejected ? 'Зверніться у підтримку або подайте документи повторно.' : 'Вихід на лінію заблоковано, поки модератор не схвалить профіль у панелі #/admin.'}</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-                <a class="btn btn-primary btn-sm" href="#/admin">Відкрити #/admin</a>
-                ${isRejected ? `<button class="btn btn-ghost btn-sm" id="btn-c-resubmit" type="button">Подати знову</button>` : ''}
+          <div class="cfs-top-row">
+            <button class="cfs-fab" id="btn-cfs-menu" type="button" aria-label="Відкрити меню кур’єра">${ICONS.menu}</button>
+            <button class="cfs-mult-pill" id="btn-cfs-mult" type="button" aria-label="Погодинні коефіцієнти">
+              <span class="mult-dot"></span>
+              <span>${mult.toFixed(1)}x &gt;</span>
+            </button>
+          </div>
+
+          ${!isApproved ? `
+            <div class="cfs-pending-banner">
+              <div style="min-width:0;flex:1;">
+                <b>${isRejected ? 'Заявку відхилено' : 'Заявка на перевірці модератора'}</b>
+                <div class="muted" style="font-size:11.5px;">${isRejected ? 'Зверніться у підтримку або подайте документи повторно.' : 'Замовлення відкриються після схвалення в #/admin.'}</div>
               </div>
+              <a class="btn btn-primary btn-sm" href="#/admin">#/admin</a>
             </div>
-          </section>
-        ` : ''}
+          ` : ''}
 
-        <section class="card" style="padding:10px;">
-          <div class="hub-map-box" id="courier-hub-map" aria-label="Мапа Рівного з вашою локацією"></div>
-          <div class="row-between flex-wrap" style="padding:8px 4px 2px;font-size:12px;">
-            <span class="muted">${escHtml(cAcc.name)} (${escHtml(cAcc.transport)})</span>
-            <button class="btn btn-ghost btn-sm" id="btn-c-gps" type="button" style="padding:4px 8px;font-size:11.5px;">${ICONS.pin}<span>Оновити локацію</span></button>
-          </div>
-        </section>
+          ${(!curOffer && !activeOrder) ? `
+            <button class="cfs-fab cfs-gps-fab" id="btn-cfs-gps" type="button" aria-label="Центрувати на моїй локації">${ICONS.crosshair}</button>
+            <div class="cfs-cta-wrap">
+              <button class="cfs-online-pill ${isOnline ? 'is-online' : ''}" id="btn-cfs-online" type="button" ${!isApproved ? 'disabled' : ''}>
+                <span class="status-dot"></span>
+                <span>${isOnline ? 'Офлайн' : 'Вийти онлайн'}</span>
+              </button>
+            </div>
+          ` : ''}
 
-        ${offers.length > 0 ? `
-          <div class="stack-sm">
-            <div class="search-group-title">Нові замовлення (${offers.length})</div>
-            ${offers.map((o) => {
-              const { vCoords, cCoords } = getOrderCoords(o);
-              const km = Math.max(0.2, distKm(vCoords, cCoords));
-              return `
-                <article class="offer-card stack-sm">
-                  <div class="row-between">
-                    <span class="badge badge-accent">Нове замовлення №${o.num}</span>
-                    <span class="offer-payout">+${DELIVERY_FEE} ₴</span>
-                  </div>
-                  <div style="font-size:13px;">
-                    <div><b>Заклад:</b> ${escHtml(o.venueName)} (${escHtml(o.venueAddr)})</div>
-                    <div style="margin-top:3px;"><b>Клієнт:</b> ${escHtml(o.customer.name)}, ${escHtml(o.customer.address)}</div>
-                    <div class="muted mono" style="font-size:12px;margin-top:4px;">Відстань маршруту: ${km.toFixed(1)} км</div>
-                  </div>
-                  <div style="display:flex;gap:8px;">
-                    <button class="btn btn-ghost" data-rej="${o.id}" type="button" style="flex:1;">Відхилити</button>
-                    <button class="btn btn-primary" data-acc="${o.id}" type="button" style="flex:1;">Прийняти</button>
-                  </div>
-                </article>
-              `;
-            }).join('')}
-          </div>
-        ` : (isOnline && myActive.length === 0 ? `
-          <section class="card empty-state">
-            <div class="empty-icon">${ICONS.bike}</div>
-            <b>Ви онлайн. Очікуємо нові замовлення</b>
-            <p class="muted">Оформіть замовлення на вітрині клієнта (#/), щоб отримати пропозицію.</p>
-          </section>
-        ` : (!isOnline && isApproved && myActive.length === 0 ? `
-          <section class="card empty-state">
-            <div class="empty-icon">${ICONS.bike}</div>
-            <b>Ви офлайн</b>
-            <p class="muted">Натисніть «Вийти онлайн», щоб почати приймати замовлення у Рівному.</p>
-          </section>
-        ` : ''))}
+          ${curOffer ? (() => {
+            const { vCoords, cCoords } = getOrderCoords(curOffer);
+            const km = Math.max(0.3, distKm(vCoords, cCoords));
+            const eta = Math.max(5, Math.round(km * 4 + 4));
+            return `
+              <section class="cfs-sheet cfs-offer-sheet" aria-label="Нова пропозиція доставки">
+                <div class="cfs-sheet-handle-bar" style="margin:0 auto 10px;"></div>
+                <div class="row-between" style="align-items:baseline;">
+                  <span class="badge badge-accent">Нове замовлення №${curOffer.num}</span>
+                  <span class="offer-payout">+${offerPayout} ₴</span>
+                </div>
+                <div style="margin-top:10px;font-size:13.5px;" class="stack-sm">
+                  <div><b>Забрати:</b> ${escHtml(curOffer.venueName)} (${escHtml(curOffer.venueAddr)})</div>
+                  <div><b>Доставити:</b> ${escHtml(curOffer.customer.name)}, ${escHtml(curOffer.customer.address)}</div>
+                  <div class="muted mono" style="font-size:12px;">Маршрут: ${km.toFixed(1)} км, орієнтовно ~${eta} хв</div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:14px;">
+                  <button class="btn btn-ghost" id="btn-offer-rej" type="button" style="flex:1;padding:12px;">Відхилити</button>
+                  <button class="btn btn-primary" id="btn-offer-acc" type="button" style="flex:1;padding:12px;">Прийняти</button>
+                </div>
+              </section>
+            `;
+          })() : ''}
 
-        ${myActive.map((o) => {
-          const ts = orderTs(o);
-          const { vCoords, cCoords } = getOrderCoords(o);
-          const vObj = VENUES.find((v) => v.id === o.venueId || v.name === o.venueName);
-          const venuePhone = o.venuePhone || vObj?.phone || '';
-          const km = Math.max(0.2, distKm(vCoords, cCoords));
-          const etaMin = Math.max(4, Math.round(km * 4 + 3));
-          const headingToClient = o.status === 'courier_waiting' || o.status === 'on_the_way';
-          const navUrl = headingToClient ? mapsNavTo(cCoords) : mapsNavTo(vCoords);
-          const navLabel = headingToClient ? 'Навігатор: до клієнта' : 'Навігатор: до закладу';
-          return `
-          <div class="stack-sm">
-            <article class="card">
-              <div class="winbar"><span>ACTIVE_#${o.num}</span><span>+${DELIVERY_FEE} UAH</span></div>
-              <div style="padding:16px;" class="stack-sm">
-                <div class="row-between flex-wrap" style="align-items:flex-start;">
+          ${activeOrder ? (() => {
+            const { vCoords, cCoords } = getOrderCoords(activeOrder);
+            const vObj = VENUES.find((v) => v.id === activeOrder.venueId || v.name === activeOrder.venueName);
+            const venuePhone = activeOrder.venuePhone || vObj?.phone || '';
+            const toClient = activeOrder.status === 'courier_waiting' || activeOrder.status === 'on_the_way';
+            const navUrl = externalNavUrl(toClient ? cCoords : vCoords);
+            const ts = orderTs(activeOrder);
+            return `
+              <section class="cfs-sheet ${collapsed ? 'is-collapsed' : ''}" id="cfs-active-sheet" aria-label="Активна доставка">
+                <button class="cfs-sheet-handle-btn" id="btn-cfs-collapse" type="button" aria-label="Згорнути або розгорнути картку">
+                  <span class="cfs-sheet-handle-bar"></span>
+                </button>
+                <div class="row-between" style="align-items:center;gap:8px;">
                   <div>
-                    <div style="font-weight:800;font-size:15px;">Замовлення №${o.num}</div>
-                    <div class="muted" style="font-size:12.5px;margin-top:4px;"><b>Забрати:</b> ${escHtml(o.venueName)} (${escHtml(o.venueAddr)})</div>
-                    <div class="muted" style="font-size:12.5px;margin-top:3px;"><b>Доставити:</b> ${escHtml(o.customer.address)}${o.customer.note ? ` (${escHtml(o.customer.note)})` : ''}</div>
+                    <div style="font-weight:800;font-size:15px;">№${activeOrder.num} — ${escHtml(activeOrder.venueName)}</div>
+                    <div class="muted" style="font-size:12px;">${toClient ? escHtml(activeOrder.customer.address) : escHtml(activeOrder.venueAddr)}</div>
                   </div>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="ops-timer" data-timer-start="${ts}">${ICONS.clock}<span>${formatElapsed(ts)}</span></span>
-                    <b class="mono" style="color:var(--success);font-size:16px;">+${DELIVERY_FEE} ₴</b>
+                  <div style="text-align:right;">
+                    <div class="mono" style="font-weight:800;color:var(--success);">+${offerPayout} ₴</div>
+                    <div class="muted mono" style="font-size:11px;" data-timer-start="${ts}"><span>${formatElapsed(ts)}</span></div>
                   </div>
                 </div>
-                <div class="ops-items">
-                  ${o.items.map((it) => `<div class="ops-item-row" style="align-items:flex-start;"><div style="min-width:0;flex:1;"><div>${escHtml(it.name)} × ${it.qty}</div>${renderItemModsHtml(it)}</div><span class="muted mono">${it.line} ₴</span></div>`).join('')}
+                <div class="cfs-sheet-extra stack-sm" style="margin-top:10px;">
+                  <div class="call-btn-row">
+                    ${renderCallBtn('Клієнт', activeOrder.customer.name, activeOrder.customer.phone)}
+                    ${renderCallBtn('Заклад', activeOrder.venueName, venuePhone)}
+                    <button class="btn-call" id="btn-cfs-chat" type="button">${ICONS.chat}<span>Чат</span></button>
+                    <a class="btn-call" href="${navUrl}" target="_blank" rel="noopener">${ICONS.nav}<span>Навігатор</span></a>
+                  </div>
+                  ${activeOrder.items?.length ? `
+                    <div class="ops-items" style="max-height:110px;overflow-y:auto;">
+                      ${activeOrder.items.map((it) => `<div class="ops-item-row" style="align-items:flex-start;font-size:12px;"><div style="min-width:0;flex:1;"><div>${escHtml(it.name)} × ${it.qty}</div>${renderItemModsHtml(it)}</div></div>`).join('')}
+                    </div>
+                  ` : ''}
+                  ${activeOrder.status === 'courier_waiting' ? `<button class="btn btn-ghost btn-sm" id="btn-cfs-games" type="button" style="width:100%;">${ICONS.gamepad}<span>Відкрити ігри очікування</span></button>` : ''}
                 </div>
-                <div class="call-btn-row">
-                  ${renderCallBtn('Дзвонити клієнту', o.customer.name, o.customer.phone)}
-                  ${renderCallBtn('Дзвонити закладу', o.venueName, venuePhone)}
-                  <a class="btn-call" href="${navUrl}" target="_blank" rel="noopener">${ICONS.nav}<span>${navLabel}</span></a>
-                  <span class="badge mono">${km.toFixed(1)} км, ~${etaMin} хв</span>
+                <div style="margin-top:12px;">
+                  ${activeOrder.status === 'heading_to_venue' ? `<button class="btn btn-primary" data-cw="${activeOrder.id}" type="button" style="width:100%;padding:13px;">Прибув у заклад</button>` : ''}
+                  ${activeOrder.status === 'courier_waiting' ? `<button class="btn btn-primary" data-co="${activeOrder.id}" type="button" style="width:100%;padding:13px;">Забрав замовлення</button>` : ''}
+                  ${activeOrder.status === 'on_the_way' ? `<button class="btn btn-primary" data-cd="${activeOrder.id}" type="button" style="width:100%;padding:13px;">Доставлено (+${offerPayout} ₴)</button>` : ''}
                 </div>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
-                  ${o.status === 'heading_to_venue' ? `<button class="btn btn-primary btn-sm" data-cw="${o.id}" type="button">${ICONS.gamepad}<span>Прибув у заклад (відкрити ігри)</span></button>` : ''}
-                  ${o.status === 'courier_waiting' ? `<button class="btn btn-primary btn-sm" data-co="${o.id}" type="button">${ICONS.shieldAlert}<span>Забрав замовлення, вирушаю до вас</span></button>` : ''}
-                  ${o.status === 'on_the_way' ? `<button class="btn btn-primary btn-sm" data-cd="${o.id}" type="button">${ICONS.check}<span>Доставлено</span></button>` : ''}
-                </div>
-              </div>
-            </article>
-            ${renderChatPanel(o, 'courier')}
-            ${o.status === 'courier_waiting' ? renderGameHub(o, 'courier') : ''}
-          </div>`;
-        }).join('')}
+              </section>
+            `;
+          })() : ''}
+        </div>
       `;
 
-      $('btn-c-bal').onclick = openBalanceModal;
-      $('btn-c-sup').onclick = () => openSupportChat();
-      const resub = $('btn-c-resubmit');
-      if (resub) resub.onclick = () => { setRoleAccount('courier', null); render(); };
-      const onlineBtn = $('btn-courier-online');
-      if (onlineBtn) onlineBtn.onclick = () => {
-        if (!isApproved) return;
-        const nextOnline = !state.courierLoc?.online;
-        const nextLoc = { ...(state.courierLoc || RIVNE_COURIER_FALLBACK), online: nextOnline, ts: Date.now() };
-        state.courierLoc = nextLoc;
-        saveCourierLoc(nextLoc);
-        showToast(nextOnline ? 'Ви онлайн — готові до замовлень' : 'Ви вийшли офлайн');
-        render();
-      };
-      $('btn-c-gps').onclick = () => {
+      $('btn-cfs-menu').onclick = () => openCourierDrawer(cAcc);
+      $('btn-cfs-mult').onclick = openMultiplierSheet;
+
+      const gpsBtn = $('btn-cfs-gps');
+      if (gpsBtn) gpsBtn.onclick = () => {
         if (!navigator.geolocation) {
-          showToast('Геолокація недоступна — використано центр Рівного');
+          if (courierHubMap) courierHubMap.setView([RIVNE_CENTER.lat, RIVNE_CENTER.lng], 14);
+          showToast('Центровано на Рівному');
           return;
         }
         navigator.geolocation.getCurrentPosition(
@@ -6584,76 +7106,102 @@
             saveCourierLoc(loc);
             updateCourierHubPin(loc.lat, loc.lng);
             if (courierHubMap) courierHubMap.setView([loc.lat, loc.lng], 15);
-            showToast('Локацію кур’єра оновлено');
+            showToast('Локацію оновлено');
           },
           () => {
-            const loc = { ...RIVNE_COURIER_FALLBACK, online: Boolean(state.courierLoc?.online), ts: Date.now() };
-            state.courierLoc = loc;
-            saveCourierLoc(loc);
-            showToast('Використано демо-локацію в центрі Рівного');
-            render();
+            if (courierHubMap) courierHubMap.setView([RIVNE_COURIER_FALLBACK.lat, RIVNE_COURIER_FALLBACK.lng], 14);
+            showToast('Використано центр Рівного');
           },
-          { enableHighAccuracy: true, timeout: 7000 }
+          { enableHighAccuracy: true, timeout: 6000 }
         );
       };
 
-      app.querySelectorAll('[data-rej]').forEach((b) => {
-        b.onclick = () => { addRejectedOffer(b.dataset.rej); showToast('Замовлення відхилено'); render(); };
-      });
-      app.querySelectorAll('[data-acc]').forEach((b) => {
-        b.onclick = () => {
-          const o = state.orders.find((x) => x.id === b.dataset.acc);
-          if (!o) return;
-          const { vCoords } = getOrderCoords(o);
+      const onlineBtn = $('btn-cfs-online');
+      if (onlineBtn) onlineBtn.onclick = () => {
+        if (!isApproved) return;
+        if (isOnline) {
+          const nextLoc = { ...(state.courierLoc || RIVNE_COURIER_FALLBACK), online: false, ts: Date.now() };
+          state.courierLoc = nextLoc;
+          saveCourierLoc(nextLoc);
+          showToast('Ви вийшли офлайн');
+          render();
+        } else {
+          openPreStartChecklist(cAcc, () => {
+            const nextLoc = { ...(state.courierLoc || RIVNE_COURIER_FALLBACK), online: true, ts: Date.now() };
+            state.courierLoc = nextLoc;
+            saveCourierLoc(nextLoc);
+            showToast('Ви онлайн — очікуємо замовлення');
+            render();
+          });
+        }
+      };
+
+      if (curOffer) {
+        $('btn-offer-rej').onclick = () => {
+          addRejectedOffer(curOffer.id);
+          showToast('Замовлення відхилено');
+          render();
+        };
+        $('btn-offer-acc').onclick = () => {
+          const { vCoords } = getOrderCoords(curOffer);
           const curLoc = state.courierLoc || RIVNE_COURIER_FALLBACK;
-          updateOrder(o.id, {
+          updateOrder(curOffer.id, {
             status: 'heading_to_venue',
             courierStatus: 'assigned',
             courierName: cAcc.name,
             courierPhone: cAcc.phone,
+            courierPayout: offerPayout,
           }, 'Замовлення прийнято — вирушайте до закладу');
           startCourierLegAnim(curLoc, vCoords, 15000);
         };
-      });
-      app.querySelectorAll('[data-cw]').forEach((b) => {
-        b.onclick = () => {
-          stopCourierLegAnim();
-          const o = state.orders.find((x) => x.id === b.dataset.cw);
-          if (o) {
-            const { vCoords } = getOrderCoords(o);
+      }
+
+      if (activeOrder) {
+        $('btn-cfs-collapse').onclick = () => {
+          state.courierSheetCollapsed = !state.courierSheetCollapsed;
+          $('cfs-active-sheet')?.classList.toggle('is-collapsed', state.courierSheetCollapsed);
+        };
+        const chatBtn = $('btn-cfs-chat');
+        if (chatBtn) chatBtn.onclick = () => openSupportChat(activeOrder.id);
+        const gamesBtn = $('btn-cfs-games');
+        if (gamesBtn) gamesBtn.onclick = () => {
+          state.activeOrderId = activeOrder.id;
+          showToast('Ігри очікування доступні в картці замовлення клієнта (#/order)');
+        };
+        app.querySelectorAll('[data-cw]').forEach((b) => {
+          b.onclick = () => {
+            stopCourierLegAnim();
+            const { vCoords } = getOrderCoords(activeOrder);
             const loc = { ...(state.courierLoc || vCoords), lat: vCoords.lat, lng: vCoords.lng, online: true, ts: Date.now() };
             state.courierLoc = loc;
             saveCourierLoc(loc);
-          }
-          updateOrder(b.dataset.cw, { status: 'courier_waiting', courierStatus: 'courier_waiting' }, 'Ви у закладі — ігри очікування відкрито');
-        };
-      });
-      app.querySelectorAll('[data-co]').forEach((b) => {
-        b.onclick = () => {
-          const o = state.orders.find((x) => x.id === b.dataset.co);
-          if (o) {
-            const { vCoords, cCoords } = getOrderCoords(o);
+            updateOrder(b.dataset.cw, { status: 'courier_waiting', courierStatus: 'courier_waiting' }, 'Ви у закладі — ігри очікування відкрито');
+          };
+        });
+        app.querySelectorAll('[data-co]').forEach((b) => {
+          b.onclick = () => {
+            const { vCoords, cCoords } = getOrderCoords(activeOrder);
             startCourierLegAnim(vCoords, cCoords, 16000);
-          }
-          updateOrder(b.dataset.co, { status: 'on_the_way', courierStatus: 'on_the_way' }, 'Забрав замовлення, вирушаю до вас');
-        };
-      });
-      app.querySelectorAll('[data-cd]').forEach((b) => {
-        b.onclick = () => {
-          stopCourierLegAnim();
-          const order = state.orders.find((o) => o.id === b.dataset.cd);
-          if (order && recordDeliveryPayout(order)) {
-            state.ledger = loadLedger();
-            state.balanceJustUpdated = true;
-          }
-          updateOrder(b.dataset.cd, { status: 'delivered', courierStatus: 'delivered' }, `+${DELIVERY_FEE} ₴ нараховано на баланс`);
-        };
-      });
+            updateOrder(b.dataset.co, { status: 'on_the_way', courierStatus: 'on_the_way' }, 'Забрав замовлення, вирушаю до вас');
+          };
+        });
+        app.querySelectorAll('[data-cd]').forEach((b) => {
+          b.onclick = () => {
+            stopCourierLegAnim();
+            const payout = Number(activeOrder.courierPayout) || offerPayout;
+            const list = loadLedger();
+            if (!list.some((x) => x.orderId === activeOrder.id)) {
+              list.unshift({ orderId: activeOrder.id, num: activeOrder.num, venueName: activeOrder.venueName, fee: payout, ts: Date.now() });
+              saveLedger(list);
+              state.ledger = list;
+            }
+            updateOrder(b.dataset.cd, { status: 'delivered', courierStatus: 'delivered' }, `+${payout} ₴ нараховано на баланс`);
+          };
+        });
+      }
 
       bindCallButtons();
-      bindGameHub();
-      bindChatPanels();
-      setTimeout(() => mountCourierHubMap(myActive), 40);
+      setTimeout(() => mountCourierHubMap(myActive, curOffer), 40);
     }
 
     function renderAdmin() {
@@ -7475,6 +8023,16 @@
     $('btn-close-sup').onclick = closeSupModal;
     $('close-sup-x').onclick = closeSupModal;
     $('support-overlay').onclick = (e) => { if (e.target === $('support-overlay')) closeSupModal(); };
+    const closeCmenu = () => $('c-menu-overlay').classList.remove('open');
+    $('btn-close-cmenu').onclick = closeCmenu;
+    $('close-cmenu-x').onclick = closeCmenu;
+    $('c-menu-overlay').onclick = (e) => { if (e.target === $('c-menu-overlay')) closeCmenu(); };
+    $('close-mult-x').onclick = () => $('mult-overlay').classList.remove('open');
+    $('mult-overlay').onclick = (e) => { if (e.target === $('mult-overlay')) $('mult-overlay').classList.remove('open'); };
+    $('close-prestart-x').onclick = () => $('prestart-overlay').classList.remove('open');
+    $('prestart-overlay').onclick = (e) => { if (e.target === $('prestart-overlay')) $('prestart-overlay').classList.remove('open'); };
+    $('close-cdel-x').onclick = () => $('c-deliveries-overlay').classList.remove('open');
+    $('c-deliveries-overlay').onclick = (e) => { if (e.target === $('c-deliveries-overlay')) $('c-deliveries-overlay').classList.remove('open'); };
     $('btn-cart').onclick = openCart;
     $('floating-cart').onclick = openCart;
     $('btn-close-cart').onclick = () => $('cart-overlay').classList.remove('open');
